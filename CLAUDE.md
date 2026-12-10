@@ -48,3 +48,4 @@ Day numbers follow `Study plan.pdf` (replanned 6 Dec: 3–4 h weekdays, 6–8 h 
 ## Environment
 uv project at the root (Python 3.15, pandas, plotly, dash, dash-bootstrap-components, requests; dev: bs4, lxml, pypdf, python-docx, markdown).
 Run a script with `uv run path/to/script.py`. Droplet: SSH alias `dvbi` (root, project in `/root/dvbi`).
+Git: this folder is a repository, pushed to the **private** GitHub repo `mcharmet0311/dvbi-exam-prep` (contains course material: never make it public). The user clones it on the Mac and pulls updates. After changing deliverables, commit and push so the Mac gets them. Git for Windows was installed 10 Dec; in PowerShell refresh `$env:Path` from Machine+User if `git` isn't found. `core.autocrlf false` (files keep LF).
