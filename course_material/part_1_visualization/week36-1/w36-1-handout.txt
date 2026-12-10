@@ -1,0 +1,319 @@
+--- page 1 ---
+Introduction + Perception,
+Attention & Visualizing
+Data
+Data & Visualization in BI — Week 36, session 1
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+Welcome
+2
+
+--- page 3 ---
+Data & Visualization in BI
+This course is about turning data into understanding — and then into things
+other people can use:
+See the structure in data (perception & good charts) — this week
+Work with data in Python (pandas) and build charts (plotly)
+Ship an interactive dashboard other people can open (Dash)
+Martin’s half (weeks 36–39) is the Python + visualization on-ramp;
+Benjamin takes it into databases, ETL and the data warehouse from week
+40.
+3
+
+--- page 4 ---
+Who am I
+Martin Petri Bagger
+MSc in BI (2014), PhD in Economics (2016)
+Teaching Associate Professor, Aarhus University
+Senior Data Science Engineer in industry
+Reachable for questions throughout the course.
+4
+
+--- page 5 ---
+The tools we use
+We teach the tooling as part of the content — not setup noise:
+Tool What it is Role
+Python the language everything we write
+Positron Posit’s IDE (Console, Variables,
+Plots, Data Explorer)
+where you work
+uv fast environment & package
+manager
+one reproducible project env
+git version control save & track your work
+Dash Python web-app framework the interactive dashboards
+(weeks 38–39)
+No R in this course — but if you’ve programmed before, you’ll move fast.
+5
+
+--- page 6 ---
+A note on Positron
+Not the industry standard — most companies use VS Code or PyCharm. I use VS Code myself.
+Chosen for one reason: it’s built by Posit — the RStudio company — and resembles RStudio, so you’re
+learning a new language without also learning a new editor.
+The useful part: Positron is VS Code underneath — built on Code OSS, same Command Palette, shortcuts,
+settings.json. Learning Positron is largely learning VS Code.
+Use whatever editor you prefer — everything here is plain .py files run from a terminal; nothing depends
+on Positron. Live demos are in Positron, though, so following along in the same tool is one less thing to
+translate.
+Suggestion if you’re new to Python: learn in Positron, switch later if you like — it costs almost nothing.
+6
+
+--- page 7 ---
+Today
+Three things you’ll be able to do by the end:
+1. Set up a working Python toolchain (Positron, uv, git) and initialize & commit a course project.
+2. Explain how pre-attentive attributes guide a viewer’s attention in a chart.
+3. Critique a business chart against Knaflic’s clutter and attention principles.
+Reading: Knaflic ch. 3–4 (declutter · focus attention). Optional: Lutz ch. 1 (Python orientation).
+7
+
+--- page 8 ---
+Part 1 — Your toolchain
+8
+
+--- page 9 ---
+You set this up before class
+The install guide (installations.pdf) walked you through installing:
+Positron, uv, and git
+and running uv --version, git --version to check
+If anything failed — flag it now; we fix it before week 37, when the Python
+starts for real. Today we keep the toolchain light and spend the time on
+perception.
+9
+
+--- page 10 ---
+Why isolate each project?
+Two projects, two different needs — install packages globally and they collide:
+A virtual environment gives each project its own isolated copy instead:
+uv creates and manages this .venv for you — that’s what’s about to happen live.
+project_A  needs  pandas 1.5   ┐
+                                ├──►  one shared pandas  →  CONFLICT
+project_B  needs  pandas 2.1   ┘
+project_A/.venv  →  pandas 1.5   (isolated)
+project_B/.venv  →  pandas 2.1   (isolated)
+10
+
+--- page 11 ---
+Why uv specifically?
+Python has had virtual-env/package tools for years (pip, venv, poetry, conda). We use uv because it’s
+dramatically faster and gives clearer errors:
+Speed — installing pandas + plotly, (timed on my machine): pip took ~15 seconds, uv took under 1 second.
+uv is written in Rust and installs packages in parallel; real-world speedups are commonly 10–100×, though
+the exact number depends on your cache and network.
+Clear errors — typo a package name and uv tells you plainly what’s wrong instead ofa wall of traceback:
+One tool, one lockfile — uv replaces pip + venv + pip-tools with a single command set (uv add, uv sync,
+uv run).
+$ uv add pandaas
+× No solution found when resolving dependencies:
+╰─▶ Because pandaas was not found in the package registry and your project
+    depends on pandaas, we can conclude that your project's requirements
+    are unsatisfiable.
+11
+
+--- page 12 ---
+Start the course project (live)
+We create one project you’ll reuse all term. In a terminal:
+--app --no-package matters: newer uv versions default to a src/-layout package (no main.py at all)
+unless told otherwise. We want the plain main.py layout — simplest possible mental model, no packaging
+concepts needed yet.
+pyproject.toml + uv.lock = an exact, reproducible environment anyone can recreate with uv sync.
+A commit is a save with a unique ID — it records what changed, when, and who did it. Unlike overwriting a
+file, every commit is kept: you can always go back.
+uv init --app --no-package dvbi   # creates pyproject.toml, main.py, .python-version, a .venv1
+cd dvbi2
+uv add pandas plotly         # add libraries — recorded in pyproject.toml + uv.lock3
+git init                     # start version control4
+git add -A5
+git commit -m "Initialize course project"6
+12
+
+--- page 13 ---
+What actually got created?
+uv init wrote a .gitignore for you — open it:
+.gitignore is just a list of patterns git should never track. Without it, git add -A would try to commit the
+entire .venv/ — thousands of installed-library files that anyone can regenerate with uv sync. Only the
+recipe (pyproject.toml) needs to be tracked, not the result (.venv/).
+.gitignore
+# Python-generated files1
+__pycache__/2
+*.py[oc]3
+build/4
+dist/5
+wheels/6
+*.egg-info7
+8
+# Virtual environments9
+.venv10
+13
+
+--- page 14 ---
+Git quick reference
+The four commands you’ll actually use, every session:
+Command What it does
+git status What’s changed since the last commit? (run this
+constantly)
+git add <file> (or -A for everything) Stage changes to be committed
+git commit -m "message" Save the staged changes, with a note about why
+git log See the history of commits
+Habit: before every commit, run git status first — know what you’re about to save.
+14
+
+--- page 15 ---
+Why bother with all this?
+Because “it works on my machine” is not good enough in BI:
+Reproducible — uv sync gives a teammate the same environment, exactly.
+Tracked — git remembers every version; you can always go back.
+Professional — this is how real data teams ship work.
+You’ll git commit at the end of every hands-on session. It’s a habit, not a chore.
+15
+
+--- page 16 ---
+Part 2 — Visual perception
+& attention
+16
+
+--- page 17 ---
+What is data visualization?
+Two very different jobs:
+Exploration
+gain insight, for yourself
+fast, interactive, disposable
+few labels/legends
+Presentation
+communicate to an audience
+polished, persistent
+full labels, scales, legends
+A chart that’s great for exploring is often wrong for presenting — and vice versa.
+The exploration and communication of patterns in data.
+17
+
+--- page 18 ---
+Attention is limited
+Your eyes take in a huge amount, but cognition is a bottleneck — you
+consciously process only a tiny fraction at a time.
+Attention is the process that selects what gets through.
+Good visual design works with attention: it makes the important thing the
+thing your eye is drawn to — before you consciously “read” the chart.
+18
+
+--- page 19 ---
+Pre-attentive attributes
+Find the red dot.
+You didn’t search. It arrived — in ~200 ms, in parallel, before conscious attention. This is colour (hue): a pre-
+attentive attribute.
+19
+
+--- page 20 ---
+Many channels are pre-attentive
+Every one of these pops out on its own — spot the odd one in each panel:
+Also pre-attentive, but not shown above since it needs actual movement: motion.
+20
+
+--- page 21 ---
+Clutter & the limits of pop-out
+Pop-out works for one distinguishing feature. Ask the eye to find a combination (a “conjunction”) and it must
+search serially — slow, effortful:
+Design lesson: every extra colour/shape/line competes for attention. Clutter is the cost of asking the eye to
+do conjunction search.
+21
+
+--- page 22 ---
+Top-down: context shapes perception
+Perception is not just the pixels (“bottom-up”) — prior knowledge, goals and context (“top-down”) change
+what you see. The two central dots are the same size:
+Ebbinghaus illusion — identical blue dots, different surrounds
+Implication: the surroundings you put around a number change how big it feels.
+22
+
+--- page 23 ---
+Gestalt: the eye groups things
+We automatically organize marks into groups — eight of the strongest cues:
+Charts exploit these constantly: legend swatches use similarity, a boxed callout uses enclosure, a trend line
+uses continuity, connected scatter points use connection, a clean layout relies on simplicity.
+23
+
+--- page 24 ---
+Part 3 — Good & bad
+charts
+24
+
+--- page 25 ---
+What makes a chart good?
+A good chart summarises complex information into an overview the reader grasps quickly — and directs
+attention to the point you’re making.
+A useful taxonomy of problems (Wilke):
+ugly — aesthetic issues, but still clear and correct
+bad — perception problems: unclear, confusing, hard to read
+wrong — the chart misleads; the numbers are distorted
+Clear · simple · informative.
+25
+
+--- page 26 ---
+“ugly”: decoration over data
+Aesthetic excess — distracting, but the numbers underneath are still readable and correct:
+Monstrous Costs — the classic chartjunk chart (Nigel Holmes)
+The monster illustration adds nothing — but the bar heights ($50–$300 scale) are real and readable. Ugly, not
+wrong: style is excessive, the data isn’t distorted.
+26
+
+--- page 27 ---
+“wrong”: mislabelled proportions
+A pie where the labels don’t match the slices
+Pies are already weak (angle/area are hard pre-attentive channels) — this one is also incorrect. Ask always:
+could a reader read the wrong number off this?
+27
+
+--- page 28 ---
+“wrong” or “bad”: the tilted 3D pie
+3D tilt distorts the very channel a pie chart depends on — slice angle/area:
+U.S. smartphone market share, presented as a tilted 3D pie (Steve Jobs keynote, Gartner data)
+The front slices (closer to the viewer, angled toward you) look bigger than equally-sized slices further back —
+perspective lies about area on top of a chart type that’s already a weak channel. Even correct numbers get
+visually misrepresented.
+28
+
+--- page 29 ---
+“bad”: too much at once
+Cluttered dual-series chart — hard to read either series
+Two very different scales fighting on one axis, decorative background, no clear focus. The reader does the
+work the chart should have done.
+29
+
+--- page 30 ---
+Knaflic, ch. 3 — declutter
+Every mark that isn’t carrying information is noise competing for attention. Remove it:
+Gridlines, borders, fills, rainbow colour: gone. The data is easier to read.
+30
+
+--- page 31 ---
+Knaflic, ch. 4 — focus attention
+Now use a pre-attentive attribute (colour) deliberately to say “look here”:
+Grey is not boring — grey is restraint. One red bar now carries the whole message.
+31
+
+--- page 32 ---
+Recap
+Pre-attentive attributes (colour, size, orientation, …) are read instantly and in parallel — use one to guide
+the eye; combinations force slow serial search.
+Gestalt and context mean the eye groups and compares whether you intend it or not.
+Good charts are clear, simple, informative; the two moves are declutter (ch. 3) and focus attention (ch. 4).
+32
+
+--- page 33 ---
+Readings & what’s next
+Knaflic, ch. 3 (declutter) + ch. 4 (focus attention) — the two moves above.
+Lutz, ch. 1 — optional Python orientation for next week.
+Next session (w36-2): Python foundations I — you’ll start writing Python in
+Positron. Make sure your toolchain works.
+33
+
+--- page 34 ---
+Appendix — beyond today
+Not assessed this session, but where visualization theory goes deeper (and we’ll use it when we build charts
+in Python): marks & channels (which visual variable encodes which data type), channel precedence (position
+> length > angle > area > colour), and colormaps (perceptual equidistance, luminance, colour-blind-safe
+palettes like viridis). See data-to-viz.com for a chart-choice guide.
+34

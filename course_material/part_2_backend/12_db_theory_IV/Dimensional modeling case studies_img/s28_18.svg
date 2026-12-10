@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1172 633" width="1172" height="633" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<rect x="0" y="0" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="19.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="112.7" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<rect x="0" y="40" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="59.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="130.6" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Dimension</text>
+<rect x="0" y="80" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="99.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="148.9" lengthAdjust="spacingAndGlyphs" fill="#111">Employee Dimension</text>
+<rect x="0" y="120" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="139.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="127.7" lengthAdjust="spacingAndGlyphs" fill="#111">Carrier Dimension</text>
+<rect x="0" y="160" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="179.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="134.7" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<rect x="0" y="200" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="219.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="185.5" lengthAdjust="spacingAndGlyphs" fill="#111">Contract Terms Dimension</text>
+<rect x="0" y="240" width="218" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="109" y="259.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="159.8" lengthAdjust="spacingAndGlyphs" fill="#111">Warehouse Dimension</text>
+<rect x="273" y="0" width="275" height="229" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="273" y="0" width="275" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="410.5" y="19.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="179.8" lengthAdjust="spacingAndGlyphs" fill="#111">Purchase Requisition Fact</text>
+<text x="281" y="43.8" font-size="17" textLength="239.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Requisition Date Key (FK)</text>
+<text x="281" y="65.8" font-size="17" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="281" y="87.8" font-size="17" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="281" y="109.8" font-size="17" textLength="163.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Key (FK)</text>
+<text x="281" y="131.8" font-size="17" textLength="224.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Requested By Key (FK)</text>
+<text x="281" y="153.8" font-size="17" textLength="154.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Number (DD)</text>
+<text x="281" y="175.8" font-size="17" textLength="239.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Requisition Number (DD)</text>
+<text x="281" y="197.8" font-size="17" textLength="207.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Requisition Quantity</text>
+<text x="281" y="219.8" font-size="17" textLength="248.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Requisition Dollar Amount</text>
+<rect x="273" y="290" width="275" height="339" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="273" y="290" width="275" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="410.5" y="309.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="141.4" lengthAdjust="spacingAndGlyphs" fill="#111">Purchase Order Fact</text>
+<text x="281" y="333.8" font-size="17" textLength="202.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Date Key (FK)</text>
+<text x="281" y="355.8" font-size="17" textLength="189.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Requested By Date Key (FK)</text>
+<text x="281" y="377.8" font-size="17" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="281" y="399.8" font-size="17" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="281" y="421.8" font-size="17" textLength="163.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Key (FK)</text>
+<text x="281" y="443.8" font-size="17" textLength="138" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Key (FK)</text>
+<text x="281" y="465.8" font-size="17" textLength="106.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Carrier Key (FK)</text>
+<text x="281" y="487.8" font-size="17" textLength="209.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Ordered By Key (FK)</text>
+<text x="281" y="509.8" font-size="17" textLength="238.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Purchase Agent Key (FK)</text>
+<text x="281" y="531.8" font-size="17" textLength="154.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Number (DD)</text>
+<text x="281" y="553.8" font-size="17" textLength="239.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Requisition Number (DD)</text>
+<text x="281" y="575.8" font-size="17" textLength="202.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Number (DD)</text>
+<text x="281" y="597.8" font-size="17" textLength="170.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Quantity</text>
+<text x="281" y="619.8" font-size="17" textLength="211.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Dollar Amount</text>
+<rect x="588" y="0" width="266" height="273" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="588" y="0" width="266" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="721" y="19.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="150.1" lengthAdjust="spacingAndGlyphs" fill="#111">Shipping Notices Fact</text>
+<text x="596" y="43.8" font-size="17" textLength="239.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shipping Notification Date Key (FK)</text>
+<text x="596" y="65.8" font-size="17" textLength="213.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Estimated Arrival Date Key (FK)</text>
+<text x="596" y="87.8" font-size="17" textLength="189.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Requested By Date Key (FK)</text>
+<text x="596" y="109.8" font-size="17" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="596" y="131.8" font-size="17" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="596" y="153.8" font-size="17" textLength="138" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Key (FK)</text>
+<text x="596" y="175.8" font-size="17" textLength="106.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Carrier Key (FK)</text>
+<text x="596" y="197.8" font-size="17" textLength="209.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Ordered By Key (FK)</text>
+<text x="596" y="219.8" font-size="17" textLength="202.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Number (DD)</text>
+<text x="596" y="241.8" font-size="17" textLength="239.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shipping Notification Number (DD)</text>
+<text x="596" y="263.8" font-size="17" textLength="119.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shipped Quantity</text>
+<rect x="588" y="334" width="266" height="295" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="588" y="334" width="266" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="721" y="353.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="176.2" lengthAdjust="spacingAndGlyphs" fill="#111">Warehouse Receipts Fact</text>
+<text x="596" y="377.8" font-size="17" textLength="229.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Receipt Date Key (FK)</text>
+<text x="596" y="399.8" font-size="17" textLength="189.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Requested By Date Key (FK)</text>
+<text x="596" y="421.8" font-size="17" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="596" y="443.8" font-size="17" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="596" y="465.8" font-size="17" textLength="138" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Key (FK)</text>
+<text x="596" y="487.8" font-size="17" textLength="106.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Carrier Key (FK)</text>
+<text x="596" y="509.8" font-size="17" textLength="209.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Ordered By Key (FK)</text>
+<text x="596" y="531.8" font-size="17" textLength="213.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Employee Received By Key (FK)</text>
+<text x="596" y="553.8" font-size="17" textLength="202.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Purchase Order Number (DD)</text>
+<text x="596" y="575.8" font-size="17" textLength="239.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shipping Notification Number (DD)</text>
+<text x="596" y="597.8" font-size="17" textLength="229.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Receipt Number (DD)</text>
+<text x="596" y="619.8" font-size="17" textLength="125.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Received Quantity</text>
+<rect x="894" y="0" width="274" height="251" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="894" y="0" width="274" height="27" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="1031" y="19.3" font-size="17" font-weight="bold" text-anchor="middle" textLength="149.7" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Payment Fact</text>
+<text x="902" y="43.8" font-size="17" textLength="209.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Payment Date Key (FK)</text>
+<text x="902" y="65.8" font-size="17" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="902" y="87.8" font-size="17" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="902" y="109.8" font-size="17" textLength="138" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Key (FK)</text>
+<text x="902" y="131.8" font-size="17" textLength="163.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Key (FK)</text>
+<text x="902" y="153.8" font-size="17" textLength="154.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Number (DD)</text>
+<text x="902" y="175.8" font-size="17" textLength="201.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Payment Check Number (DD)</text>
+<text x="902" y="197.8" font-size="17" textLength="207.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Invoice Dollar Amount</text>
+<text x="902" y="219.8" font-size="17" textLength="219" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Discount Dollar Amount</text>
+<text x="902" y="241.8" font-size="17" textLength="247.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Net Payment Dollar Amount</text>
+</g>
+</svg>

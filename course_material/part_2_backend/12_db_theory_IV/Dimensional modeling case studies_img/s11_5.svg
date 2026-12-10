@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 420" width="334" height="420" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<rect x="0" y="0" width="330" height="416" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="330" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="165" y="24.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="191.1" lengthAdjust="spacingAndGlyphs" fill="#111">Promotion Dimension</text>
+<text x="9" y="54.6" font-size="21" textLength="164.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Key (PK)</text>
+<text x="9" y="81.6" font-size="21" textLength="139.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Code</text>
+<text x="9" y="108.6" font-size="21" textLength="146.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Name</text>
+<text x="9" y="135.6" font-size="21" textLength="178.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Price Reduction Type</text>
+<text x="9" y="162.6" font-size="21" textLength="194.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Media Type</text>
+<text x="9" y="189.6" font-size="21" textLength="68.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Ad Type</text>
+<text x="9" y="216.6" font-size="21" textLength="106" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Display Type</text>
+<text x="9" y="243.6" font-size="21" textLength="111.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Coupon Type</text>
+<text x="9" y="270.6" font-size="21" textLength="137.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Ad Media Name</text>
+<text x="9" y="297.6" font-size="21" textLength="137.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Display Provider</text>
+<text x="9" y="324.6" font-size="21" textLength="132.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Cost</text>
+<text x="9" y="351.6" font-size="21" textLength="187.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Begin Date</text>
+<text x="9" y="378.6" font-size="21" textLength="172.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion End Date</text>
+<text x="9" y="405.6" font-size="21" textLength="15.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 829 221" width="829" height="221" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="210" y1="63.5" x2="260" y2="63.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="509" y1="86.5" x2="559" y2="86.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="260" y="0" width="249" height="148" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="260" y="0" width="249" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="384.5" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="221.9" lengthAdjust="spacingAndGlyphs" fill="#111">Procurement Transaction Fact</text>
+<text x="268" y="46.6" font-size="18" textLength="97" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (FK)</text>
+<text x="268" y="69.6" font-size="18" textLength="115.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="268" y="92.6" font-size="18" textLength="213.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Performance Key (FK)</text>
+<text x="268" y="115.6" font-size="18" textLength="82.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">More FKs...</text>
+<text x="268" y="138.6" font-size="18" textLength="50.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Facts...</text>
+<rect x="0" y="23" width="210" height="194" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="23" width="210" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="105" y="43.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="138.3" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Dimension</text>
+<text x="8" y="69.6" font-size="18" textLength="116.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (PK)</text>
+<text x="8" y="92.6" font-size="18" textLength="100.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Name</text>
+<text x="8" y="115.6" font-size="18" textLength="84.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor City</text>
+<text x="8" y="138.6" font-size="18" textLength="115.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Country</text>
+<text x="8" y="161.6" font-size="18" textLength="102.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Status</text>
+<text x="8" y="184.6" font-size="18" textLength="182.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Corporate Parent</text>
+<text x="8" y="207.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="559" y="46" width="266" height="125" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="559" y="46" width="266" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="692" y="66.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="238.4" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Performance Dimension</text>
+<text x="567" y="92.6" font-size="18" textLength="214.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Performance Key (PK)</text>
+<text x="567" y="115.6" font-size="18" textLength="168.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">On-Time Delivery Band</text>
+<text x="567" y="138.6" font-size="18" textLength="138.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quality Score Band</text>
+<text x="567" y="161.6" font-size="18" textLength="142.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Annual Spend Band</text>
+</g>
+</svg>

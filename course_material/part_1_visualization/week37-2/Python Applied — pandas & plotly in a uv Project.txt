@@ -1,0 +1,572 @@
+--- page 1 ---
+Python Applied — pandas & plotly in a uv Project
+Data & Visualization in BI — Week 37, session 2
+Martin Petri Bagger — Aarhus University
+
+--- page 2 ---
+Welcome back
+
+--- page 3 ---
+Today — code on real data
+You have the language (types, functions, comprehensions). Today you point it at a real
+business dataset and draw your �rst charts in code.
+1. Set up the shared uv project, add pandas/plotly, and import your own module.
+2. Explain what pandas is and what a DataFrame actually is — rows, columns, a shared
+index — before using it.
+3. Wrangle the data with pandas — �lter, select, groupby, merge, and a time series
+(resample & rolling).
+4. Chart it with plotly express — mapping data columns to the visual channels from
+week 36.
+This is a guided, hands-on session: we build it together, you type along.
+Reading: 10 minutes to pandas and the plotly express docs (reference).
+
+--- page 4 ---
+The dataset
+data/sales.csv — 90 days of regional sales (Q1 2026):
+column meaning
+date the sales day
+region North / South / East / West / Central
+product Widgets / Gadgets
+units units sold that day
+revenue_kdkk revenue in thousand DKK
+Plus data/regions.csv — a small lookup: each region’s manager and Q1 target. We’ll
+join them.
+
+--- page 5 ---
+Part 1 — The uv project
+
+--- page 6 ---
+One environment for this part of the course
+You already made a project. We work in it all term — one environment:
+• pyproject.toml lists what you depend on; uv.lock pins the exact versions.
+• Anyone can uv sync and get the same environment — the reproducibility from week
+36, now with real libraries.
+cd {project_name}1
+uv add pandas plotly     # records them in pyproject.toml + uv.lock2
+uv sync                  # reproduce the exact environment3
+uv run main.py           # smoke test → prints "Hello from dvbi!"4
+
+--- page 7 ---
+Import your own module
+A .py �le is a module. Put reusable code in one and import it — don’t copy-paste logic
+between scripts. We wrote saleslib.py:
+import saleslib �nds the �le by name; saleslib.load_sales() calls its function.
+This is the notebook → script → package path the rest of the program builds on.
+# saleslib.py1
+import pandas as pd2
+from pathlib import Path3
+4
+DATA = Path(__file__).parent / "data"5
+6
+def load_sales():7
+"""Load sales.csv with `date` parsed as datetimes."""8
+return pd.read_csv(DATA / "sales.csv", parse_dates=["date"])9
+# in your script:1
+import saleslib2
+sales = saleslib.load_sales()3
+
+--- page 8 ---
+Paths: relative to what?
+saleslib.py didn’t just write "data/sales.csv" — there’s a reason, and it’s a real
+gotcha. A relative path is resolved against the current working directory (cwd) —
+wherever your terminal happened to be when you ran the command — not where the
+.py �le lives on disk.
+Same �le, same code, different result — because cwd moved, not the script. This is the
+single most common “why can’t Python �nd my �le” bug.
+cd myproject               # cwd is now myproject/1
+uv run saleslib.py          # "data/sales.csv" → myproject/data/sales.csv  ✓2
+3
+cd myproject/some/other/folder4
+uv run ../../saleslib.py    # cwd is still some/other/folder!5
+# "data/sales.csv" → looks in the WRONG place  ✗6
+
+--- page 9 ---
+Anchoring with Path(__file__).parent
+__file__ is a name Python �lls in automatically: the path to the �le currently
+running, no matter where you launched it from. Anchor to that, not to cwd:
+/ here isn’t division — pathlib.Path overloads it to join path segments, and it picks
+the right separator for your OS automatically (/ on Linux/macOS, \ on Windows).
+Never hand-build a path with string +; let Path do it.
+from pathlib import Path1
+2
+print(Path(__file__).name)     # 'saleslib.py' — this file's own name3
+print(Path(__file__).parent)   # .../myproject — the folder it lives in, always correct4
+DATA = Path(__file__).parent / "data" # saleslib.py's own folder + "data"1
+df = pd.read_csv(DATA / "sales.csv")        # works from ANY cwd, every time2
+
+--- page 10 ---
+It’s the same tree the OS shows you
+A “path” isn’t a Python concept — it’s an address in the �lesystem, the same tree your
+terminal (ls/dir), Positron’s �le Explorer pane, and git all walk. Python’s Path object
+just gives you a typed way to build and inspect those addresses:
+Absolute path = the full address from the �lesystem’s root (/home/... or C:
+\Users\...) — unambiguous, but not portable between machines. Relative path =
+short, portable, but only correct once you know what it’s relative to — which is exactly
+why Path(__file__).parent is worth the extra line.
+p = Path(__file__).parent / "data" / "sales.csv"1
+print(p)               # .../myproject/data/sales.csv2
+print(p.exists())      # True — ask the actual filesystem: is this really there?3
+print(p.parent.name)   # 'data' — one level up4
+
+--- page 11 ---
+Import conventions: aliases, and why not *
+You just saw import pandas as pd — an alias. Community convention, not a rule:
+Aliases exist because you’ll type the pre�x constantly — pd/px/np are short, and
+because they’re standard, every pandas/plotly example you �nd online uses the same
+ones. Pick your own alias and you make every example harder to read at a glance.
+What you generally avoid: from pandas import *. It imports every public name with
+no pre�x at all — convenient to type, but:
+• Namespace clashes — if pandas and another library both de�ne merge, the second
+import silently wins; you get no error, just the wrong function.
+• Unclear provenance — six months later, merge(...) gives no hint which library it
+came from. pd.merge(...) tells you immediately.
+Rule of thumb: import x as alias for libraries you’ll use a lot; from x import y
+for the few names you’ll call constantly (like greeting in w37-1); avoid import *.
+import pandas as pd            # pd.DataFrame(...) — everyone writes it this way1
+import plotly.express as px    # px.line(...) — same idea2
+import numpy as np             # np.array(...)3
+
+--- page 12 ---
+
+
+--- page 13 ---
+What is pandas?
+pandas is Python’s library for working with tabular data — anything that looks like a
+spreadsheet or a database table: rows of records, columns of named �elds.
+• It reads that shape of data from almost anywhere — CSV, Excel, a database, JSON —
+into memory, as one Python object you can query and transform.
+• It replaces the “loop over rows with a plain list/dict” approach from w36-2/w37-1
+— the operations you’ll do today (�lter, group, join) would take many lines of raw
+Python loops; pandas gives you one line each.
+• It’s built on numpy (w39-3) — every column is stored as a fast numpy array under the
+hood, which is why pandas operations are vectorized, not row-by-row loops.
+
+--- page 14 ---
+What is a DataFrame?
+A DataFrame is pandas’ table type: rows and columns, like a spreadsheet. Build a
+small one by hand, no �le involved, to see the shape before loading anything real:
+region units
+0 East 12
+1 West 30
+2 East 8
+• Each column (region, units) is a Series — a single named, typed column. A
+DataFrame is a collection of Series that all share the same row index.
+• The bold numbers on the left (0, 1, 2) are that index — automatic row labels, unless
+you set your own.
+import pandas as pd1
+2
+little = pd.DataFrame({3
+"region": ["East", "West", "East"],4
+"units": [12, 30, 8],5
+})6
+little7
+print(type(little))            # DataFrame1
+
+--- page 15 ---
+print(type(little["units"]))   # Series — one column, pulled out2
+print(little.dtypes)           # each column's type, independently3
+<class 'pandas.DataFrame'>
+<class 'pandas.Series'>
+region      str
+units     int64
+dtype: object
+
+--- page 16 ---
+Load & look
+Goal: get the CSV off disk and into a DataFrame, then know what you’re working with
+— how big is it, what are the column types, what do the �rst few rows actually look
+like?
+pd.read_csv(path) is the one you’ll reach for constantly — it’s the pandas front door
+for anything shaped like a spreadsheet. Read the �le without any extra help �rst:
+A CSV is just text — pandas has no way to know "2026-03-02" means a date rather
+than a string, so it guesses conservatively.
+plain = pd.read_csv("data/sales.csv")1
+print(plain.dtypes)     # `date` came in as `str` — plain text, not a real date2
+date                str
+region              str
+product             str
+units             int64
+revenue_kdkk    float64
+dtype: object
+
+--- page 17 ---
+Load & look: parsing dates
+Tell read_csv explicitly which column(s) are dates, with parse_dates:
+date region product units revenue_kdkk
+0 2026-01-01 North Widgets 39 46.2
+1 2026-01-01 North Gadgets 21 72.3
+2 2026-01-01 South Widgets 27 33.2
+3 2026-01-01 South Gadgets 11 37.5
+4 2026-01-01 East Widgets 50 59.0
+parse_dates=["date"] names which column(s) to convert. It’s worth getting right
+sales = pd.read_csv("data/sales.csv", parse_dates=["date"])1
+2
+print(sales.shape)          # (rows, columns)3
+print(sales.dtypes)         # now `date` is datetime64 — a real date, not text4
+sales.head()5
+(900, 5)
+date            datetime64[us]
+region                     str
+product                    str
+units                    int64
+revenue_kdkk           float64
+dtype: object
+
+--- page 18 ---
+now — a text "date" column can’t be sorted chronologically, �ltered by range, or fed
+to resample()/rolling() later in this session; a real datetime64 column can.
+
+--- page 19 ---
+Your first moves on any DataFrame
+.shape, .head(), .dtypes, .describe() are your �rst four moves on any new
+DataFrame — the pandas equivalent of type() and print() on a variable:
+• .shape — how many rows, how many columns.
+• .head() — the �rst few rows, so you can eyeball the actual values.
+• .dtypes — each column’s type, one glance.
+• .describe() — count/mean/min/max/quartiles for every numeric column at once.
+Run all four before you write a single line of wrangling — it’s cheap insurance against
+“wait, why is this column full of text?” surprises later.
+
+--- page 20 ---
+Part 2 — Wrangling with pandas
+
+--- page 21 ---
+Select columns
+Goal: “I only want the region and revenue_kdkk columns” — selecting columns by
+name, with a list:
+region revenue_kdkk
+0 North 46.2
+1 North 72.3
+2 South 33.2
+A single ["region"] gives you a Series; a list of names, [["region", ...]], gives
+you a DataFrame — still a table, just fewer columns.
+sales[["region", "revenue_kdkk"]].head(3)1
+
+--- page 22 ---
+Boolean masks: True/False per row
+Goal: before �ltering anything, see what “East’s rows” actually means underneath.
+Compare a column to a value, and pandas compares every row at once:
+This True/False Series is called a mask — same length as the DataFrame, True
+wherever the condition holds. Nothing has been �ltered yet; you’ve only labelled each
+row. Filtering is the next, separate step.
+is_east = sales["region"] == "East"1
+print(type(is_east))     # a Series...2
+print(is_east.head(3))   # ...of True/False, one per row3
+<class 'pandas.Series'>
+0    False
+1    False
+2    False
+Name: region, dtype: bool
+
+--- page 23 ---
+Filter rows with a mask: .loc[rows, columns]
+Goal: “I only want East’s rows, and just three columns of them” — hand the mask to .loc,
+and it keeps only the True rows:
+date product revenue_kdkk
+4 2026-01-01 Widgets 59.0
+5 2026-01-01 Gadgets 101.5
+14 2026-01-02 Widgets 73.3
+.loc[mask, columns] is the workhorse: the mask on the left picks rows, the list on
+the right picks columns. Writing the condition straight inside .loc[sales["region"] 
+== "East", ...] — as you’ll usually see it — is exactly this, just built inline instead of
+named �rst.
+east = sales.loc[is_east, ["date", "product", "revenue_kdkk"]]1
+east.head(3)2
+
+--- page 24 ---
+Combining conditions
+Goal: “Only Widgets orders of at least 60 units” — two masks, combined into one:
+date region product units revenue_kdkk
+14 2026-01-02 East Widgets 60 73.3
+64 2026-01-07 East Widgets 66 78.3
+114 2026-01-12 East Widgets 68 79.5
+& (and) / | (or) combine two masks elementwise — row by row — into a new mask. Use
+&/|, not and/or, and wrap each condition in ( ) when you inline them
+((sales["product"] == "Widgets") & (sales["units"] >= 60)) — required by
+operator precedence.
+is_widget = sales["product"] == "Widgets"1
+is_big    = sales["units"] >= 602
+3
+big = sales.loc[is_widget & is_big]4
+print("matching rows:", len(big))5
+big.head(3)6
+matching rows: 42
+
+--- page 25 ---
+groupby → aggregate
+Goal: “Total revenue per region, highest �rst” — split by a key, aggregate each group, sort
+the result:
+by_region = (1
+    sales.groupby("region")["revenue_kdkk"].sum()2
+    .sort_values(ascending=False)3
+)4
+by_region5
+region
+East       14767.3
+North      11038.1
+Central    10410.2
+South       8011.3
+West        6114.3
+Name: revenue_kdkk, dtype: float64
+
+--- page 26 ---
+groupby → aggregate: several keys at once
+Goal: “Total revenue AND total units, broken down by both region and product” — group
+by several keys, compute several aggregates at once with .agg():
+region product total_rev total_units
+0 Central Gadgets 6485.7 1854
+1 Central Widgets 3924.5 3276
+2 East Gadgets 9246.5 2643
+3 East Widgets 5520.8 4590
+4 North Gadgets 6630.5 1890
+summary = (1
+    sales.groupby(["region", "product"])2
+    .agg(total_rev=("revenue_kdkk", "sum"), total_units=("units", "sum"))3
+    .reset_index()4
+)5
+summary.head()6
+
+--- page 27 ---
+merge two tables
+Goal: attach each region’s manager name and Q1 target — that lookup lives in a
+second table, joined on the shared region column:
+region manager revenue_mdkk q1_target_mdkk pct_of_target
+0 Central So�a Dahl 10.41 10 104.1
+1 East Mette Bjerg 14.77 16 92.3
+2 North Freja Holm 11.04 12 92.0
+3 South Oscar Lund 8.01 9 89.0
+4 West Jonas Krogh 6.11 7 87.3
+merge(..., on="region") lines up rows by matching key — like a database join.
+regions = pd.read_csv("data/regions.csv")1
+region_rev = sales.groupby("region", as_index=False)["revenue_kdkk"].sum()2
+3
+joined = region_rev.merge(regions, on="region")4
+joined["revenue_mdkk"]  = (joined["revenue_kdkk"] / 1000).round(2)5
+joined["pct_of_target"] = (joined["revenue_mdkk"] / joined["q1_target_mdkk"] * 100).round(1)6
+joined[["region", "manager", "revenue_mdkk", "q1_target_mdkk", "pct_of_target"]]7
+
+--- page 28 ---
+Time series: index, resample, rolling
+Goal: daily revenue is noisy — see the weekly total, and a smoothed trend line,
+without losing the day-level data. Put date on the index and pandas unlocks time-
+aware ops:
+• resample("W") changes the frequency (day → week). Needs a datetime index.
+• rolling(7) slides a 7-day window along — smooths noise to reveal the trend. This is
+the pandas you’ll reuse for forecasting later in the programme.
+daily = sales.groupby("date")["revenue_kdkk"].sum().sort_index()1
+2
+weekly       = daily.resample("W").sum()      # re-bucket to weekly totals3
+daily_smooth = daily.rolling(7).mean()        # 7-day moving average4
+5
+print("daily points :", len(daily))6
+print("weekly points:", len(weekly))7
+daily_smooth.tail(3)8
+daily points : 90
+weekly points: 14
+date
+2026-03-29    640.785714
+2026-03-30    643.842857
+2026-03-31    639.128571
+Name: revenue_kdkk, dtype: float64
+
+--- page 29 ---
+
+
+--- page 30 ---
+Part 3 — From perception to code
+
+--- page 31 ---
+Grammar of graphics — the idea
+Most tools make you pick a chart type from a menu — “bar chart,” “line chart” — as if
+each were a separate, unrelated thing to learn. The grammar of graphics (Leland
+Wilkinson, 2001; the idea behind R’s ggplot2 and, for us, plotly express) says a chart
+isn’t a type at all — it’s built from a small set of independent, reusable pieces:
+• data — the table you’re plotting.
+• mapping — which column drives which visual channel (x, y, colour, size…).
+• mark (geom in ggplot2) — the shape that encodes it: point, line, bar.
+Change the mark and keep the same mapping, and you get a different chart type from
+the same underlying recipe — a line chart and a scatter plot of the same two columns
+are one mapping, two marks. That’s the payoff: learn the grammar once, and every
+“new” chart type is a recombination, not a new API to memorise.
+Overview (not required reading, but the classic reference if you want the full picture):
+.The Grammar of Graphics — Wikipedia
+
+--- page 32 ---
+Marks and channels, from week 36
+Week 36 already gave you the vocabulary: marks (points, bars, lines) and channels
+(position, colour, size, shape, facets) — the grammar’s mapping, spelled out for today’s
+dataset:
+data column → visual channel
+date → x position
+revenue_kdkk → y position
+region → colour (hue)
+units → size
+product → facet (small multiples)
+Decide the mapping, and the chart follows.
+
+--- page 33 ---
+What is plotly? What is plotly express?
+plotly is a library for interactive charts — zoom, pan, hover tooltips — for free, backed
+by the same JavaScript engine (plotly.js) whether you draw from Python, R, or JS.
+It has two APIs, not two libraries:
+• plotly.graph_objects (go) — the low-level API. You build a chart’s traces (the
+data+mark) and layout (titles, axes) explicitly, by hand. Fully �exible, verbose.
+• plotly.express (px) — a high-level wrapper over go. One function call, a DataFrame
+in, a chart out. This is what we’ll use almost always.
+The important part: px.line(...)still returns a go.Figure — the exact same object
+type go would hand you. px doesn’t skip go, it generates it for you. So
+fig.update_layout(...) (a go method) works on a px-built �gure too.
+
+--- page 34 ---
+plotly express syntax: map columns to channels
+Before any real chart, the shape of every px call is the same:
+• The function name picks the mark: px.line, px.scatter, px.bar, px.histogram —
+line, points, bars, bins.
+• The �rst argument is your DataFrame.
+• Every other keyword is a channel from week 36’s grammar, and its value is just a
+column name as a string: x=, y=, color=, size=, symbol=, facet_col=.
+Read it as a sentence before you write it: “line chart, date on x, revenue on y, colored by
+region” → px.line(df, x="date", y="revenue", color="region") is almost
+literally that sentence.
+px.<chart_type>(dataframe, x="col_a", y="col_b", color="col_c", ...)1
+
+--- page 35 ---
+plotly express realizes the grammar
+Goal: one line per region, showing revenue over time — position (x, y) plus one hue
+per region:
+import plotly.express as px1
+2
+region_daily = sales.groupby(["date", "region"], as_index=False)["revenue_kdkk"].sum()3
+4
+fig = px.line(5
+    region_daily,6
+    x="date", y="revenue_kdkk",   # position channels7
+    color="region",               # hue channel — from w36-18
+    title="Daily revenue by region",9
+    labels={"revenue_kdkk": "Revenue (kDKK)", "date": ""},10
+)11
+fig.show()12
+100
+150
+200
+250
+region
+Central
+East
+North
+South
+West
+Daily revenue by region
+Revenue (kDKK)
+
+--- page 36 ---
+
+
+--- page 37 ---
+Four channels at once
+Goal: one day, revenue by region, but also show which product and how many units —
+four variables, four channels, one chart:
+sample = sales.loc[sales["date"] == "2026-03-02"]1
+fig = px.scatter(2
+    sample,3
+    x="region", y="revenue_kdkk",4
+    color="product",     # hue5
+    size="units",        # size6
+    title="One day — revenue by region, coloured by product, sized by units",7
+)8
+fig.show()9
+60
+80
+100
+120
+140
+product
+Widgets
+Gadgets
+One day — revenue by region, coloured by product, sized by units
+revenue_kdkk
+
+--- page 38 ---
+Position, hue, and size each carry a different variable — exactly the marks-and-
+channels mapping from week 36, now in three lines of code.
+
+--- page 39 ---
+Facets — small multiples
+Goal: compare products over time without overplotting them onto one crowded
+chart — one panel per product instead:
+prod_daily = sales.groupby(["date", "product"], as_index=False)["revenue_kdkk"].sum()1
+fig = px.line(prod_daily, x="date", y="revenue_kdkk", facet_col="product",2
+              title="Revenue over time, split by product")3
+fig.show()4
+Jan 2026 Feb 2026 Mar 2026
+100
+150
+200
+250
+300
+350
+400
+450
+500
+550
+Jan 2026 Feb 2026 Mar 2026
+Revenue over time, split by product
+revenue_kdkk
+product=Gadgets product=Widgets
+
+--- page 40 ---
+facet_col splits one chart into a panel per category — the �fth channel from week
+36, same idea as x/y/color/size, just a keyword away.
+
+--- page 41 ---
+Where each tool sits
+tool role
+plotly express (px) grammar-style: map columns →
+channels with keywords (our default)
+plotly graph_objects (go) same library, low-level: build traces/
+layout by hand — the fallback for
+anything px can’t express directly
+matplotlib a different, older library — lower-level,
+imperative: you place axes/marks
+yourself
+Dash doesn’t draw — it hosts a plotly �gure in
+an interactive web app (weeks 38–39)
+Purer grammar-of-graphics libraries exist (Altair, plotnine, seaborn.objects) — out of
+scope here; plotly express gives us the grammar and the interactivity Dash needs.
+
+--- page 42 ---
+Wrap-up
+
+--- page 43 ---
+The lab
+Open lab.py — a plain script — and work through it top-to-bottom in the course
+environment:
+1. Sync the project, import saleslib, load the data.
+2. Filter with .loc, groupby/agg, and merge the region lookup.
+3. Build a weekly time series and a plotly express chart mapping columns to channels.
+4. git commit your work.
+We circulate — try each section, then check solution.py.
+
+--- page 44 ---
+Recap
+• uv project: uv add / uv sync / uv run; a .py �le is a module you can import.
+• Paths: relative paths resolve against cwd, not the script’s location —
+Path(__file__).parent anchors to the �le itself, cwd-independent, cross-OS.
+• pandas: a DataFrame is a table — columns are typed Series sharing a row index.
+.loc[rows, cols] to �lter/select, groupby().agg() to summarise, merge(on=…) to
+join, and a datetime index for resample / rolling.
+• plotly: express (px) is the high-level, grammar-style API — map columns to channels
+(x, y, color, size, facet_col) — over the same graph_objects (go) Figure you’d
+otherwise build by hand.
+
+--- page 45 ---
+Readings & what’s next
+• 10 minutes to pandas — reinforces today’s wrangling.
+•  — the full chart-type gallery, one page per chart with copy-
+pasteable code;  indexes every px.* function
+speci�cally. Your reference for “which chart type does what I want” from here on.
+Next (w38-1): Interactive apps with Dash — we take a plotly �gure and put it in a live
+web app the user can click. First, the @callback decorator.
+plotly.com/python
+plotly.com/python/plotly-express
+Speaker notes

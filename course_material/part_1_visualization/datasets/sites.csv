@@ -1,0 +1,9 @@
+site_id,site_name,region,capacity_mw,commissioning_year
+GG-01,Vestkyst Nord,Jutland,100,2021
+GG-02,Esbjerg Havn,Jutland,60,2022
+GG-03,Aarhus Syd,Jutland,80,2023
+GG-04,Odense Oest,Funen,50,2020
+GG-05,Svendborg,Funen,30,2024
+GG-06,Roskilde,Zealand,90,2022
+GG-07,Koege Bugt,Zealand,120,2023
+GG-08,Bornholm Ronne,Zealand,20,2025

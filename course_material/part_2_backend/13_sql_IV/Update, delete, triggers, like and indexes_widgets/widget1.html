@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Default values, update, delete, trigger and like: exercises</title>
+<!-- The exercises after the slide "Delete in parent table" of SQL in practice IV
+     ("Update, delete, triggers, like and indexes.qmd"). Each slide shows this page in an iframe, and the iframe's
+     name says which exercise to show:
+       default-values  fill in the blanks of a create table and two inserts, so the table gets its default values
+       update-1        choose the missing values of bi_four.course after an update of two rows
+       update-2        tick every statement that moves Birgit to the Law department
+       delete          drag statements into an order that cancels a course without foreign key errors
+       terms           drag each term onto what it does (one is left over)
+       trigger         after the trigger example: which row does the trigger insert into department_hist when an
+                       update renames a department? Drag it into the empty row (five rows to choose from)
+       like            after the Like part: drag the rows of a small table that each of five like queries returns
+                       into its result (a row can go into several results, some places stay empty)
+     Opened on its own, the page shows the exercise named after # in the address (exercises.html#delete).
+     Everything is checked in the browser, so the page works without a server or internet, also when the deck is
+     packed into one file (make-single-file.ps1 turns the iframes into data: addresses; the name stays).
+     The tables are the bi_four tables as the slides leave them after "Delete in parent table" (Henrik deleted, Pia
+     in Law, Programming 1.01), and bi_four.room is new. The delete exercise is the exception: it has tables of its
+     own (course and student_course, no schema, the students' names instead of their numbers), so it stands on its
+     own and reads without looking up numbers (the user's choice). The trigger exercise starts from department_hist as
+     the slides make it, before the example's updates. Every statement, result, error message and wrong answer
+     that the feedback talks about was run in PostgreSQL (2026-11-11): the results and the messages are the ones it
+     returns. The times continue the slides' story (the tables were made at 12:39:19).
+     Built on the exercises of SQL in practice III (widgets/exercises.html there): the same look, grids, dropdowns,
+     blanks and buttons; the chips are dragged as in the quizzes of Database Theory II and III (with a mouse or a
+     finger, or click a chip and then the place where it goes). -->
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --slate: #969FA7;
+    --ink: #3D3D3D;
+    --rose: #F3EDF0;
+    --rose-line: #E4D6DD;
+    --line: #B9C0C6;
+    --muted: #6B737A;
+    --ok: #2E7D4F;
+    --ok-bg: #E5F2EA;
+    --no: #C0392B;
+    --no-bg: #FBEAE8;
+    --mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --dbeaver: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --gs: 17px; /* text in the result grids */
+    --cs: 19px; /* code */
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    padding: 2px 4px 10px;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  code { padding: 0 0.2em; border-radius: 3px; background: var(--rose); color: var(--plum); font-family: var(--mono); font-size: 0.82em; }
+  .intro { max-width: 1300px; margin: 0 0 14px; }
+  /* an intro with a list: the square berry bullets of the slides */
+  .intro:has(ul) { margin-bottom: 8px; }
+  .intro p { margin: 0; }
+  .intro ul { margin: 2px 0 2px; padding-left: 1.3em; list-style: square; }
+  .intro li { margin: 1px 0; }
+  .intro li::marker { color: var(--berry); }
+  .note { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+
+  /* The layouts: grid areas a and b (tables), sql, res (the result) and side (buttons and feedback) */
+  .layout { display: grid; gap: 14px 30px; align-items: start; }
+  .l-cloze { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "sql res" "sql side"; }
+  .l-predict { grid-template-columns: max-content minmax(0, 1fr); grid-template-areas: "a sql" "res side"; }
+  .area-a { grid-area: a; }
+  .area-b { grid-area: b; }
+  .area-sql { grid-area: sql; min-width: 0; }
+  .area-res { grid-area: res; min-width: 0; }
+  .area-side { grid-area: side; min-width: 0; }
+  .label { margin: 0 0 4px; color: var(--plum); font-size: 17px; }
+
+  /* Tables and results as DBeaver shows them, as on the slides: grey header with the data-type icons, row numbers,
+     every other row light blue */
+  .grid-title { margin: 0 0 4px; color: var(--plum); font-family: var(--mono); font-size: 16px; }
+  .grid-title small { color: var(--muted); font-family: "Gill Sans MT", "Gill Sans", Calibri, sans-serif; font-size: 15px; }
+  table.grid { border-collapse: separate; border-spacing: 0; background: #fff; color: #000; font-family: var(--dbeaver); font-size: var(--gs); line-height: 1.3; }
+  .grid :is(th, td) { padding: 0.12em 0.6em; border: 0 solid #F0F0F0; border-width: 0 1px 1px 0; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .grid tr.cols th { padding-top: 0.22em; padding-bottom: 0.22em; border-color: #C9C9C9; border-top-width: 1px; background: #FBFBFB; font-weight: normal; }
+  .grid tbody tr:nth-child(odd) td { background: #EBF5FF; }
+  .grid tbody tr:last-child td { border-bottom-color: #C9C9C9; }
+  .grid :is(th, td):last-child { border-right-color: #C9C9C9; }
+  .grid :is(th, td):first-child { min-width: 1.7em; border-left: 1px solid #C9C9C9; border-right-color: #C9C9C9; background: #FBFBFB !important; color: #000; }
+  .grid th span::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin: 0 0.25em 0 -0.1em; background: #338ECC; vertical-align: -0.3em; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  .grid th .t-num { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3C/svg%3E"); }
+  .grid th .t-str { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z'/%3E%3C/svg%3E"); }
+  .grid th .t-date { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.5 4H7.5V8.32H8.5V4Z M7.65 7.65L3.15 12.15L3.85 12.85L8.35 8.35L7.65 7.65Z M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z'/%3E%3C/svg%3E"); }
+  .grid th .t-pk::before { width: 2.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath fill='%23338ECC' d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3Cpath fill='%23F48400' transform='translate(16 1.5) scale(0.62)' d='M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: none; mask: none; }
+  .grid th .t-bool { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M14 2V14H2V2H14ZM15 1H1V15H15V1Z M12.99 5.21L12.28 4.5L5.92 10.87L6.63 11.58L12.99 5.21Z M3.8 7.33L3.1 8.04L6.63 11.57L7.34 10.87L3.8 7.33Z'/%3E%3C/svg%3E"); }
+  /* a value in a foreign key column: DBeaver's link icon after it */
+  :is(.grid, .rowgrid) .fk::after { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-left: 0.35em; background: #338ECC; vertical-align: -0.1em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3H8V4H4V12H12V8H13V13H3V3Z M9 2H14V7H13V3.7L8.35 8.35L7.65 7.65L12.3 3H9V2Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3H8V4H4V12H12V8H13V13H3V3Z M9 2H14V7H13V3.7L8.35 8.35L7.65 7.65L12.3 3H9V2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .grid .null { color: #A6A6A6; }
+
+  /* Dropdowns in the cells */
+  .grid select { max-width: 100%; padding: 1px 2px; border: 1px dashed var(--berry); border-radius: 3px; background: #fff; color: #000; font: inherit; cursor: pointer; }
+  .grid select.ok { border: 1px solid var(--ok); background: var(--ok-bg); }
+  .grid select.bad { border: 1px solid var(--no); background: var(--no-bg); }
+  .missing { box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.45); }
+
+  /* SQL, highlighted as on the slides */
+  pre.code { margin: 0; padding: 10px 16px; border: 1px solid var(--rose-line); border-radius: 4px; background: var(--rose); color: var(--ink); font-family: var(--mono); font-size: var(--cs); line-height: 1.42; white-space: pre; overflow-x: auto; }
+  pre.code code { padding: 0; background: none; color: inherit; font-size: 1em; }
+  pre.code .line { display: block; position: relative; min-height: 1.42em; }
+  pre.code .kw { color: #003b4f; font-weight: bold; }
+  pre.code .dt { color: #ad0000; }
+  pre.code .op { color: #5e5e5e; }
+  pre.code .st { color: #20794d; }
+  pre.code .dv { color: #ad0000; }
+  pre.code .fu { color: #4758ab; }
+  pre.code .co { color: #5e5e5e; }
+  /* blanks to type in */
+  input.blank { width: calc(var(--w, 8) * 1ch + 14px); margin: 0 2px; padding: 0 6px; border: 0; border-bottom: 2px solid var(--berry); border-radius: 4px 4px 0 0; background: #fff; color: var(--plum); font: inherit; font-weight: bold; line-height: 1.25; }
+  input.blank:focus { outline: 2px solid rgba(144, 49, 99, 0.45); outline-offset: 1px; }
+  input.blank.ok { border-bottom-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  input.blank.bad { border-bottom-color: var(--no); background: var(--no-bg); color: var(--no); }
+
+  /* Buttons, the status line and the feedback */
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 5px 20px; border: 2px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--plum); }
+  .btn:hover { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .btn:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  /* The status line and the feedback take the width of their area and wrap in it, but never make it wider */
+  .status, .feedback { width: 0; min-width: 100%; }
+  .status { min-height: 0; margin: 6px 0 0; color: var(--no); font-size: 17px; }
+  .status:empty { display: none; }
+  .feedback { margin-top: 8px; padding: 7px 12px; border-radius: 8px; font-size: 16px; line-height: 1.28; }
+  .feedback.right { background: var(--ok-bg); }
+  .feedback.wrong { background: var(--no-bg); }
+  .feedback p { margin: 3px 0; }
+  .feedback ul { margin: 3px 0; padding-left: 1.2em; }
+  .feedback li { margin: 2px 0; }
+  .verdict { font-weight: bold; }
+  .right .verdict { color: var(--ok); }
+  .wrong .verdict { color: var(--no); }
+  .right .verdict::before { content: "✓ "; }
+  .wrong .verdict::before { content: "✗ "; }
+
+  /* Exercise update-2: statements to tick */
+  .l-tick { --gs: 15px; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 0 30px; align-items: start; }
+  .l-tick .area-side { grid-area: auto; }
+  .choices { --cs: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin-top: 12px; }
+  .choice { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 8px; border: 2px solid var(--rose-line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .choice:hover { border-color: var(--berry); }
+  .choice:has(input:checked) { border-color: var(--berry); box-shadow: 0 0 0 1px var(--berry); }
+  .choice:has(input:focus-visible) { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .choice-head { display: flex; align-items: center; gap: 8px; color: var(--plum); font-size: 17px; }
+  .choice-head input { width: 19px; height: 19px; margin: 0; accent-color: var(--berry); cursor: pointer; }
+  .choice pre.code { padding: 5px 10px; line-height: 1.35; overflow: hidden; }
+  .choice pre.code .line { min-height: 1.35em; }
+  .choice .why { font-size: 15px; line-height: 1.25; }
+  .choices .choice.ok { border-color: var(--ok); box-shadow: none; background: var(--ok-bg); }
+  .choice.ok .why { color: var(--ok); }
+  .choices .choice.bad { border-color: var(--no); box-shadow: none; background: var(--no-bg); }
+  .choice.bad .why, .choice.no .why { color: var(--no); }
+  .choice.no { border-style: dashed; }
+
+  /* Exercises delete and terms: chips that are dragged into slots */
+  .bank { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; min-height: 58px; padding: 10px; border: 2px dashed var(--rose-line); border-radius: 12px; background: #FCFAFB; }
+  .bank:not(:has(.chip))::before { content: "All placed. Drag a chip back here to take it out again."; color: var(--muted); font-size: 15px; }
+  .bank.over { border-color: var(--berry); }
+  .chip { display: inline-flex; align-items: center; min-height: 34px; margin: 0; padding: 3px 14px; border: 2px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry); font: inherit; font-size: 17px; line-height: 1.2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .chip:hover { background: var(--rose); }
+  .chip:focus-visible, .slot:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .chip.selected { background: var(--berry); color: #fff; }
+  .chip.lifted { opacity: 0.35; }
+  .chip.ghost { position: fixed; z-index: 10; pointer-events: none; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .chip.term { font-family: var(--mono); font-size: 16px; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 240px; min-height: 42px; padding: 2px; border: 2px dashed var(--line); border-radius: 999px; background: #fff; vertical-align: middle; cursor: pointer; }
+  .slot:empty::before { content: "Drop here"; color: #8F969C; font-size: 14px; }
+  .slot.filled { border-color: transparent; background: none; }
+  .slot.over { border-color: var(--berry); background: var(--rose); }
+  .slot.ok .chip { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .slot.bad .chip { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+  /* statements as chips: a card with the code */
+  .chip.card { display: block; width: 100%; padding: 0; border-radius: 8px; background: var(--rose); color: var(--ink); }
+  .chip.card pre.code { padding: 7px 12px; border: 0; background: none; font-size: 15px; overflow: hidden; }
+  .chip.card:hover { background: #EADDE4; }
+  .chip.card.selected { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--berry); }
+  .slot.card-slot { display: block; width: 100%; min-height: 60px; border-radius: 8px; }
+  .slot.card-slot:empty { display: flex; }
+  .slot.card-slot:empty::before { content: "Drop a statement here"; }
+  .slot.ok .chip.card { background: var(--ok-bg); color: var(--ink); }
+  .slot.bad .chip.card { background: var(--no-bg); color: var(--ink); }
+
+  .l-order { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+  .l-order .tables { display: flex; flex-direction: column; gap: 14px; }
+  /* a remark under a table, e.g. which column holds a foreign key: highlighted like the slides' .hl (a marker) */
+  .fk-note { display: inline-block; margin: 6px 0 0; padding: 2px 8px; border-radius: 4px; background: rgba(144, 49, 99, 0.14); color: var(--plum); font-size: 18px; }
+  .fk-note code { background: #fff; }
+  .bank.cards { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+  .steps { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .step-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--plum); color: #fff; font-size: 17px; line-height: 30px; text-align: center; }
+
+  .defs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin: 16px 0 0; }
+  .def { display: flex; align-items: center; gap: 14px; margin: 0; font-size: 19px; line-height: 1.25; }
+  .def .slot { flex: none; }
+  .l-terms .area-side { max-width: 900px; margin-top: 16px; }
+
+  /* Exercise trigger: rows as cards, dragged into the empty rows of department and department_hist. The tables and
+     the cards have the same fixed column widths, so a card in a table lines up with the columns */
+  .l-trig1 { --gs: 13px; --cs: 17px; }
+  .trig1-top { display: flex; gap: 48px; align-items: flex-start; margin-bottom: 14px; }
+  .trig1-top .intro { max-width: 640px; margin: 18px 0 0; }
+  .trig1-top .intro p + p { margin-top: 10px; }
+  .trig1-top pre.code { padding: 8px 16px; }
+  .trig1-gap { margin-top: 16px; }
+  table.grid.fixed, table.rowgrid { table-layout: fixed; }
+  .grid.fixed :is(th, td) { overflow: hidden; text-overflow: ellipsis; }
+  table.rowgrid { border-collapse: separate; border-spacing: 0; color: #000; font-family: var(--dbeaver); font-size: var(--gs); line-height: 1.3; }
+  .rowgrid td { padding: 0.12em 0.6em; border: 0 solid #F0F0F0; border-right-width: 1px; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(.grid, .rowgrid) td.c { text-align: center; }
+  .grid td.rowslot { display: table-cell; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #fff !important; outline: 2px dashed var(--line); outline-offset: -2px; vertical-align: middle; }
+  .grid td.rowslot.over { outline-color: var(--berry); background: var(--rose) !important; }
+  .grid td.rowslot.filled { outline-color: transparent; }
+  .rowslot .was td { background: none; color: #A0A7AD; font-style: italic; }
+  .rowslot .was.new { padding: 0.12em 0.6em; color: #8F969C; font-style: italic; }
+  .rowslot.filled .was { display: none; }
+  .chip.rowcard { display: block; width: max-content; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: #fff; color: #000; font-family: var(--dbeaver); font-size: var(--gs); line-height: 1.3; outline: 2px solid var(--rose-line); outline-offset: -1px; }
+  .chip.rowcard:hover { background: #fff; outline-color: var(--berry); }
+  .chip.rowcard:hover td { background: var(--rose); }
+  .chip.rowcard.selected { background: #fff; color: #000; outline: 3px solid var(--berry); }
+  .rowslot .chip.rowcard { outline: 1px solid var(--berry); }
+  .rowslot.ok .chip.rowcard { color: #000; outline: 2px solid var(--ok); }
+  .rowslot.ok .chip.rowcard td { background: var(--ok-bg); }
+  .rowslot.bad .chip.rowcard { color: #000; outline: 2px solid var(--no); }
+  .rowslot.bad .chip.rowcard td { background: var(--no-bg); }
+  .bank.rows { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 5px; min-height: 0; padding: 7px 8px; }
+  .bank.rows:not(:has(.chip))::before { content: "All rows placed. Drag a row back here to take it out again."; }
+
+  /* Exercise like: rows of a small table, dragged (copied) into the results of five queries */
+  .l-like { --gs: 13px; --cs: 14px; }
+  .like-top { display: flex; gap: 30px; align-items: flex-start; margin-bottom: 10px; }
+  .like-side { flex: 1; min-width: 0; }
+  .like-side .intro { margin: 22px 0 10px; font-size: 18px; }
+  .like-side .feedback { font-size: 15px; }
+  .like-qs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; }
+  .like-qs .lq { width: 466px; }
+  .src-row td { user-select: none; -webkit-user-select: none; }
+  .src-row { cursor: grab; touch-action: none; }
+  .grid .src-row:hover td { background: var(--rose) !important; }
+  .grid .src-row.selected td { background: var(--berry) !important; color: #fff; }
+  .grid .src-row.selected td .fk::after { background: #fff; }
+  .src-row:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: -2px; }
+  .like-ghost { position: fixed; z-index: 10; pointer-events: none; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .lq { padding: 6px 8px 8px; border: 2px dashed var(--rose-line); border-radius: 10px; background: #FCFAFB; cursor: pointer; }
+  .lq.over { border-color: var(--berry); background: var(--rose); }
+  .lq:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .lq .label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .lq pre.code { margin-bottom: 6px; padding: 5px 10px; }
+  .lq-mark { font-weight: bold; }
+  .lq.ok .lq-mark { color: var(--ok); }
+  .lq.bad .lq-mark { color: var(--no); }
+  .lres td.x { padding: 0; text-align: center; }
+  .lres td.x button { width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; line-height: 1.3; cursor: pointer; }
+  .lres td.x button:hover { color: var(--no); }
+  .grid .lres-empty td { background: #fff !important; color: transparent; }
+  .grid .lres-empty td:not(:first-child) { border-bottom: 1px dashed var(--line); }
+  .grid tr.row-ok td:not(:first-child) { background: var(--ok-bg) !important; }
+  .grid tr.row-bad td:not(:first-child) { background: var(--no-bg) !important; }
+  .grid tr.row-bad td:nth-child(3) { color: var(--no); }
+
+  /* Opened on its own: links to the other exercises */
+  .pages { margin: 18px 0 0; padding-top: 8px; border-top: 1px solid var(--rose-line); color: var(--muted); font-size: 15px; }
+  .pages a { margin-right: 12px; color: var(--berry); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const key = v => (v === null ? "null" : String(v)); // a value as the value of an <option>
+  const text = v => (v === null ? "[NULL]" : String(v)); // and as DBeaver shows it
+  const NULL_HTML = '<span class="null">[NULL]</span>';
+
+  // ---------- The tables, as the slides leave them after "Delete in parent table" ----------
+  const T0 = "2026-11-09 12:39:19.000"; // when the tables were made
+  const STUDENT = {
+    cols: [["student_number", "pk"], ["student_name", "str"], ["department_code", "fk"]],
+    rows: [[1, "Birgit", 2], [2, "Anders", 1], [3, "Pia", 3]],
+  };
+  const DEPARTMENT = {
+    cols: [["department_code", "pk"], ["department_name", "str"]],
+    rows: [[1, "Computer Science"], [2, "Economics and Business Economics"], [3, "Law"], [4, "Medicine"]],
+  };
+  const COURSE = {
+    cols: [["course_id", "pk"], ["course_name", "str"], ["course_major", "str"], ["last_update", "date"]],
+    rows: [[1, "Programming 1.01", "BSc in Computer Science", "2026-11-09 12:40:07.000"],
+      [2, "Principles of Economics", "BSc in Economics", T0], [3, "Distributed systems", "BSc in Computer Science", T0],
+      [4, "Animal Law", "BSc in Law", T0], [5, "Biochemistry", "BSc in Medicine", T0]],
+  };
+
+  // ---------- Building blocks ----------
+  // A table or result as DBeaver shows it. A column is [name, type]: pk (primary key), pkfk (part of the primary key
+  // and a foreign key), num, str, date, or fk (a number that points to another table). head(col, k) and
+  // cell(value, row, k) replace the header text or a cell.
+  function gridHtml({ title, cols, rows, head, cell, cls = "" }) {
+    const icon = type => (type === "pk" || type === "pkfk" ? "t-pk" : type === "str" ? "t-str" : type === "date" ? "t-date" : "t-num");
+    const value = (v, col) => (v === null ? NULL_HTML : col[1] === "fk" || col[1] === "pkfk" ? `<span class="fk">${esc(v)}</span>` : esc(v));
+    const header = cols.map((c, k) => `<th>${head ? head(c, k) : `<span class="${icon(c[1])}">${esc(c[0])}</span>`}</th>`).join("");
+    const body = rows.map((r, i) =>
+      `<tr><td>${i + 1}</td>${r.map((v, k) => `<td>${cell ? cell(v, i, k) : value(v, cols[k])}</td>`).join("")}</tr>`).join("");
+    return `${title ? `<p class="grid-title">${title}</p>` : ""}` +
+      `<table class="grid ${cls}"><thead><tr class="cols"><th></th>${header}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  // SQL highlighted as Quarto does it on the slides. [[name]] in a line is a blank to type in: blanks[name] = { w, label }.
+  const TOKEN = /(--.*$)|('(?:[^']|'')*')|\b(select|from|as|where|and|create|table|primary|key|without|default|insert|into|values|update|set|delete|drop|null|is|like)\b|\b(varchar|integer|timestamp|time|zone)\b|\b(current_timestamp)(?=\()|([=*<>])|\b(\d+)\b/gi;
+  function highlight(s) {
+    let out = "", last = 0;
+    for (const m of s.matchAll(TOKEN)) {
+      const [all, co, st, kw, dt, fu, op] = m;
+      const cls = co ? "co" : st ? "st" : kw ? "kw" : dt ? "dt" : fu ? "fu" : op ? "op" : "dv";
+      out += `${esc(s.slice(last, m.index))}<span class="${cls}">${esc(all)}</span>`;
+      last = m.index + all.length;
+    }
+    return out + esc(s.slice(last));
+  }
+  function sqlHtml(lines, blanks = {}) {
+    const html = lines.map(t => {
+      const parts = t.split(/\[\[(\w+)\]\]/); // the odd parts are the names of blanks
+      const inner = parts.map((p, k) => (k % 2
+        ? `<input class="blank" data-blank="${p}" style="--w: ${blanks[p].w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(blanks[p].label)}">`
+        : highlight(p))).join("");
+      return `<span class="line">${inner}</span>`;
+    }).join("");
+    return `<pre class="code"><code>${html}</code></pre>`;
+  }
+
+  // A dropdown with the right answer in data-answer
+  const selectHtml = (answer, options, label) =>
+    `<select data-answer="${esc(key(answer))}" aria-label="${esc(label)}"><option value="">Choose…</option>` +
+    options.map(o => `<option value="${esc(key(o))}">${esc(text(o))}</option>`).join("") + "</select>";
+
+  // The buttons, the status line and the feedback of one exercise
+  function controls(box, { check, answer, reset }) {
+    box.innerHTML = `
+      <div class="buttons">
+        <button type="button" class="btn" data-act="check">Check</button>
+        <button type="button" class="btn light" data-act="answer">Show answer</button>
+        <button type="button" class="btn light" data-act="reset">Start again</button>
+      </div>
+      <p class="status" role="status"></p>
+      <div class="feedback" aria-live="polite" hidden></div>`;
+    const status = $(".status", box), fb = $(".feedback", box);
+    box.addEventListener("click", e => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act) ({ check, answer, reset })[act]();
+    });
+    return {
+      status: msg => { status.textContent = msg; },
+      hide: () => { fb.hidden = true; status.textContent = ""; },
+      // notes: a list of remarks; explain: HTML shown when everything is right
+      show(ok, verdict, notes = [], explain = "") {
+        status.textContent = "";
+        fb.className = `feedback ${ok ? "right" : "wrong"}`;
+        fb.innerHTML = `<p class="verdict">${verdict}</p>` +
+          (notes.length ? `<ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul>` : "") + (ok ? explain : "");
+        fb.hidden = false;
+      },
+    };
+  }
+  const wireControls = (box, api) => controls(box, { check: () => api().check(), answer: () => api().answer(), reset: () => api().reset() });
+
+  // Dropdowns: Check marks them green or red, and a change takes the marks away again
+  function dropdowns(scope, ui, explain) {
+    const sels = $$("select[data-answer]", scope);
+    const unmark = () => { sels.forEach(s => s.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      let right = 0;
+      for (const s of sels) {
+        const ok = s.value === s.dataset.answer;
+        s.classList.remove("missing");
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+      }
+      const all = right === sels.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${sels.length} right`) :
+        `${right} of ${sels.length} right. Change the red ones and check again, or show the answer.`, [], explain);
+    }
+    scope.addEventListener("change", e => { if (e.target.matches("select[data-answer]")) unmark(); });
+    return {
+      check() {
+        const empty = sels.filter(s => !s.value);
+        if (empty.length) {
+          sels.forEach(s => s.classList.toggle("missing", !s.value));
+          ui.status(`Choose a value in every dropdown first (${empty.length} left).`);
+          return;
+        }
+        grade(false);
+      },
+      answer() { sels.forEach(s => { s.value = s.dataset.answer; }); unmark(); grade(true); },
+      reset() { sels.forEach(s => { s.value = ""; }); unmark(); },
+    };
+  }
+
+  // Blanks to type in. blanks[name] = { accept: [...], show, label, why, hints: { wrong answer: remark } }; the
+  // answers are compared without case and spaces around dots and brackets, as PostgreSQL reads names without quotes.
+  const norm = s => s.trim().replace(/\s*([.()])\s*/g, "$1").replace(/\s+/g, " ").replace(/;$/, "").toLowerCase();
+  function typedBlanks(scope, ui, blanks, explain) {
+    const inputs = $$("input.blank", scope);
+    const unmark = () => { inputs.forEach(i => i.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      for (const i of inputs) {
+        const b = blanks[i.dataset.blank], v = norm(i.value);
+        const ok = b.accept.includes(v);
+        i.classList.remove("missing");
+        i.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<b>${esc(i.value.trim())}</b> (${b.label}): ${b.hints?.[v] ?? b.why}`);
+      }
+      const all = right === inputs.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${inputs.length} right: the statements give the table`) :
+        `${right} of ${inputs.length} right. Change the red ones and check again, or show the answer.`, notes, explain);
+    }
+    scope.addEventListener("input", e => { if (e.target.matches("input.blank")) unmark(); });
+    const api = {
+      check() {
+        const empty = inputs.filter(i => !i.value.trim());
+        if (empty.length) {
+          inputs.forEach(i => i.classList.toggle("missing", !i.value.trim()));
+          ui.status(`Fill in every blank first (${empty.length} left).`);
+          empty[0].focus();
+          return;
+        }
+        grade(false);
+      },
+      answer() { inputs.forEach(i => { const b = blanks[i.dataset.blank]; i.value = b.show ?? b.accept[0]; }); unmark(); grade(true); },
+      reset() { inputs.forEach(i => { i.value = ""; }); unmark(); },
+    };
+    scope.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.blank")) { e.preventDefault(); api.check(); } });
+    return api;
+  }
+
+  // Chips that are dragged (or clicked, then their place clicked) from the bank into slots. A chip dropped on a
+  // full slot swaps with the chip there; a chip dragged out of its slot goes back to the bank. changed() is called
+  // after every move.
+  function placer(root, changed) {
+    const bank = $(".bank", root);
+    const chips = $$(".chip", root);
+    const slots = $$(".slot", root);
+    chips.forEach((c, k) => {
+      c.dataset.k = k;
+      c.tabIndex = 0;
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-pressed", "false");
+    });
+    slots.forEach(s => { s.tabIndex = 0; s.setAttribute("role", "button"); });
+    let selected = null, drag = null, dragEnd = -Infinity;
+    const slotOf = chip => chip.parentElement.closest(".slot");
+    function select(chip) {
+      selected = chip;
+      chips.forEach(c => {
+        c.classList.toggle("selected", c === chip);
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+    }
+    // back into the bank, in its first order
+    const toBank = chip => bank.insertBefore(chip, $$(".chip", bank).find(c => Number(c.dataset.k) > Number(chip.dataset.k)) ?? null);
+    const refresh = () => slots.forEach(s => s.classList.toggle("filled", !!$(".chip", s)));
+    function place(chip, target) {
+      const from = slotOf(chip);
+      if (target === bank) {
+        if (from) toBank(chip);
+      } else if (target !== from) {
+        const old = $(".chip", target);
+        if (old) (from ? from.append(old) : toBank(old));
+        target.append(chip);
+      }
+      select(null);
+      refresh();
+      changed();
+    }
+    function activate(el) {
+      const chip = el.closest(".chip"), slot = el.closest(".slot");
+      if (chip) {
+        if (selected && selected !== chip && slotOf(chip)) return place(selected, slotOf(chip));
+        return select(selected === chip ? null : chip);
+      }
+      if (slot && selected) return place(selected, slot);
+      if (el.closest(".bank") && selected && slotOf(selected)) return place(selected, bank);
+    }
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return; // the click that ends a drag
+      if (e.target.closest(".chip, .slot, .bank")) activate(e.target);
+      else if (!e.target.closest("button")) select(null);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return select(null);
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".chip, .slot")) {
+        e.preventDefault();
+        activate(e.target);
+      }
+    });
+    // Drag and drop with a mouse, a finger or a pen (only onto this root's slots and bank: a page can have two)
+    const targetAt = (x, y) => {
+      const t = document.elementFromPoint(x, y)?.closest(".slot, .bank");
+      return t && root.contains(t) ? t : null;
+    };
+    root.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      try { chip.setPointerCapture(e.pointerId); } catch { /* not an active pointer: the drag works without */ }
+      drag ={ chip, id: e.pointerId, x: e.clientX, y: e.clientY, over: null };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        select(null);
+        drag.ghost = drag.chip.cloneNode(true);
+        drag.ghost.classList.add("ghost");
+        drag.ghost.style.width = `${drag.chip.getBoundingClientRect().width}px`;
+        document.body.append(drag.ghost);
+        drag.chip.classList.add("lifted");
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const over = targetAt(e.clientX, e.clientY);
+      if (over !== drag.over) {
+        drag.over?.classList.remove("over");
+        over?.classList.add("over");
+        drag.over = over;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { chip, ghost, over } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event picks the chip up
+      ghost.remove();
+      chip.classList.remove("lifted");
+      over?.classList.remove("over");
+      dragEnd = performance.now();
+      if (cancelled) return;
+      if (over) place(chip, over);
+      else if (slotOf(chip)) place(chip, bank); // dragged out of its slot: back to the bank
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+    return {
+      chipIn: slot => $(".chip", slot),
+      putAll(pairs) { // [[chip, slot], ...]: the answer
+        chips.forEach(toBank);
+        pairs.forEach(([chip, slot]) => slot.append(chip));
+        select(null);
+        refresh();
+      },
+      reset() { chips.forEach(toBank); select(null); refresh(); },
+    };
+  }
+
+  // ---------- default-values: fill in the blanks of create table and insert ----------
+  function defaultValues(root) {
+    const T = "2026-11-09 12:43:05.000";
+    const BLANKS = {
+      serial: {
+        w: 8, label: "the data type of room_id", accept: ["serial", "serial4", "bigserial", "serial8"], show: "serial",
+        why: "Which data type gives each new row the next number by itself (slide <i>Default values</i>)?",
+        hints: {
+          integer: "With <code>integer</code>, <code>room_id</code> gets no number by itself: the inserts would give it NULL, and PostgreSQL stops with an error, as a primary key cannot be NULL.",
+          int: "With <code>int</code> (integer), <code>room_id</code> gets no number by itself: the inserts would give it NULL, and PostgreSQL stops with an error, as a primary key cannot be NULL.",
+        },
+      },
+      def: {
+        w: 8, label: "before 30", accept: ["default"], show: "default",
+        why: "Which keyword gives a column a default value in <code>create table</code>?",
+        hints: { "=": "In <code>create table</code>, a default value is written with a keyword, not with =." },
+      },
+      now: {
+        w: 21, label: "the default value of last_update", accept: ["current_timestamp(0)", "current_timestamp", "now()", "localtimestamp(0)", "localtimestamp"], show: "current_timestamp(0)",
+        why: "Which function gives the current date and time?",
+        hints: {
+          current_date: "<code>current_date</code> gives the date only, so the time would be 00:00:00.",
+          default: "<code>default</code> is already there: after it comes the value, the current date and time.",
+        },
+      },
+      id: {
+        w: 8, label: "room_id of the Seminar room", accept: ["default"], show: "default",
+        why: "Let <code>serial</code> give the number: which keyword asks for the column's default value?",
+        hints: {
+          1: "1 gives this row the right number, but <code>serial</code> does not know that 1 is taken: the Lecture hall's <code>default</code> also gets 1, and PostgreSQL stops with <i>duplicate key value violates unique constraint \"room_pkey\"</i>.",
+          null: "A NULL that you write is a value, so the default is not used, and a primary key cannot be NULL.",
+          serial: "<code>serial</code> is the data type. In the insert, ask for the column's default value.",
+        },
+      },
+      cap: {
+        w: 8, label: "capacity of the Seminar room", accept: ["default"], show: "default",
+        why: "The capacity 30 must come from the column's default value.",
+        hints: {
+          30: "30 gives the same row, but here the 30 should come from the column's default value.",
+          null: "Then the capacity is NULL: a NULL that you write is a value, so the default is not used.",
+        },
+      },
+    };
+    root.innerHTML = `
+      <p class="intro">Fill in the blanks, so that <code>select * from bi_four.room;</code> returns the table. The room id, the capacity 30 and the times must come from default values. Type in the boxes, and press Enter or <b>Check</b>.</p>
+      <div class="layout l-cloze" style="--cs: 17px;">
+        <div class="area-sql"><p class="label">SQL statements</p>${sqlHtml([
+          "create table bi_four.room (",
+          "    room_id [[serial]] primary key,",
+          "    room_name varchar(100),",
+          "    capacity integer [[def]] 30,",
+          "    last_update timestamp(0) without time zone default [[now]]",
+          ");",
+          "",
+          "insert into bi_four.room",
+          "    values ([[id]], 'Seminar room', [[cap]]),",
+          "           (default, 'Lecture hall', 200);",
+          "",
+          "insert into bi_four.room (room_name)",
+          "    values ('Study room');",
+        ], BLANKS)}<p class="note">You can run the statements in your own database: <code>bi_four.room</code> is a new table.</p></div>
+        <div class="area-res">${gridHtml({
+          title: "bi_four.room <small>after the statements</small>",
+          cols: [["room_id", "pk"], ["room_name", "str"], ["capacity", "num"], ["last_update", "date"]],
+          rows: [[1, "Seminar room", 30, T], [2, "Lecture hall", 200, T], [3, "Study room", 30, T]],
+        })}</div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = typedBlanks($(".area-sql", root), ui, BLANKS, `
+      <p><code>serial</code> numbers the rows 1, 2, 3, and <code>default</code> in an insert asks for the next number. The Seminar room gets the capacity 30 from <code>default</code>; the Lecture hall gives its own capacity, 200.</p>
+      <p>A column that an insert leaves out also gets its default value: no insert gives <code>last_update</code>, and the Study room gives only its name.</p>`);
+  }
+
+  // ---------- update-1: which rows change, and how? ----------
+  function update1(root) {
+    const NOW = "2026-11-09 12:44:12.000";
+    const rows = COURSE.rows.map(r => (r[2] === "BSc in Computer Science" ? [r[0], r[1], "BSc in Data Science", NOW] : [...r]));
+    const MAJORS = ["BSc in Computer Science", "BSc in Data Science", "BSc in Economics", "BSc in Law", "BSc in Medicine"];
+    const TIMES = [null, T0, "2026-11-09 12:40:07.000", NOW];
+    const ASK = { 0: [2, 3], 1: [2, 3], 2: [2, 3], 3: [3] }; // the cells to choose, by row: the indexes of their columns
+    root.innerHTML = `
+      <p class="intro">The update below runs at 12:44:12 on 2026-11-09. Choose the missing values of <code>bi_four.course</code> after the update.</p>
+      <div class="layout l-predict">
+        <div class="area-a">${gridHtml({ title: "bi_four.course <small>before the update</small>", cols: COURSE.cols, rows: COURSE.rows })}</div>
+        <div class="area-sql"><p class="label">SQL query</p>${sqlHtml([
+          "update bi_four.course",
+          "set course_major = 'BSc in Data Science',",
+          "    last_update = default",
+          "where course_major = 'BSc in Computer Science';",
+        ])}</div>
+        <div class="area-res">${gridHtml({
+          title: "bi_four.course <small>after the update (select * … order by course_id)</small>",
+          cols: COURSE.cols,
+          rows,
+          cell: (v, i, k) => ((ASK[i] ?? []).includes(k)
+            ? selectHtml(v, k === 2 ? MAJORS : TIMES, `${COURSE.cols[k][0]} of course ${rows[i][0]}`) : esc(v)),
+        })}</div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = dropdowns($(".area-res", root), ui, `
+      <ul>
+        <li><b>The rows:</b> <code>where</code> picks the courses whose major is BSc in Computer Science, Programming 1.01 and Distributed systems. The other rows do not change.</li>
+        <li><b>last_update:</b> <code>default</code> gives the time of the update, 12:44:12, in the two rows that are updated. The other rows keep their time.</li>
+      </ul>`);
+  }
+
+  // ---------- update-2: which statements move Birgit to Law? ----------
+  function update2(root) {
+    const OPTIONS = [
+      { ok: true, why: "Right: <code>from</code> brings in <code>bi_four.department</code>, and <code>where</code> picks Law and Birgit, as on the slide <i>Update row using another table</i>.",
+        lines: ["update bi_four.student", "set department_code = d.department_code", "from bi_four.department d", "where d.department_name = 'Law'", "  and student_number = 1;"] },
+      { ok: false, why: "Wrong: <code>where</code> has no condition on the student, so every student moves to Law.",
+        lines: ["update bi_four.student", "set department_code = d.department_code", "from bi_four.department d", "where d.department_name = 'Law';"] },
+      { ok: true, why: "Right: Law has <code>department_code</code> 3. It works, but you have to look the code up yourself.",
+        lines: ["update bi_four.student", "set department_code = 3", "where student_number = 1;"] },
+      { ok: false, why: "Wrong: <code>department_code</code> holds numbers, so PostgreSQL stops with <i>invalid input syntax for type integer: \"Law\"</i>.",
+        lines: ["update bi_four.student", "set department_code = 'Law'", "where student_number = 1;"] },
+      { ok: true, why: "Right: the subquery returns Law's code, 3, as on the slide <i>Update row using another table - alternative</i>.",
+        lines: ["update bi_four.student", "set department_code = (select d.department_code", "                       from bi_four.department d", "                       where d.department_name = 'Law')", "where student_number = 1;"] },
+      { ok: false, why: "Wrong: this renames Birgit's department, Economics and Business Economics, to Law. Birgit stays in department 2, and two departments are now called Law.",
+        lines: ["update bi_four.department", "set department_name = 'Law'", "where department_code = 2;"] },
+    ];
+    const LETTERS = "ABCDEF";
+    root.innerHTML = `
+      <p class="intro">Birgit (<code>student_number</code> 1) moves to the Law department. Which statements move her, and only her? Tick every one that works: more than one can be right.</p>
+      <div class="l-tick">
+        <div>${gridHtml({ title: "bi_four.student", cols: STUDENT.cols, rows: STUDENT.rows })}</div>
+        <div>${gridHtml({ title: "bi_four.department", cols: DEPARTMENT.cols, rows: DEPARTMENT.rows })}</div>
+        <div class="area-side"></div>
+      </div>
+      <div class="choices">${OPTIONS.map((o, k) => `
+        <label class="choice">
+          <span class="choice-head"><input type="checkbox"> Statement ${LETTERS[k]}</span>
+          ${sqlHtml(o.lines)}
+          <span class="why" hidden>${o.why}</span>
+        </label>`).join("")}
+      </div>`;
+    const cards = $$(".choice", root);
+    const boxOf = k => $("input", cards[k]);
+    const clear = () => cards.forEach(c => { c.classList.remove("ok", "bad", "no"); $(".why", c).hidden = true; });
+    function grade(showing) {
+      clear();
+      const picked = OPTIONS.map((o, k) => boxOf(k).checked);
+      const wrong = OPTIONS.filter((o, k) => picked[k] && !o.ok).length;
+      const missed = OPTIONS.filter((o, k) => !picked[k] && o.ok).length;
+      const all = !wrong && !missed;
+      OPTIONS.forEach((o, k) => {
+        if (picked[k]) cards[k].classList.add(o.ok ? "ok" : "bad");
+        else if (all) cards[k].classList.add("no");
+        $(".why", cards[k]).hidden = !(all || (picked[k] && !o.ok));
+      });
+      if (all) {
+        ui.show(true, showing ? "The answer: A, C and E" : "Right: A, C and E move Birgit, and only her",
+          [], "<p>A and E look Law's code up in <code>bi_four.department</code>, C writes it. The others are explained under each statement.</p>");
+        return;
+      }
+      const notes = [];
+      if (wrong) notes.push(`${wrong === 1 ? "A statement you ticked does" : `${wrong} statements you ticked do`} not work: see the red text.`);
+      if (missed) notes.push(`${missed === 1 ? "One more statement works" : `${missed} more statements work`}: which?`);
+      ui.show(false, "Not yet", notes);
+    }
+    root.addEventListener("change", e => { if (e.target.matches(".choice input")) { clear(); ui.hide(); } });
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (!OPTIONS.some((o, k) => boxOf(k).checked)) return ui.status("Tick at least one statement first.");
+        grade(false);
+      },
+      answer() { OPTIONS.forEach((o, k) => { boxOf(k).checked = o.ok; }); grade(true); },
+      reset() { OPTIONS.forEach((o, k) => { boxOf(k).checked = false; }); clear(); ui.hide(); },
+    }));
+  }
+
+  // ---------- delete: the order of the statements ----------
+  function deleteOrder(root) {
+    // The exercise's own tables (the user's choice, 2026-11-11): self-contained, not the bi_four tables of the
+    // slides. They have no schema, and student_course shows the students' names instead of their numbers, so the
+    // rows read without looking anything up (so it is not a real bridge table, and the statements use student_name)
+    const COURSE_T = {
+      cols: [["course_id", "pk"], ["course_name", "str"]],
+      rows: [[1, "Programming I"], [2, "Principles of Economics"], [3, "Distributed systems"], [4, "Animal Law"], [5, "Biochemistry"]],
+    };
+    const STUDENT_COURSE_T = {
+      cols: [["student_name", "str"], ["course_id", "fk"], ["accepted", "str"]],
+      rows: [["Birgit", 2, "Accepted"], ["Birgit", 3, "Not accepted"], ["Anders", 1, "Accepted"], ["Pia", 3, "Awaiting"], ["Pia", 4, "Accepted"]],
+    };
+    // up and delsc can come in either order; delc must come last; delst is not needed (it deletes the student)
+    const CARDS = {
+      delc: ["delete from course", "where course_id = 3;"],
+      up: ["update student_course", "set course_id = 1", "where student_name = 'Pia' and course_id = 3;"],
+      delst: ["delete from student", "where student_name = 'Birgit';"],
+      delsc: ["delete from student_course", "where student_name = 'Birgit' and course_id = 3;"],
+    };
+    root.innerHTML = `
+      <div class="intro">
+        <p>The course <i>Distributed systems</i> (<code>course_id</code> 3) is cancelled:</p>
+        <ul>
+          <li>Pia moves from Distributed systems to Programming I (<code>course_id</code> 1)</li>
+          <li>Birgit's row for the course is deleted</li>
+          <li>Then the course itself is deleted</li>
+        </ul>
+        <p>Drag three statements into an order that runs without errors. One statement is not needed.</p>
+      </div>
+      <div class="l-order">
+        <div class="tables">
+          <div>
+            ${gridHtml({ title: "student_course", cols: STUDENT_COURSE_T.cols, rows: STUDENT_COURSE_T.rows })}
+            <p class="fk-note"><code>course_id</code> holds a foreign key to the <code>course</code> table</p>
+          </div>
+          <div>${gridHtml({ title: "course", cols: COURSE_T.cols, rows: COURSE_T.rows })}</div>
+        </div>
+        <div><p class="label">Statements</p><div class="bank cards">${Object.entries(CARDS).map(([id, lines]) =>
+          `<div class="chip card" data-id="${id}" aria-label="${esc(lines.join(" ").replace(/\s+/g, " "))}">${sqlHtml(lines)}</div>`).join("")}</div></div>
+        <div>
+          <p class="label">Run in this order</p>
+          <ol class="steps">${[1, 2, 3].map(n => `<li class="step"><span class="step-n">${n}</span><div class="slot card-slot" data-step="${n}" aria-label="Step ${n}"></div></li>`).join("")}</ol>
+          <div class="area-side" style="margin-top: 14px;"></div>
+        </div>
+      </div>`;
+    const slots = $$(".slot", root);
+    const unmark = () => { slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    const idIn = slot => drag.chipIn(slot)?.dataset.id ?? null;
+    function grade(showing) {
+      const ids = slots.map(idIn);
+      const notes = [];
+      let right = 0;
+      ids.forEach((id, k) => {
+        const n = k + 1;
+        const ok = n < 3 ? id === "up" || id === "delsc" : id === "delc";
+        slots[k].classList.add(ok ? "ok" : "bad");
+        if (ok) return right++;
+        if (id === "delst") {
+          notes.push(`Step ${n} deletes Birgit herself from <code>student</code>, not only her row for the course. She stays a student: only her row in <code>student_course</code> goes.`);
+        } else if (id === "delc") {
+          notes.push(`Step ${n} deletes the course while <code>student_course</code> still has a row with <code>course_id</code> 3, so PostgreSQL stops with <i>update or delete on table \"course\" violates foreign key constraint \"fk_course_id\" on table \"student_course\"</i>.`);
+        } else if (!ids.includes("delc")) {
+          notes.push("No step deletes the course itself: that is the last step.");
+        } else {
+          notes.push(`Step ${n}: this statement changes a row of <code>student_course</code>, which has to happen before the course is deleted.`);
+        }
+      });
+      const all = right === 3;
+      ui.show(all, all ? (showing ? "The answer" : "Right: the statements run without errors") :
+        `${right} of 3 steps right`, notes, `
+        <p><code>student_course</code> holds the foreign key to <code>course</code>, so its two rows with <code>course_id</code> 3 come first: Pia's row is moved to course 1, and Birgit's row is deleted. These two can come in either order. Then nothing refers to course 3, and it can be deleted: the child table first, then the parent table.</p>
+        <p>Birgit stays a student, so she is not deleted from <code>student</code>.</p>`);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (slots.some(s => !idIn(s))) return ui.status("Drag a statement into every step first.");
+        grade(false);
+      },
+      answer() {
+        const chip = id => $(`.chip[data-id="${id}"]`, root);
+        drag.putAll([[chip("up"), slots[0]], [chip("delsc"), slots[1]], [chip("delc"), slots[2]]]);
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- terms: drag each term onto what it does ----------
+  function terms(root) {
+    // the terms in the order of the bank, and what each does (also the remark when it is put in a wrong place)
+    const TERMS = {
+      where: "picks the rows that an update or a delete changes",
+      "drop table": "removes the whole table, rows and all",
+      default: "gives a column a value when no value is given for it",
+      set: "names the columns that an update changes, with their new values",
+      "current_timestamp(0)": "gives the current date and time in whole seconds",
+      "foreign key": "stops a delete while rows in another table still refer to the row",
+      delete: "removes rows from a table, but keeps the table",
+      serial: "gives each new row the next number",
+    };
+    const DEFS = [
+      ["delete", "Removes rows from a table. The table itself stays."],
+      ["serial", "Gives each new row the next number in a column, without us typing it."],
+      ["set", "In an update: names the columns to change and gives their new values."],
+      ["foreign key", "Stops a delete while rows in another table still refer to the row."],
+      ["where", "Picks the rows that an update or a delete changes. Leave it out, and every row is changed."],
+      ["default", "Gives a column a preset value when no value is given for it."],
+      ["current_timestamp(0)", "The current date and time, in whole seconds."],
+    ];
+    root.innerHTML = `
+      <p class="intro">Drag each term onto what it does. One term is left over. You can also click a term, and then its place.</p>
+      <div class="bank">${Object.keys(TERMS).map(t => `<span class="chip term" data-id="${esc(t)}">${esc(t)}</span>`).join("")}</div>
+      <div class="defs">${DEFS.map(([answer, d], k) => `
+        <p class="def"><span class="slot" data-answer="${esc(answer)}" aria-label="Term for: ${esc(d)}"></span><span>${d}</span></p>`).join("")}
+      </div>
+      <div class="l-terms"><div class="area-side"></div></div>`;
+    const slots = $$(".slot", root);
+    const unmark = () => { slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      slots.forEach(s => {
+        const id = drag.chipIn(s)?.dataset.id;
+        if (!id) return;
+        const ok = id === s.dataset.answer;
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<code>${esc(id)}</code> ${TERMS[id]}.`);
+      });
+      const all = right === slots.length;
+      const shown = notes.length > 4 ? [...notes.slice(0, 4), `… and ${notes.length - 4} more.`] : notes;
+      ui.show(all, all ? (showing ? "The answer" : `All ${slots.length} right`) :
+        `${right} of ${slots.length} right. Move the red ones and check again, or show the answer.`, shown,
+        "<p><code>drop table</code> is left over: it removes the whole table, rows and all, where <code>delete</code> removes rows and keeps the table.</p>");
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const empty = slots.filter(s => !drag.chipIn(s)).length;
+        if (empty) return ui.status(`Drag a term onto every description first (${empty} left).`);
+        grade(false);
+      },
+      answer() {
+        drag.putAll(slots.map(s => [$(`.chip[data-id="${s.dataset.answer}"]`, root), s]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- trigger: which row does the trigger insert into department_hist? ----------
+  function triggerRows(root) {
+    // department_hist as the slides make it (12:39:19), with the trigger department_name_changes of the slides. One
+    // update renames department 2 at T1 (now() in the trigger). Run in PostgreSQL (2026-11-11): the trigger closes
+    // row 2 and inserts the row of card K1
+    const T1 = "2026-11-09 12:45:08.214", INF = "3022-10-30 23:19:23.000";
+    const EBE = "Economics and Business Economics";
+    const UPDATE = ["update bi_four.department", "set department_name = 'Economics',", "    last_update = default", "where department_code = 2;"];
+    // [name, type, width in px]: the tables and the cards have the same widths, so a card in a table lines up
+    const COLS = [["department_hist_sk", "pk", 164], ["department_code_durable", "fk", 190], ["department_name", "str", 228],
+      ["department_location", "str", 164], ["effective_date", "date", 178], ["ineffective_date", "date", 178], ["current_indicator", "bool", 148]];
+    const BEFORE = [[1, 1, "Computer Science", "Aarhus C", T0, INF, true], [2, 2, EBE, "Aarhus V", T0, INF, true],
+      [3, 3, "Law", "Aarhus C", T0, INF, true], [4, 4, "Medicine", "Aarhus C", T0, INF, true]];
+    // the rows to choose from, in the order of the bank, and why a wrong one is wrong
+    const CARDS = {
+      K3: { row: [5, 2, EBE, "Aarhus V", T1, INF, true],
+        why: "The new row has the new name, <code>new.department_name</code>: <i>Economics</i>. The old name stays in row 2." },
+      K5: { row: [2, 2, EBE, "Aarhus V", T0, T1, false],
+        why: "That is row 2 after the trigger's <code>update</code>: the row of the old name is changed (closed), not inserted. The inserted row is a new one, number 5." },
+      K1: { row: [5, 2, "Economics", "Aarhus V", T1, INF, true] },
+      K2: { row: [5, 5, "Economics", "Aarhus V", T1, INF, true],
+        why: "<i>department_code_durable</i> is <code>old.department_code</code>, the department's own code: 2. It stays the same in all its history rows; <i>department_hist_sk</i> is the one that counts up." },
+      K4: { row: [5, 2, "Economics", "Aarhus V", T0, INF, true],
+        why: "<i>effective_date</i> is <code>now()</code>, the time of the update (12:45:08.214): the new name is valid from then." },
+    };
+    const ICON = { pk: "t-pk", str: "t-str", date: "t-date", bool: "t-bool", fk: "t-num" };
+    const cell = (v, col) => (col[1] === "bool" ? `<td class="c">${v ? "[v]" : "[ ]"}</td>` :
+      col[1] === "fk" ? `<td><span class="fk">${esc(v)}</span></td>` : `<td>${esc(v)}</td>`);
+    const sum = COLS.reduce((s, c) => s + c[2], 0);
+    const colgroup = rowNumbers => `<colgroup>${rowNumbers ? '<col style="width: 32px">' : ""}${COLS.map(c => `<col style="width: ${c[2]}px">`).join("")}</colgroup>`;
+    const head = `<thead><tr class="cols"><th></th>${COLS.map(c => `<th><span class="${ICON[c[1]]}">${esc(c[0])}</span></th>`).join("")}</tr></thead>`;
+    const rowTable = row => `<table class="rowgrid" style="width: ${sum}px">${colgroup(false)}<tbody><tr>${row.map((v, k) => cell(v, COLS[k])).join("")}</tr></tbody></table>`;
+    const say = row => row.map(v => (v === true ? "true" : v === false ? "false" : v)).join(", ");
+    root.innerHTML = `
+      <div class="l-trig1">
+        <div class="trig1-top">
+          <div class="intro">
+            <p>We run this update on <code>bi_four.department</code>. The trigger from the slides then inserts one row into <code>bi_four.department_hist</code>.</p>
+            <p>Which row? Drag it into the empty row (or click it, and then the empty row).</p>
+          </div>
+          <div><p class="label">The update, run at 12:45:08.214</p>${sqlHtml(UPDATE)}</div>
+        </div>
+        <p class="grid-title">bi_four.department_hist <small>before the update</small></p>
+        <table class="grid fixed" style="width: ${32 + sum}px">${colgroup(true)}${head}<tbody>${BEFORE.map((r, i) =>
+          `<tr><td>${i + 1}</td>${r.map((v, k) => cell(v, COLS[k])).join("")}</tr>`).join("")}</tbody></table>
+        <p class="label trig1-gap">The row the trigger inserts</p>
+        <table class="grid fixed" style="width: ${32 + sum}px">${colgroup(true)}${head}<tbody><tr><td>5</td>` +
+          `<td class="slot rowslot" colspan="${COLS.length}" data-answer="K1" aria-label="The row the trigger inserts"><div class="was new">drop the row here</div></td></tr></tbody></table>
+        <p class="label trig1-gap">Rows to choose from</p>
+        <div class="bank rows">${Object.entries(CARDS).map(([id, c]) =>
+          `<div class="chip rowcard" data-id="${id}" aria-label="Row: ${esc(say(c.row))}">${rowTable(c.row)}</div>`).join("")}</div>
+        <div class="area-side" style="margin-top: 12px;"></div>
+      </div>`;
+    const slot = $(".slot", root);
+    const unmark = () => { slot.classList.remove("ok", "bad"); ui.hide(); };
+    const drag = placer(root, unmark);
+    const EXPLAIN = `<p>The trigger inserts <code>values (default, old.department_code, new.department_name, old.department_location, now(), '3022-10-30 23:19:23', '1')</code>: the next number (5), the department's own code 2, the new name, the location Aarhus V, the time of the update, the far-future <i>ineffective_date</i> and <i>current_indicator</i> true.</p>
+      <p>Before that, it closes row 2, the row of the old name: its <i>ineffective_date</i> becomes the time of the update, and <i>current_indicator</i> false.</p>`;
+    function grade(showing) {
+      const id = drag.chipIn(slot)?.dataset.id;
+      const ok = id === "K1";
+      slot.classList.add(ok ? "ok" : "bad");
+      ui.show(ok, ok ? (showing ? "The answer" : "Right: this is the row the trigger inserts") : "Not this row. Try another one, or show the answer.",
+        ok ? [] : [CARDS[id].why], EXPLAIN);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (!drag.chipIn(slot)) return ui.status("Drag a row into the empty row first.");
+        grade(false);
+      },
+      answer() { drag.putAll([[$('.chip[data-id="K1"]', root), slot]]); unmark(); grade(true); },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- like: drag the rows that each query returns into its result ----------
+  function likeRows(root) {
+    // A small table of its own (ten lines, after bi_five.training), so the results are short. Run in PostgreSQL
+    // (2026-11-11): each query returns exactly its rows in match, in this order; '_%' without the \ returns all ten
+    const ROWS = [
+      [1, "It is a truth universally acknowledged"],
+      [2, "She was the youngest of the two daughters"],
+      [3, "she had a lovely, playful disposition"],
+      [4, "Sheer nonsense!"],
+      [5, "Elizabeth looked at Mr. Darcy"],
+      [6, "Mr. Darcy walked off"],
+      [7, "They were very much in love"],
+      [8, "Love will not be hurried"],
+      [9, "_Pride and Prejudice_"],
+      [10, "_She_ loved him"],
+    ];
+    const PLACES = 5; // rows in each result
+    // wrong[sk] / missing[sk]: why a row is not returned / is returned; other rows get the query's general reason
+    const QUERIES = [
+      { pattern: "She%", match: [2, 4],
+        wrong: { 3: "like is case sensitive: it starts with <i>she</i>", 10: "it starts with _", "": "it does not start with <i>She</i>" },
+        missing: { 4: "<i>Sheer</i> also starts with <i>She</i>", "": "it starts with <i>She</i>" } },
+      { pattern: "%Darcy", match: [5],
+        wrong: { 6: "<i>Darcy</i> is in the middle, not at the end", "": "it does not end with <i>Darcy</i>" },
+        missing: { "": "it ends with <i>Darcy</i>" } },
+      { pattern: "%love%", match: [3, 7, 10],
+        wrong: { 8: "<i>Love</i> has a capital L", "": "<i>love</i> is not in it" },
+        missing: { 3: "<i>lovely</i> has <i>love</i> in it", 10: "<i>loved</i> has <i>love</i> in it", "": "it has <i>love</i> in it" } },
+      { pattern: "_h%", match: [2, 3, 4, 7],
+        wrong: { 9: "its second character is P", 10: "its second character is S", "": "its second character is not h" },
+        missing: { "": "its second character is h: <code>_</code> is exactly one character" } },
+      { pattern: "\\_%", match: [9, 10],
+        wrong: { "": "it does not start with _: <code>\\_</code> is the character _ itself" },
+        missing: { "": "it starts with _" } },
+    ];
+    const COLS = [["text_sk", "pk"], ["text", "str"]];
+    const head = `<colgroup><col style="width: 36px"><col style="width: 96px"><col style="width: 290px"></colgroup><thead><tr class="cols"><th></th>` +
+      COLS.map(c => `<th><span class="${c[1] === "pk" ? "t-pk" : "t-str"}">${c[0]}</span></th>`).join("") + "</tr></thead>";
+    const textOf = sk => ROWS[sk - 1][1];
+    const rowCells = sk => `<td>${sk}</td><td>${esc(textOf(sk))}</td>`;
+    root.innerHTML = `
+      <div class="l-like">
+        <div class="like-top">
+          <div>
+            <p class="grid-title">quotes <small>a small table of its own</small></p>
+            <table class="grid fixed" style="width: 422px">${head}<tbody>${ROWS.map(([sk]) =>
+              `<tr class="src-row" data-sk="${sk}" tabindex="0" aria-label="Row ${sk}: ${esc(textOf(sk))}"><td>${sk}</td>${rowCells(sk)}</tr>`).join("")}</tbody></table>
+          </div>
+          <div class="like-side">
+            <div class="intro">
+              <p>Which rows does each query return? Drag them from the table into the query's result. A row can go into several results, some rows go into none, and some places stay empty. You can also click a row, and then a result.</p>
+            </div>
+            <div class="area-side"></div>
+          </div>
+        </div>
+        <div class="like-qs">
+        ${QUERIES.map((q, k) => `
+          <div class="lq" data-q="${k}" tabindex="0" aria-label="Result of query ${k + 1}">
+            <p class="label"><span>Query ${k + 1}</span><span class="lq-mark"></span></p>
+            ${sqlHtml([`select * from quotes where text like '${q.pattern}';`])}
+            <table class="grid fixed lres" style="width: 446px">${head.replace("</colgroup>", '<col style="width: 24px"></colgroup>').replace("</tr></thead>", "<th></th></tr></thead>")}<tbody></tbody></table>
+          </div>`).join("")}
+        </div>
+      </div>`;
+    const blocks = $$(".lq", root);
+    const placed = QUERIES.map(() => []); // the text_sk in each result, in the order PostgreSQL returns them
+    let marked = false;
+    function render(k) {
+      const rows = [...placed[k]].sort((a, b) => a - b);
+      const marks = marked ? rows.map(sk => (QUERIES[k].match.includes(sk) ? " row-ok" : " row-bad")) : rows.map(() => "");
+      $("tbody", blocks[k]).innerHTML = rows.map((sk, i) =>
+        `<tr class="lres-row${marks[i]}"><td>${i + 1}</td>${rowCells(sk)}<td class="x"><button type="button" data-out="${sk}" aria-label="Take row ${sk} out of the result of query ${k + 1}">×</button></td></tr>`).join("") +
+        `<tr class="lres-empty"><td></td><td>.</td><td>.</td><td></td></tr>`.repeat(PLACES - rows.length);
+    }
+    const unmark = () => {
+      if (!marked) return ui.hide();
+      marked = false;
+      blocks.forEach((b, k) => { b.classList.remove("ok", "bad"); $(".lq-mark", b).textContent = ""; render(k); });
+      ui.hide();
+    };
+    function add(k, sk) {
+      if (placed[k].includes(sk)) return ui.status(`Row ${sk} is already in the result of query ${k + 1}.`);
+      if (placed[k].length >= PLACES) return ui.status(`The result of query ${k + 1} is full: take a row out first.`);
+      placed[k].push(sk);
+      unmark();
+      render(k);
+    }
+    // Click a row, then a result; or drag a row onto a result
+    let selected = null, drag = null, dragEnd = -Infinity;
+    const select = sk => {
+      selected = sk;
+      $$(".src-row", root).forEach(r => r.classList.toggle("selected", Number(r.dataset.sk) === sk));
+    };
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return;
+      const out = e.target.closest("[data-out]");
+      if (out) {
+        const k = Number(out.closest(".lq").dataset.q);
+        placed[k] = placed[k].filter(sk => sk !== Number(out.dataset.out));
+        unmark();
+        return render(k);
+      }
+      const row = e.target.closest(".src-row"), block = e.target.closest(".lq");
+      if (row) return select(selected === Number(row.dataset.sk) ? null : Number(row.dataset.sk));
+      if (block && selected !== null) { add(Number(block.dataset.q), selected); return select(null); }
+      if (!e.target.closest("button")) select(null);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return select(null);
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".src-row, .lq")) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+    const blockAt = (x, y) => document.elementFromPoint(x, y)?.closest(".lq") ?? null;
+    root.addEventListener("pointerdown", e => {
+      const row = e.target.closest(".src-row");
+      if (!row || !e.isPrimary || e.button !== 0) return;
+      try { row.setPointerCapture(e.pointerId); } catch { /* the drag works without */ }
+      drag = { row, sk: Number(row.dataset.sk), id: e.pointerId, x: e.clientX, y: e.clientY, over: null };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        select(null);
+        drag.ghost = document.createElement("table");
+        drag.ghost.className = "grid fixed like-ghost";
+        drag.ghost.style.width = "386px";
+        drag.ghost.innerHTML = `<colgroup><col style="width: 96px"><col style="width: 290px"></colgroup><tbody><tr><td>${drag.sk}</td><td>${esc(textOf(drag.sk))}</td></tr></tbody>`;
+        document.body.append(drag.ghost);
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const over = blockAt(e.clientX, e.clientY);
+      if (over !== drag.over) {
+        drag.over?.classList.remove("over");
+        over?.classList.add("over");
+        drag.over = over;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { ghost, over, sk } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event selects the row
+      ghost.remove();
+      over?.classList.remove("over");
+      dragEnd = performance.now();
+      if (!cancelled && over) add(Number(over.dataset.q), sk);
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+
+    function grade(showing) {
+      marked = true;
+      const notes = [];
+      let right = 0;
+      QUERIES.forEach((q, k) => {
+        const got = placed[k], extra = got.filter(sk => !q.match.includes(sk)), missing = q.match.filter(sk => !got.includes(sk));
+        const ok = !extra.length && !missing.length;
+        blocks[k].classList.remove("ok", "bad");
+        blocks[k].classList.add(ok ? "ok" : "bad");
+        $(".lq-mark", blocks[k]).textContent = ok ? "✓" : "✗";
+        render(k);
+        if (ok) return right++;
+        const why = (map, sk) => map[sk] ?? map[""];
+        const parts = [
+          ...extra.map(sk => `row ${sk} is not returned (${why(q.wrong, sk)})`),
+          ...missing.map(sk => `row ${sk} is missing (${why(q.missing, sk)})`),
+        ];
+        if (k === 4 && extra.length > 2) parts.push("without the \\, <code>'_%'</code> would return every row");
+        notes.push(`<b>Query ${k + 1}</b>: ${parts.join("; ")}.`);
+      });
+      const shown = notes.length > 4 ? [...notes.slice(0, 4), "… and query 5: see its red rows."] : notes;
+      ui.show(right === QUERIES.length, right === QUERIES.length ? (showing ? "The answer" : "All 5 results right") :
+        `${right} of ${QUERIES.length} results right. Change the red ones and check again, or show the answer.`, shown,
+        "<p>like is case sensitive, <code>%</code> matches any number of characters (also none) and <code>_</code> exactly one. Rows 1, 6 and 8 match none of the patterns, and row 10 is in two results: <i>_She_ loved him</i> starts with _ and has <i>love</i> in it.</p>");
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (!placed.some(p => p.length)) return ui.status("Drag rows into the results first.");
+        grade(false);
+      },
+      answer() { QUERIES.forEach((q, k) => { placed[k] = [...q.match]; }); select(null); grade(true); },
+      reset() { placed.forEach((p, k) => { placed[k] = []; }); select(null); unmark(); blocks.forEach((b, k) => render(k)); },
+    }));
+    blocks.forEach((b, k) => render(k));
+  }
+
+  // ---------- Which exercise ----------
+  const EXERCISES = {
+    "default-values": defaultValues,
+    "update-1": update1,
+    "update-2": update2,
+    delete: deleteOrder,
+    terms,
+    trigger: triggerRows,
+    like: likeRows,
+  };
+  const embedded = window.parent !== window;
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const name = EXERCISES[window.name] ? window.name : EXERCISES[fromHash] ? fromHash : "default-values";
+  const app = $("#app");
+  EXERCISES[name](app);
+
+  if (embedded) {
+    // In a reveal.js slide: pass the navigation keys on to the deck, so the arrow keys still move between slides
+    // after a click in here (but not while a dropdown or a blank has the focus, where they move the choice or the
+    // cursor)
+    const NEXT = ["ArrowRight", "ArrowDown", "PageDown"], PREV = ["ArrowLeft", "ArrowUp", "PageUp"];
+    window.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.target.closest?.("input, select, textarea")) return;
+      const method = NEXT.includes(e.key) ? "next" : PREV.includes(e.key) ? "prev" : null;
+      if (!method) return;
+      e.preventDefault();
+      window.parent.postMessage(JSON.stringify({ method, args: [] }), "*");
+    });
+  } else {
+    app.insertAdjacentHTML("beforeend", `<p class="pages">Exercises: ${Object.keys(EXERCISES).map(n => `<a href="#${n}">${n}</a>`).join("")}</p>`);
+    window.addEventListener("hashchange", () => location.reload());
+  }
+})();
+</script>
+</body>
+</html>

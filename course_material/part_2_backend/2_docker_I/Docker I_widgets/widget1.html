@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Droplet and containers</title>
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --slate: #969FA7;
+    --ink: #3D3D3D;
+  }
+  html, body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 8px 16px 14px; }
+  svg { display: block; width: 100%; height: auto; }
+  .controls { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; margin-top: 4px; font-size: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    font: inherit; font-size: 17px; cursor: pointer;
+    padding: 2px 13px; border: 2px solid var(--berry); border-radius: 999px;
+    background: #fff; color: var(--berry);
+  }
+  button:hover:not(:disabled) { background: var(--berry); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #status { min-height: 2.6em; margin-top: 8px; font-size: 18px; line-height: 1.3; }
+  .legend { margin-top: 2px; font-size: 15px; color: #5A5A5A; }
+  #scene .chip { cursor: pointer; }
+  #scene .speed { cursor: pointer; touch-action: none; }
+
+  /* Landscape (e.g. a 16:9 slide): drawing on the left, everything else in a column on the right */
+  @media (min-aspect-ratio: 3/2) {
+    html, body { height: 100%; overflow: hidden; }
+    .wrap {
+      max-width: none; height: 100vh; box-sizing: border-box; padding: 10px 16px;
+      display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: start;
+    }
+    svg { height: calc(100vh - 20px); width: auto; max-width: 71vw; }
+    .side { padding-top: 24px; }
+    .controls { grid-template-columns: 1fr; gap: 4px; margin-top: 0; font-size: 17px; }
+    .controls > span { margin-top: 6px; color: var(--plum); }
+    button { font-size: 16px; }
+    #status { font-size: 17px; margin-top: 14px; }
+    .legend { margin-top: 10px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg id="scene" viewBox="0 0 1200 870" role="img" aria-labelledby="scene-title scene-desc">
+    <title id="scene-title">The droplet and its containers drawn as buildings</title>
+    <desc id="scene-desc">The droplet is a building on Internet street (front door 203.0.113.10) and on Docker street (back door 10.0.42.128). Along Docker street (dvbi_network, a bridge network) stand four container buildings: python (10.0.42.129, bash only), dash (10.0.42.130, Dash on port 8050), postgres (10.0.42.131, PostgreSQL on port 5432, and a bash session) and rstudio (10.0.42.132, RStudio on port 8787 and its own PostgreSQL on port 5432). The >_ symbols mark where the example signals start: the browser, bash, and R in RStudio. Every building has its own hallway, 127.0.0.1. The droplet's rooms 8050 and 5432 are Docker's forwarding desks for the published ports.</desc>
+  </svg>
+
+  <div class="side">
+  <div class="controls">
+    <span>From the internet:</span>
+    <div class="row">
+      <button type="button" data-s="web8050">browser → 203.0.113.10:8050</button>
+      <button type="button" data-s="web5432">browser → 203.0.113.10:5432</button>
+      <button type="button" data-s="webPrivate">browser → 10.0.42.130:8050</button>
+    </div>
+    <span>From the droplet:</span>
+    <div class="row">
+      <button type="button" data-s="host5432">bash → 127.0.0.1:5432</button>
+    </div>
+    <span>From the python container:</span>
+    <div class="row">
+      <button type="button" data-s="py5432">bash → 127.0.0.1:5432</button>
+      <button type="button" data-s="pyPostgres">bash → postgres:5432</button>
+      <button type="button" data-s="pyDash">bash → dash:8050</button>
+      <button type="button" data-s="pyRstudio">bash → rstudio:5432</button>
+    </div>
+    <span>From the postgres container:</span>
+    <div class="row">
+      <button type="button" data-s="pgDroplet">bash → 10.0.42.128:8050</button>
+      <button type="button" data-s="pgDirect">bash → 10.0.42.130:8050</button>
+    </div>
+    <span>From the rstudio container:</span>
+    <div class="row">
+      <button type="button" data-s="rLocal">R → 127.0.0.1:5432</button>
+      <button type="button" data-s="rPostgres">R → postgres:5432</button>
+    </div>
+  </div>
+  <div id="status" aria-live="polite">Pick a signal to send. Click the labels in the rooms to publish or unpublish a port on the droplet, or to change which doors a program listens on.</div>
+  <div class="legend">Building = machine (the droplet, or a container) · Street = network · Door = network interface with its IP address · Room number = port (the same number can exist in different buildings) · Dashed route = the building's own hallway, loopback (127.0.0.1): every building has its own</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PLUM = "#4D1434", BERRY = "#903163", SLATE = "#969FA7", INK = "#3D3D3D";
+  const ROAD = "#DDE1E4", DROAD = "#E9E1E6", OK = "#2E7D4F", NO = "#C0392B", DOOR = "#EFE9EC", CFILL = "#FCF9FA";
+  // Speed of the illustration, set with the slider below the legend: its steps are factors of the normal
+  // speed, normal in the middle. The computer's "reduce motion" setting is not used: the route the signal
+  // takes is what the drawing shows, and the dot only moves when a signal is sent.
+  const NORMAL_SPEED = 380;                                   // px per second
+  const SPEED_STEPS = [0.25, 1 / 3, 0.5, 0.75, 1, 1.5, 2, 3, 4];
+  let speed = NORMAL_SPEED;
+
+  // Geometry (viewBox 1200 x 870)
+  const IX = 75;                                   // centre of Internet street
+  const DX0 = 160, DX1 = 540, DTOP = 120, DFLOOR = 300, DBOT = 640;
+  const DWALK = 380, DROOM_Y = 268, DLOOP_Y = 555, DTERM_X = 215;
+  const SX = 610, STREET_END = 860;                // Docker street
+  const CX0 = 690, CX1 = 1170;                     // container walls
+
+  const DESKS = [
+    { port: 8050, x: 255, target: "dash", published: true },
+    { port: 5432, x: 445, target: "postgres", published: true },
+  ];
+  // Containers: rooms are programs that listen on a port; every container has its own hallway (127.0.0.1)
+  const CONT = {
+    python: { name: "python", ip: "10.0.42.129", top: 126, bottom: 250, door: 226, rooms: [] },
+    dash: { name: "dash", ip: "10.0.42.130", top: 268, floor: 366, bottom: 420, door: 394, roomY: 330,
+      rooms: [{ port: 8050, prog: "Dash app", x: 900, listen: "all" }] },
+    postgres: { name: "postgres", ip: "10.0.42.131", top: 438, floor: 536, bottom: 590, door: 564, roomY: 500,
+      rooms: [{ port: 5432, prog: "PostgreSQL", x: 900, listen: "all" }] },
+    rstudio: { name: "rstudio", ip: "10.0.42.132", top: 608, floor: 768, bottom: 842, door: 790, roomY: 750, loopY: 816,
+      rooms: [{ port: 8787, prog: "RStudio (R)", x: 810, listen: "all" }, { port: 5432, prog: "PostgreSQL", x: 1050, listen: "inside" }] },
+  };
+  const PY_TERM = [760, 192];
+  let RS_ICON = [0, 0];                            // where R's signals start: right after "RStudio (R)"
+  const PG_TERM = [960, 562];                      // bash in the postgres container (docker exec -it postgres bash)
+  const roomOf = (k, port) => CONT[k].rooms.find(r => r.port === port);
+
+  const svg = document.getElementById("scene");
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent = svg) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function text(x, y, s, attrs = {}, parent = svg) {
+    const t = el("text", { x, y, ...attrs }, parent);
+    t.textContent = s;
+    return t;
+  }
+  const mid = { "text-anchor": "middle" };
+  const loopLine = { stroke: BERRY, "stroke-width": 2.5, "stroke-dasharray": "7 6", fill: "none" };
+  function prompt(x, y, s = 1, parent = svg) {
+    el("rect", { x: x - 22 * s, y: y - 14 * s, width: 44 * s, height: 28 * s, rx: 4 * s, fill: PLUM }, parent);
+    text(x, y + 6 * s, ">_", { ...mid, "font-size": 16 * s, fill: "#fff", "font-family": "Consolas, monospace" }, parent);
+  }
+  function terminal(x, y, label, labelRight = false) {
+    prompt(x, y);
+    if (labelRight) text(x + 30, y + 5, label, { "font-size": 14, fill: SLATE });
+    else text(x, y - 21, label, { ...mid, "font-size": 14, fill: SLATE });
+  }
+  function chip(x, y, w, onToggle) {
+    const g = el("g", { class: "chip", tabindex: 0, role: "button" });
+    const box = el("rect", { x: x - w / 2, y, width: w, height: 44, rx: 12 }, g);
+    const l1 = text(x, y + 18, "", { ...mid, "font-size": 15 }, g);
+    const l2 = text(x, y + 36, "", { ...mid, "font-size": 14 }, g);
+    g.addEventListener("click", onToggle);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); } });
+    return { box, l1, l2 };
+  }
+  function paintChip(c, on, line1, line2) {
+    c.box.setAttribute("fill", on ? PLUM : "#E3E6E9");
+    c.box.setAttribute("stroke", on ? PLUM : SLATE);
+    c.l1.setAttribute("fill", on ? "#fff" : INK);
+    c.l2.setAttribute("fill", on ? "#fff" : INK);
+    c.l1.textContent = line1;
+    c.l2.textContent = line2;
+  }
+
+  // Streets
+  el("rect", { x: 20, y: 104, width: 110, height: 556, fill: ROAD });
+  el("line", { x1: IX, x2: IX, y1: 104, y2: 660, stroke: "#fff", "stroke-width": 3, "stroke-dasharray": "16 12" });
+  text(IX, 34, "Internet street", { ...mid, "font-size": 20, fill: INK });
+  terminal(IX, 86, "browser");
+
+  el("rect", { x: SX - 40, y: 128, width: 80, height: STREET_END - 128, fill: DROAD });
+  el("line", { x1: SX, x2: SX, y1: 128, y2: STREET_END, stroke: "#fff", "stroke-width": 3, "stroke-dasharray": "16 12" });
+  text(SX, 84, "Docker street", { ...mid, "font-size": 20, fill: INK });
+  text(SX, 103, "dvbi_network", { ...mid, "font-size": 15, fill: BERRY });
+  text(SX, 120, "(bridge network)", { ...mid, "font-size": 13, fill: SLATE });
+
+  // The droplet
+  el("rect", { x: DX0, y: DTOP, width: DX1 - DX0, height: DBOT - DTOP, fill: "#fff", stroke: PLUM, "stroke-width": 4 });
+  el("polygon", { points: `${DX0 - 18},${DTOP} ${(DX0 + DX1) / 2},${DTOP - 72} ${DX1 + 18},${DTOP}`, fill: PLUM });
+  text((DX0 + DX1) / 2, DTOP - 20, "DROPLET (HOST)", { ...mid, "font-size": 22, fill: "#fff", "letter-spacing": 2 });
+  el("line", { x1: (DX0 + DX1) / 2, x2: (DX0 + DX1) / 2, y1: DTOP, y2: DFLOOR, stroke: PLUM, "stroke-width": 3 });
+  el("line", { x1: DX0, x2: DX1, y1: DFLOOR, y2: DFLOOR, stroke: PLUM, "stroke-width": 3 });
+  const deskDoors = [], deskChips = [];
+  DESKS.forEach((d, i) => {
+    text(d.x, DTOP + 34, "Room " + d.port, { ...mid, "font-size": 24, fill: BERRY });
+    text(d.x, DTOP + 58, "Docker forwarding", { ...mid, "font-size": 17, fill: INK });
+    deskChips.push(chip(d.x, DTOP + 72, 170, () => {
+      d.published = !d.published;
+      drawDesk(i);
+      setStatus(d.published
+        ? `Port ${d.port} is published again (-p ${d.port}:${d.port}): Docker forwards it to the ${d.target} container.`
+        : `Port ${d.port} is no longer published: nothing on the droplet listens on port ${d.port}.`);
+    }));
+    drawDesk(i);
+    el("line", { x1: d.x, x2: d.x, y1: DFLOOR + 8, y2: DLOOP_Y, ...loopLine });
+    deskDoors.push(el("rect", { x: d.x - 26, y: DFLOOR - 8, width: 52, height: 16, rx: 3, fill: DOOR, stroke: PLUM, "stroke-width": 2 }));
+  });
+  function drawDesk(i) {
+    const d = DESKS[i];
+    paintChip(deskChips[i], d.published, d.published ? `-p ${d.port}:${d.port}` : "not published", d.published ? `→ ${d.target} container` : "(nothing listens)");
+  }
+  el("line", { x1: DTERM_X + 22, x2: DESKS[1].x, y1: DLOOP_Y, y2: DLOOP_Y, ...loopLine });
+  terminal(DTERM_X, DLOOP_Y, "bash");
+  text((DX0 + DX1) / 2, DBOT - 30, "Hallway", { ...mid, "font-size": 18, fill: SLATE });
+  text((DX0 + DX1) / 2, DBOT - 10, "127.0.0.1", { ...mid, "font-size": 16, fill: BERRY });
+  el("rect", { x: DX0 - 7, y: DWALK - 30, width: 14, height: 60, rx: 3, fill: BERRY });
+  el("rect", { x: DX1 - 7, y: DWALK - 30, width: 14, height: 60, rx: 3, fill: BERRY });
+  text(DX0 + 12, DWALK - 38, "203.0.113.10", { "font-size": 14, fill: BERRY });
+  text(DX1 - 12, DWALK - 38, "10.0.42.128", { "text-anchor": "end", "font-size": 14, fill: BERRY });
+
+  // The containers
+  const roomDoors = {}, roomChips = {};
+  for (const [k, c] of Object.entries(CONT)) {
+    el("rect", { x: CX0, y: c.top, width: CX1 - CX0, height: c.bottom - c.top, fill: CFILL, stroke: BERRY, "stroke-width": 3 });
+    el("rect", { x: CX0, y: c.top, width: CX1 - CX0, height: 28, fill: BERRY });
+    text((CX0 + CX1) / 2, c.top + 20, `${c.name} container · ${c.ip}`, { ...mid, "font-size": 18, fill: "#fff" });
+    el("rect", { x: CX0 - 7, y: c.door - 20, width: 14, height: 40, rx: 3, fill: BERRY });
+    text(CX1 - 12, c.bottom - 8, "hallway · 127.0.0.1", { "text-anchor": "end", "font-size": 14, fill: SLATE });
+    if (!c.rooms.length) continue;
+    el("line", { x1: CX0, x2: CX1, y1: c.floor, y2: c.floor, stroke: BERRY, "stroke-width": 2 });
+    const two = c.rooms.length === 2;
+    if (two) el("line", { x1: (CX0 + CX1) / 2, x2: (CX0 + CX1) / 2, y1: c.top + 28, y2: c.floor, stroke: BERRY, "stroke-width": 2 });
+    c.rooms.forEach((r, i) => {
+      const left = two ? CX0 + i * (CX1 - CX0) / 2 : CX0;
+      const key = `${k}:${r.port}`;
+      text(left + 20, c.top + (two ? 54 : 58), "Room " + r.port, { "font-size": 22, fill: BERRY });
+      r.progText = text(left + 20, c.top + (two ? 76 : 82), r.prog, { "font-size": 17, fill: INK });
+      roomChips[key] = chip(two ? r.x : 1068, c.top + (two ? 84 : 38), two ? 200 : 188, () => {
+        r.listen = r.listen === "all" ? "inside" : "all";
+        drawRoom(key, r);
+        setStatus(`${r.prog} in the ${c.name} container now listens on ${r.listen === "all" ? "all its doors (0.0.0.0)" : "its own hallway only (127.0.0.1)"}.`);
+      });
+      drawRoom(key, r);
+      roomDoors[key] = el("rect", { x: r.x - 26, y: c.floor - 8, width: 52, height: 16, rx: 3, fill: DOOR, stroke: BERRY, "stroke-width": 2 });
+    });
+  }
+  function drawRoom(key, r) {
+    const all = r.listen === "all";
+    paintChip(roomChips[key], all, all ? "listens on all doors" : "listens inside only", all ? "0.0.0.0" : "127.0.0.1");
+  }
+  // python: bash only, with the container's own hallway
+  el("line", { x1: PY_TERM[0] + 22, x2: 1100, y1: PY_TERM[1], y2: PY_TERM[1], ...loopLine });
+  terminal(PY_TERM[0], PY_TERM[1], "bash");
+  text(CX0 + 22, CONT.python.bottom - 8, "no program listens on a port here", { "font-size": 14, fill: SLATE, "font-style": "italic" });
+  // postgres: a bash session next to PostgreSQL, to send signals from this container
+  terminal(PG_TERM[0], PG_TERM[1], "bash", true);
+  // rstudio: two rooms connected by the container's own hallway (stairs down and up again)
+  const rs = CONT.rstudio;
+  el("line", { x1: rs.rooms[0].x, x2: rs.rooms[1].x, y1: rs.loopY, y2: rs.loopY, ...loopLine });
+  for (const r of rs.rooms) el("line", { x1: r.x, x2: r.x, y1: rs.floor + 8, y2: rs.loopY, ...loopLine });
+  const rIcon = el("g", {});
+  prompt(0, 0, 0.8, rIcon);
+  function placeRIcon() {
+    const t = rs.rooms[0].progText, w = t.getComputedTextLength();
+    if (!w) return;  // not laid out yet, e.g. in a slide that is not shown: placed again when it is
+    RS_ICON = [Number(t.getAttribute("x")) + w + 24, Number(t.getAttribute("y")) - 6];
+    rIcon.setAttribute("transform", `translate(${RS_ICON[0]},${RS_ICON[1]})`);
+  }
+  placeRIcon();
+  new ResizeObserver(placeRIcon).observe(svg);
+
+  // Legend for the >_ symbol
+  terminal(44, 716, "");
+  text(78, 711, "Where a signal starts in the examples", { "font-size": 16, fill: INK });
+  text(78, 731, "(a browser, bash, R in RStudio). Programs that listen on a port have a room.", { "font-size": 16, fill: SLATE });
+
+  // Illustration speed: a slider below the legend, drawn like the signal (a berry dot on a road)
+  const SPX0 = 70, SPX1 = 270, SPY = 798, NSTEP = SPEED_STEPS.length;
+  text(22, SPY - 26, "Illustration speed:", { "font-size": 16, fill: INK });
+  text(22, SPY + 5, "slow", { "font-size": 15, fill: SLATE });
+  text(SPX1 + 14, SPY + 5, "fast", { "font-size": 15, fill: SLATE });
+  const speedSlider = el("g", { class: "speed", tabindex: 0, role: "slider", "aria-label": "Illustration speed", "aria-valuemin": 0, "aria-valuemax": NSTEP - 1 });
+  el("rect", { x: SPX0 - 14, y: SPY - 16, width: SPX1 - SPX0 + 28, height: 32, fill: "none", "pointer-events": "all" }, speedSlider);
+  el("line", { x1: SPX0, x2: SPX1, y1: SPY, y2: SPY, stroke: ROAD, "stroke-width": 6, "stroke-linecap": "round" }, speedSlider);
+  const speedFill = el("line", { x1: SPX0, x2: SPX0, y1: SPY, y2: SPY, stroke: BERRY, "stroke-width": 6, "stroke-linecap": "round" }, speedSlider);
+  const speedKnob = el("circle", { cx: SPX0, cy: SPY, r: 10, fill: BERRY, stroke: "#fff", "stroke-width": 3 }, speedSlider);
+  let speedStep = -1;
+  function setSpeedStep(i) {
+    i = Math.min(Math.max(Math.round(i), 0), NSTEP - 1);
+    if (i === speedStep) return;
+    speedStep = i;
+    const f = SPEED_STEPS[i], x = SPX0 + (SPX1 - SPX0) * i / (NSTEP - 1);
+    speed = NORMAL_SPEED * f;
+    speedFill.setAttribute("x2", x);
+    speedKnob.setAttribute("cx", x);
+    speedSlider.setAttribute("aria-valuenow", i);
+    speedSlider.setAttribute("aria-valuetext", f === 1 ? "normal" : `${+f.toFixed(2)} times normal`);
+  }
+  setSpeedStep((NSTEP - 1) / 2);
+  function stepAt(e) {
+    const p = svg.createSVGPoint();
+    p.x = e.clientX;
+    p.y = e.clientY;
+    return (p.matrixTransform(svg.getScreenCTM().inverse()).x - SPX0) / (SPX1 - SPX0) * (NSTEP - 1);
+  }
+  // A click does not give the slider the focus, so the arrow keys keep moving the slides
+  speedSlider.addEventListener("mousedown", e => e.preventDefault());
+  speedSlider.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    speedSlider.setPointerCapture(e.pointerId);
+    setSpeedStep(stepAt(e));
+  });
+  speedSlider.addEventListener("pointermove", e => { if (speedSlider.hasPointerCapture(e.pointerId)) setSpeedStep(stepAt(e)); });
+  speedSlider.addEventListener("keydown", e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -NSTEP, End: NSTEP }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();  // used here, so not passed on to the slides
+    setSpeedStep(speedStep + d);
+  });
+
+  // The signal: a dot with a label that follows it
+  const sig = el("g", { opacity: 0 });
+  const tagG = el("g", {}, sig);
+  const tagBox = el("rect", { rx: 8, height: 50, fill: "#fff", stroke: BERRY, "stroke-width": 2 }, tagG);
+  const tag1 = text(0, 0, "", { ...mid, "font-size": 16, fill: INK }, tagG);
+  const tag2 = text(0, 0, "", { ...mid, "font-size": 16, fill: BERRY }, tagG);
+  const dot = el("circle", { r: 12, fill: BERRY, stroke: "#fff", "stroke-width": 3 }, sig);
+  let tagW = 0, here = [0, 0];
+
+  function setTag(a, b) {
+    tag1.textContent = a;
+    tag2.textContent = b;
+    tagW = Math.max(tag1.getComputedTextLength(), tag2.getComputedTextLength()) + 24;
+    tagBox.setAttribute("width", tagW);
+    place(...here);
+  }
+  function place(x, y) {
+    here = [x, y];
+    dot.setAttribute("cx", x);
+    dot.setAttribute("cy", y);
+    let left, top;
+    if (x >= CX0 - 1) {
+      // in a container: beside the dot if there is room, else above or below it, and always inside that container
+      const c = Object.values(CONT).find(c => y >= c.top && y <= c.bottom);
+      const lo = CX0 + 4, hi = CX1 - 4;
+      if (x + 22 + tagW <= hi) { left = x + 22; top = y - 25; }
+      else if (x - 22 - tagW >= lo) { left = x - 22 - tagW; top = y - 25; }
+      else {
+        left = Math.min(Math.max(x - tagW / 2, lo), hi - tagW);
+        top = c && y - 74 >= c.top + 30 ? y - 74 : y + 22;
+      }
+      if (c) top = Math.min(Math.max(top, c.top + 30), c.bottom - 52);
+    } else {
+      // on the streets and in the droplet: below the dot (above it near the bottom of the drawing)
+      left = x - tagW / 2;
+      top = y + 22 + 50 > 866 ? y - 72 : y + 22;
+    }
+    left = Math.min(Math.max(left, 4), 1196 - tagW);
+    tagBox.setAttribute("x", left);
+    tagBox.setAttribute("y", top);
+    tag1.setAttribute("x", left + tagW / 2);
+    tag1.setAttribute("y", top + 20);
+    tag2.setAttribute("x", left + tagW / 2);
+    tag2.setAttribute("y", top + 41);
+  }
+  function start(p) { place(...p); dot.setAttribute("fill", BERRY); tagG.style.transition = "none"; tagG.style.opacity = 1; sig.style.transition = "none"; sig.setAttribute("opacity", 1); sig.style.opacity = 1; }
+  function fade() { sig.style.transition = "opacity 0.6s"; sig.style.opacity = 0; }
+  function flash(door, color) { door.setAttribute("fill", color); setTimeout(() => door.setAttribute("fill", DOOR), 1200); }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // Move the dot along a path of points. The speed is read in every frame, so the slider also works while
+  // the dot moves, and a frame counts as at most 0.1 s: on a slow or busy computer the dot moves more
+  // slowly instead of skipping part of its route.
+  function go(points) {
+    return new Promise(done => {
+      const segs = [];
+      let total = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i - 1], [x2, y2] = points[i];
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        segs.push({ x1, y1, x2, y2, len, start: total });
+        total += len;
+      }
+      let d = 0, last = null;
+      function frame(now) {
+        if (last !== null) d = Math.min(total, d + Math.min(now - last, 100) / 1000 * speed);
+        last = now;
+        const s = segs.find(s => d <= s.start + s.len) || segs[segs.length - 1];
+        const f = s.len ? (d - s.start) / s.len : 1;
+        place(s.x1 + (s.x2 - s.x1) * f, s.y1 + (s.y2 - s.y1) * f);
+        if (d < total) requestAnimationFrame(frame); else done();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  const status = document.getElementById("status");
+  function setStatus(s) { status.textContent = s; }
+  async function refuse(door, message) {
+    if (door) flash(door, NO);
+    dot.setAttribute("fill", NO);
+    setStatus(message);
+    await wait(2200);
+    fade();
+  }
+  async function accept(door, to, message) {
+    flash(door, OK);
+    dot.setAttribute("fill", OK);
+    await go([here, to]);
+    tagG.style.transition = "opacity 0.4s";
+    tagG.style.opacity = 0;  // arrived: the status line explains the rest
+    setStatus(message);
+    await wait(1800);
+    fade();
+  }
+
+  // A signal that arrives at a container's door on Docker street, for the program on a given port
+  async function intoContainer(k, port, sender, extra = "") {
+    const c = CONT[k], r = roomOf(k, port), key = `${k}:${port}`;
+    await go([here, [SX, here[1]], [SX, c.door], [CX0, c.door], [r.x, c.door]]);
+    if (r.listen === "all") {
+      await accept(roomDoors[key], [r.x, c.roomY], `Accepted: ${r.prog} in the ${c.name} container listens on all its doors (0.0.0.0), so the signal ${sender} gets in through the door ${c.ip}.${extra}`);
+    } else {
+      await refuse(roomDoors[key], `Refused: ${r.prog} in the ${c.name} container only listens on its own hallway (127.0.0.1). The signal ${sender} came in through the door ${c.ip}, so nobody answers.${k === "dash" ? " This is why the dash container gets -e HOST=0.0.0.0." : ""}`);
+    }
+  }
+  // A signal that reaches one of the droplet's forwarding desks, and is forwarded if the port is published
+  async function viaDesk(i, sender) {
+    const d = DESKS[i], c = CONT[d.target];
+    await go([here, [d.x, DFLOOR + 30]]);
+    if (!d.published) {
+      await refuse(deskDoors[i], `Refused: nothing on the droplet listens on port ${d.port}, because the port is not published (-p ${d.port}:${d.port}). The signal ${sender} gets no answer.`);
+      return false;
+    }
+    flash(deskDoors[i], OK);
+    await go([here, [d.x, DROOM_Y]]);
+    setTag(`forwarded by Docker (-p ${d.port}:${d.port})`, `to: ${c.ip}:${d.port}`);
+    setStatus(`Port ${d.port} is published, so Docker forwards the signal to the ${c.name} container at ${c.ip}:${d.port}: out through the back door and along Docker street …`);
+    await wait(900);
+    await go([here, [d.x, DWALK], [DX1, DWALK]]);
+    return true;
+  }
+
+  async function fromInternet(i) {
+    const d = DESKS[i];
+    setTag("from: a browser on the internet", `to: 203.0.113.10:${d.port}`);
+    start([IX, 112]);
+    setStatus(`A browser on the internet sends a signal to 203.0.113.10:${d.port}, the droplet's public address: in through the droplet's front door …`);
+    await go([here, [IX, DWALK], [DX0, DWALK], [d.x, DWALK]]);
+    if (await viaDesk(i, "from the internet")) await intoContainer(d.target, d.port, "forwarded from the internet");
+  }
+  async function fromPython(k, port) {
+    const c = CONT[k];
+    setTag("from: bash in the python container", `to: ${k}:${port} = ${c.ip}:${port}`);
+    start(PY_TERM);
+    setStatus(`bash in the python container sends a signal to ${k}:${port}. On dvbi_network, Docker knows the container names, so ${k} means ${c.ip}: out through the python container's door and along Docker street …`);
+    await go([here, [PY_TERM[0], CONT.python.door], [CX0, CONT.python.door]]);
+    await intoContainer(k, port, "from the python container");
+  }
+
+  const SCENARIOS = {
+    web8050: () => fromInternet(0),
+    web5432: () => fromInternet(1),
+    async webPrivate() {
+      setTag("from: a browser on the internet", "to: 10.0.42.130:8050");
+      start([IX, 112]);
+      setStatus("A browser on the internet sends a signal straight to the dash container's address 10.0.42.130:8050 …");
+      await go([here, [IX, 610]]);
+      await refuse(null, "No road there: 10.0.42.130 is an address on Docker street, a private network inside the droplet. The internet only reaches the droplet's front door, which is why ports are published with -p.");
+    },
+    async host5432() {
+      setTag("from: bash on the droplet", "to: 127.0.0.1:5432");
+      start([DTERM_X, DLOOP_Y]);
+      setStatus("A program started from bash on the droplet (e.g. psql) sends a signal to 127.0.0.1:5432: along the droplet's own hallway to room 5432 …");
+      await go([here, [DESKS[1].x, DLOOP_Y]]);
+      if (await viaDesk(1, "from bash on the droplet")) await intoContainer("postgres", 5432, "forwarded from the droplet");
+    },
+    async py5432() {
+      setTag("from: bash in the python container", "to: 127.0.0.1:5432");
+      start(PY_TERM);
+      setStatus("bash in the python container sends a signal to 127.0.0.1:5432: along the python container's own hallway, looking for room 5432 …");
+      await go([here, [1100, PY_TERM[1]]]);
+      await refuse(null, "Refused: 127.0.0.1 in the python container is the python container's own hallway, and no program there listens on port 5432. PostgreSQL lives in another building: use postgres:5432.");
+    },
+    async pgDroplet() {
+      const d = DESKS[0];
+      setTag("from: bash in the postgres container", "to: 10.0.42.128:8050");
+      start(PG_TERM);
+      setStatus("bash in the postgres container sends a signal to 10.0.42.128:8050. That is the droplet's own door on Docker street (its back door): along Docker street and into the droplet, to room 8050 …");
+      await go([here, [CX0, CONT.postgres.door], [SX, CONT.postgres.door], [SX, DWALK], [DX1, DWALK], [d.x, DWALK]]);
+      if (await viaDesk(0, "from the postgres container")) await intoContainer("dash", 8050, "forwarded from the droplet", " Two ways to the same program: through the droplet's forwarding desk (10.0.42.128:8050), or straight to the dash container (10.0.42.130:8050).");
+    },
+    async pgDirect() {
+      const c = CONT.dash;
+      setTag("from: bash in the postgres container", `to: ${c.ip}:8050`);
+      start(PG_TERM);
+      setStatus(`bash in the postgres container sends a signal to ${c.ip}:8050: out through the postgres container's door and straight along Docker street to the dash container …`);
+      await go([here, [CX0, CONT.postgres.door]]);
+      await intoContainer("dash", 8050, "from the postgres container", " Two ways to the same program: straight to the dash container (10.0.42.130:8050), or through the droplet's forwarding desk (10.0.42.128:8050).");
+    },
+    pyPostgres: () => fromPython("postgres", 5432),
+    pyDash: () => fromPython("dash", 8050),
+    pyRstudio: () => fromPython("rstudio", 5432),
+    async rLocal() {
+      const [studio, db] = rs.rooms;
+      setTag("from: RStudio (R) in the rstudio container", "to: 127.0.0.1:5432");
+      start(RS_ICON);
+      setStatus("R code in RStudio sends a signal to 127.0.0.1:5432: down the stairs to the rstudio container's own hallway …");
+      await go([here, [studio.x, rs.roomY], [studio.x, rs.loopY], [db.x, rs.loopY], [db.x, rs.floor + 22]]);
+      await accept(roomDoors["rstudio:5432"], [db.x, rs.roomY], "Accepted: RStudio and PostgreSQL are two programs in the same container. The signal went down to the rstudio container's hallway and straight up again (its own 127.0.0.1), so it counts as inside, even though this PostgreSQL listens inside only.");
+    },
+    async rPostgres() {
+      const studio = rs.rooms[0], c = CONT.postgres;
+      setTag("from: RStudio (R) in the rstudio container", `to: postgres:5432 = ${c.ip}:5432`);
+      start(RS_ICON);
+      setStatus(`R code in RStudio sends a signal to postgres:5432. That is the postgres container (${c.ip}), not the PostgreSQL in its own building: out through the rstudio container's door and along Docker street …`);
+      await go([here, [studio.x, rs.roomY], [studio.x, rs.door], [CX0, rs.door]]);
+      await intoContainer("postgres", 5432, "from the rstudio container", " Same room number (5432) as the PostgreSQL in the rstudio container, but a different building, so a different database.");
+    },
+  };
+
+  // Inside a reveal.js slide: pass the navigation keys on to the slide deck, so the arrow keys
+  // still move between slides after a click in here
+  if (window.parent !== window) {
+    const NEXT = ["ArrowRight", "ArrowDown", "PageDown"], PREV = ["ArrowLeft", "ArrowUp", "PageUp"];
+    window.addEventListener("keydown", e => {
+      if (e.defaultPrevented) return;  // a key the widget used itself, e.g. an arrow key on the focused speed slider
+      const method = NEXT.includes(e.key) ? "next" : PREV.includes(e.key) ? "prev" : null;
+      if (!method) return;
+      e.preventDefault();
+      window.parent.postMessage(JSON.stringify({ method, args: [] }), "*");
+    });
+  }
+
+  const buttons = document.querySelectorAll(".controls button");
+  buttons.forEach(b => b.addEventListener("click", async () => {
+    buttons.forEach(x => x.disabled = true);
+    await SCENARIOS[b.dataset.s]();
+    buttons.forEach(x => x.disabled = false);
+  }));
+})();
+</script>
+</body>
+</html>

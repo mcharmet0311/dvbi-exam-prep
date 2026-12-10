@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 952 264" width="952" height="264" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="174" y1="56" x2="284" y2="30" stroke="#262626" stroke-width="1.6"/>
+<line x1="174" y1="56" x2="284" y2="130" stroke="#262626" stroke-width="1.6"/>
+<line x1="174" y1="134" x2="284" y2="30" stroke="#262626" stroke-width="1.6"/>
+<line x1="174" y1="134" x2="284" y2="130" stroke="#262626" stroke-width="1.6"/>
+<line x1="174" y1="134" x2="284" y2="230" stroke="#262626" stroke-width="1.6"/>
+<line x1="614" y1="30" x2="724" y2="56" stroke="#262626" stroke-width="1.6"/>
+<line x1="614" y1="30" x2="724" y2="134" stroke="#262626" stroke-width="1.6"/>
+<line x1="614" y1="130" x2="724" y2="134" stroke="#262626" stroke-width="1.6"/>
+<line x1="614" y1="230" x2="724" y2="134" stroke="#262626" stroke-width="1.6"/>
+<line x1="614" y1="230" x2="724" y2="212" stroke="#262626" stroke-width="1.6"/>
+<rect x="284" y="0" width="330" height="60" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="449" y="24.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="94.1" lengthAdjust="spacingAndGlyphs" fill="#111">Retail Sales</text>
+<text x="449" y="48.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="141.9" lengthAdjust="spacingAndGlyphs" fill="#111">Transaction Facts</text>
+<rect x="284" y="100" width="330" height="60" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="449" y="124.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="131.7" lengthAdjust="spacingAndGlyphs" fill="#111">Retail Inventory</text>
+<text x="449" y="148.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="123.4" lengthAdjust="spacingAndGlyphs" fill="#111">Snapshot Facts</text>
+<rect x="284" y="200" width="330" height="60" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="449" y="224.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="178.8" lengthAdjust="spacingAndGlyphs" fill="#111">Warehouse Inventory</text>
+<text x="449" y="248.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="141.9" lengthAdjust="spacingAndGlyphs" fill="#111">Transaction Facts</text>
+<rect x="0" y="40" width="174" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="87" y="62.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="137.4" lengthAdjust="spacingAndGlyphs" fill="#111">Store Dimension</text>
+<rect x="0" y="118" width="174" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="87" y="140.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="132.5" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<rect x="724" y="40" width="224" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="836" y="62.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="182" lengthAdjust="spacingAndGlyphs" fill="#111">Promotion Dimension</text>
+<rect x="724" y="118" width="224" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="836" y="140.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="158.5" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<rect x="724" y="196" width="224" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="836" y="218.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="188" lengthAdjust="spacingAndGlyphs" fill="#111">Warehouse Dimension</text>
+</g>
+</svg>

@@ -1,0 +1,361 @@
+--- page 1 ---
+Python Foundations II —
+Functions
+Data & Visualization in BI — Week 37, session 1
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+Welcome back
+2
+
+--- page 3 ---
+Where we are
+Last session: variables, the core types (int/float/str/bool, list/dict/tuple), indexing & slicing, and
+if/for.
+Today we make code reusable, learn where its variables live, split it across files, then learn to fix it when it
+breaks:
+1. Functions — package a piece of logic once, call it many times; and call & chain methods on objects.
+2. Scope — why a function’s variables don’t leak out, and why that matters for the Dash callbacks you’ll write
+in a few weeks.
+3. Modules — put a function in its own file, import it from another.
+4. Debugging — read a traceback, predict output, fix the common first bugs.
+No new reading — today is all keyboard time.
+3
+
+--- page 4 ---
+Part 1 — Functions
+4
+
+--- page 5 ---
+Why functions
+In w36-2 you wrote a “classify a number” block. If you need it in three places, you’d copy-paste it three times
+— and fix bugs in three places. A function names that logic once:
+def defines it; the indented block is the body.
+return sends a value back to whoever called it (and stops the function).
+def classify(value):          # `def name(parameters):`1
+    if value >= 50:2
+        return "high"         # `return` hands a result back3
+    elif value >= 30:4
+        return "medium"5
+    return "low"              # no else needed — return already exited6
+7
+print(classify(51), classify(38), classify(12))8
+high medium low
+5
+
+--- page 6 ---
+Why bother?
+Beyond “less typing,” functions buy you four concrete things:
+DRY (Don’t Repeat Yourself) — the logic lives in one place. Find a bug? Fix it once, not in every copy-
+pasted block.
+A name for the idea — classify(value) tells a reader what it does; they don’t need to re-read the body to
+know its purpose.
+Testable in isolation — call classify(51) and check the answer, without running your whole script.
+A stable boundary — callers only need to know the function’s inputs and output, not how it’s
+implemented inside. Change the body later; callers don’t notice.
+This is the same instinct behind “one function, one clear job” you’ll meet again with modules (Part 3) and,
+later, classes (w39-2).
+6
+
+--- page 7 ---
+Arguments & return values
+Functions take inputs (arguments) and give back an output (return value):
+A function with no return hands back None (Python’s “nothing” value).
+print() shows a value; return hands it back to be used. They are not the same — a common early mix-up.
+def net_revenue(gross, cost):1
+    return gross - cost2
+3
+margin = net_revenue(100, 62)     # pass two arguments by position4
+print(margin)                      # 385
+38
+7
+
+--- page 8 ---
+Default & keyword arguments
+Give a parameter a default so callers can omit it; pass by name for clarity:
+Passing rate=7.50 (a keyword argument) is self-documenting — you can read what the number means at
+the call site.
+def to_dkk(amount, rate=7.44):        # rate has a default1
+    return amount * rate2
+3
+print(to_dkk(10))                     # uses default rate → 74.44
+print(to_dkk(10, rate=7.50))          # override by keyword → 75.05
+74.4
+75.0
+8
+
+--- page 9 ---
+Docstrings — say what it does
+A string on the first line of a function is its docstring — documentation that tools (and Positron’s help) can
+show:
+A one-line docstring on every function you write is a good habit — future-you will thank present-you.
+def classify(value):1
+    """Return 'high' / 'medium' / 'low' for a numeric value."""2
+    if value >= 50:3
+        return "high"4
+    elif value >= 30:5
+        return "medium"6
+    return "low"7
+8
+print(classify.__doc__)9
+Return 'high' / 'medium' / 'low' for a numeric value.
+9
+
+--- page 10 ---
+Methods: functions that belong to an
+object
+You’ve already used these. A method is a function attached to an object, called with .name():
+Chaining (.strip().upper()) reads left to right: each method acts on the result of the one before. You’ll use
+this constantly with pandas in the next session.
+region = "  east  "1
+print(region.strip())             # str method → 'east'2
+print(region.strip().upper())     # CHAIN: strip, then upper on the result → 'EAST'3
+4
+sales = [42, 30, 51]5
+sales.append(38)                  # list method — changes sales in place6
+print(sales)7
+east
+EAST
+[42, 30, 51, 38]
+10
+
+--- page 11 ---
+f-strings — formatting output
+You’ll write a lot of f"..." strings. An f-string evaluates {expr} inside the string:
+f-strings are the standard way to build readable printed/labelled output — you’ll use them constantly for
+chart titles and printouts.
+region, revenue = "East", 51.31
+print(f"{region}: {revenue} mDKK")            # embed variables directly2
+print(f"{region}: {revenue:.1f} mDKK")        # :.1f -> one decimal place3
+print(f"total: {revenue * 2:.0f}")            # any expression works inside { }4
+East: 51.3 mDKK
+East: 51.3 mDKK
+total: 103
+11
+
+--- page 12 ---
+Part 2 — Scope
+12
+
+--- page 13 ---
+A function’s variables are local
+Variables created inside a function only exist inside that function — its own private workspace:
+This is local scope: a function can’t leak its working variables into the rest of your program, and the rest of
+your program can’t reach in and touch them.
+def net_revenue(gross, cost):1
+    margin = gross - cost      # `margin` is LOCAL to this function2
+    return margin3
+4
+print(net_revenue(100, 62))    # 385
+38
+print(margin)                  # NameError — `margin` doesn't exist out here1
+38
+13
+
+--- page 14 ---
+Reading a global is fine — depending on
+one silently isn’t
+A function can read a variable defined outside it (the global scope) if it isn’t also assigning to a same-named
+local — but relying on that is a trap:
+Nothing crashed — that’s the danger. The function’s result now depends on when you call it, not just on what
+you passed it.
+rate = 7.44                      # a global1
+2
+def to_dkk_bad(amount):3
+    return amount * rate         # reads the global — works, but fragile4
+5
+print(to_dkk_bad(10))            # 74.46
+rate = 8.00                       # change the global elsewhere in the script...7
+print(to_dkk_bad(10))            # ...and the function's answer silently changes too8
+74.4
+80.0
+14
+
+--- page 15 ---
+Prefer parameters over globals
+Fix: pass what the function needs as an argument, don’t reach for a global:
+Why this matters soon: in a few weeks (w38-2) you’ll write Dash callback functions. Callbacks are triggered
+by the browser, at unpredictable times, and they must never depend on a global variable for their answer —
+two callbacks racing to read/write the same global is a real bug, not a style nitpick. The fix there is the same
+idea scaled up: share state explicitly (through dcc.Store), not through globals.
+def to_dkk_good(amount, rate):    # rate is explicit — no hidden dependency1
+    return amount * rate2
+3
+rate = 7.444
+print(to_dkk_good(10, rate))      # 74.4 — obvious where the value comes from5
+74.4
+15
+
+--- page 16 ---
+Part 3 — Modules: a
+function in its own file
+16
+
+--- page 17 ---
+A .py file is a module
+Any Python file is a module — a bundle of names (functions, variables) other files can borrow. No package, no
+installer, no __init__.py — just two files in the same folder:
+import greeting runs greeting.py once and gives you access to everything defined in it, prefixed with
+greeting..
+# --- greeting.py ---1
+def greet(name):2
+    """Return a friendly greeting for `name`."""3
+    return f"Hello, {name}!"4
+# --- main.py, same folder ---1
+import greeting2
+3
+print(greeting.greet("Aarhus"))       # module_name.func_name(...)4
+17
+
+--- page 18 ---
+from ... import ...
+If you’ll call a function a lot, pull the name in directly so you don’t have to prefix it every time:
+import greeting → access via greeting.greet(...).
+from greeting import greet → access via greet(...) directly.
+Either way: the file name (without .py) becomes the module name.
+# --- main.py ---1
+from greeting import greet2
+3
+print(greet("Aarhus"))                # no `greeting.` prefix needed4
+18
+
+--- page 19 ---
+Why this matters now
+This is the exact idea behind organising real code: one function, one clear job, in a file you can reuse. Today
+it’s one helper function in one file. Next session (w37-2) you’ll do this for real inside a uv project — write a
+helper in its own file and import it into your analysis script. Later sessions (w39-2/3) extend the same idea to
+classes and full multi-file projects — same mental model, more pieces.
+19
+
+--- page 20 ---
+Part 4 — Debugging &
+tracebacks
+20
+
+--- page 21 ---
+Errors are information, not failure
+When Python hits something it can’t do, it raises an error and prints a traceback. The traceback is a map to
+the problem — learn to read it:
+Read the last line first: the error type (IndexError) and the message (list index out of range) tell you
+what went wrong. The lines above show where.
+sales = [42, 30, 51]1
+print(sales[5])            # there is no index 52
+---------------------------------------------------------------------------
+IndexError                                Traceback (most recent call last)
+Cell In[11], line 2
+      1 sales = [42, 30, 51]
+----> 2 print(sales[5])            # there is no index 5
+IndexError: list index out of range
+21
+
+--- page 22 ---
+The common first errors
+Error Usually means Typical cause
+NameError name not defined typo, or used before assigning
+TypeError wrong type for the operation "3" + 5 (str + int)
+KeyError dict key doesn’t exist revenue["Nord"] (misspelt key)
+IndexError list index too big off-by-one; forgetting 0-based
+IndentationError block not indented right mixed/missing indentation
+SyntaxError Python can’t parse it missing : or ) , = vs ==
+You will meet all of these. Recognising the name is half the fix.
+22
+
+--- page 23 ---
+Read the message, then predict
+The message names the exact bad key: 'Nord'. The fix is obvious once you read it — "North", not "Nord".
+IndexError reads the same way — it just talks about position instead of a key:
+Three items means valid indexes are 0, 1, 2 (or -1, -2, -3 from the end) — 3 is one past the last one. “Index out
+of range” is almost always this off-by-one.
+Habit: before you run a block, predict what it prints. When reality disagrees, you’ve found either a bug or a
+gap in your understanding — both worth knowing.
+revenue = {"North": 42, "South": 30}1
+print(revenue["Nord"])         # KeyError: 'Nord'2
+---------------------------------------------------------------------------
+KeyError                                  Traceback (most recent call last)
+Cell In[12], line 2
+      1 revenue = {"North": 42, "South": 30}
+----> 2 print(revenue["Nord"])         # KeyError: 'Nord'
+KeyError: 'Nord'
+sales = [42, 30, 51]1
+print(sales[3])                # only indexes 0, 1, 2 exist2
+---------------------------------------------------------------------------
+IndexError                                Traceback (most recent call last)
+Cell In[13], line 2
+      1 sales = [42, 30, 51]
+----> 2 print(sales[3])                # only indexes 0, 1, 2 exist
+IndexError: list index out of range
+23
+
+--- page 24 ---
+A debugging workflow
+When something breaks:
+1. Read the last line of the traceback — error type + message.
+2. Find the line number it points to in your code.
+3. Inspect the values — print the variables, or check them in Positron’s Variables pane.
+4. Form one hypothesis, change one thing, re-run.
+5. Repeat. Change one thing at a time so you know what fixed it.
+Don’t guess randomly — read, then reason.
+24
+
+--- page 25 ---
+Beyond print(): the debugger
+print() works, but it means guessing in advance which variables matter and re-running every time you add
+another one. A debugger lets you pause a running program and look around instead:
+Set a breakpoint — click in the gutter (left of the line numbers) next to the line you want to pause at, or
+press F9 on that line. A red dot marks it.
+Run with the debugger, not a plain run — the “Run and Debug” view in the sidebar (Ctrl+Shift+D), or the
+dropdown arrow next to the ▶ Run button → “Debug Python File”.
+Execution stops at your breakpoint. The Variables pane now shows everything in scope at that exact line —
+no print() needed.
+Step controls: Step Over (F10, run this line, don’t enter function calls), Step Into (F11, follow the call into
+the function), Continue (F5, run to the next breakpoint).
+25
+
+--- page 26 ---
+Debugger vs. print(), when to use which
+A breakpoint inside a function shows you its parameters exactly as they arrived — handy for exactly the
+“why did this function get called with the wrong value?” question from the scope section. Once you can
+pause and inspect, “form one hypothesis” from the workflow above gets a lot more accurate: you’re reading
+the actual state, not guessing at it.
+Try it on the lab’s debugging section instead of only print()-ing — same bugs, a different lens on them.
+26
+
+--- page 27 ---
+Wrap-up
+27
+
+--- page 28 ---
+The lab
+Open lab.py — a plain script, worked top-to-bottom in Positron (run the whole file, or step through it
+section by section in the Console):
+1. Write functions (def, arguments, defaults, keyword arguments, return, a docstring).
+2. Explore scope — see a local variable fail outside its function.
+3. Write a small function in its own file (greeting.py) and import it.
+4. Fix the tracebacks — a set of broken sections; read the error, predict, repair.
+5. git commit your work.
+solution.py is there — try each section yourself first.
+28
+
+--- page 29 ---
+Recap
+Functions: def name(args): … return value — name logic once, reuse it. Defaults and keyword
+arguments make calls flexible and self-documenting. print shows; return hands back. Methods are
+functions on objects; chain them left-to-right. f-strings format output.
+Scope: a function’s variables are local — they don’t leak. Read a global if you must, but never depend on one
+for a function’s answer — pass it as a parameter instead. (Dash callbacks in w38-2 make this a hard rule,
+not just style.)
+Modules: a .py file is a module. import module_name or from module_name import func_name reuses a
+function across files — the same idea w37-2’s project, and later w39-2/3’s classes and packages, build on.
+Debugging: read the traceback’s last line (type + message), locate it, inspect values, change one thing.
+Know the common errors by name. Beyond print(), Positron’s debugger — breakpoints, step over/into,
+the Variables pane mid-run — inspects state without guessing in advance what to print.
+29
+
+--- page 30 ---
+What’s next
+Next (w37-2): Python applied — pandas & plotly. You’ll put functions,
+scope-aware design and your own module to work on a real business
+dataset in a uv project, and draw your first charts in code. Bring a working
+toolchain.
+30

@@ -1,0 +1,566 @@
+--- page 1 ---
+Python Foundations I —
+Language Basics
+Data & Visualization in BI — Week 36, session 2
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+Welcome back
+2
+
+--- page 3 ---
+Today
+Last session was about seeing data. Today you start writing the code that makes it.
+Four things you’ll be able to do by the end:
+0. Explain what Python is and why it’s built the way it is — high-level, interpreted, dynamically typed, and
+designed around readability.
+1. Run Python two ways — interactively in the Console (REPL) and as a script with uv run.
+2. Use Python’s core built-in types — int, float, str, bool, list, dict, tuple — and index & slice them (0-
+based!).
+3. Write control flow — if/elif/else and for-loops.
+4. Follow naming conventions, comment sensibly, and reason about mutable vs. immutable objects.
+Reading: Lutz ch. 4 (object types) — recommended.
+3
+
+--- page 4 ---
+How today works
+We execute code together live. Open Positron and follow along — type it,
+don’t just watch.
+Then a hands-on lab (lab.py): a plain script, work through it top-to-
+bottom, we circulate.
+You finish with a git commit — the habit from week 36 continues.
+If your toolchain still isn’t working, flag it now — everything from here
+needs it.
+4
+
+--- page 5 ---
+Part 0 — What is Python,
+and why?
+5
+
+--- page 6 ---
+What is Python?
+Python is a high-level, interpreted, general-purpose programming language, created by Guido van Rossum
+and first released in 1991.
+High-level — you write sales.append(45), not manual memory allocation. The language handles the low-
+level bookkeeping.
+Interpreted — no separate compile step. You run the code and it executes directly (we’ll come back to
+what “run” actually does under the hood, in a later session).
+General-purpose — the same language builds web apps, automates files, trains models, and does the data
+analysis you’ll do in this course.
+Dynamically typed — a variable’s type is decided by the value it holds, checked as the code runs, not
+declared upfront. x = 42 then later x = "forty-two" is legal — Python just follows the value.
+6
+
+--- page 7 ---
+Why Python, specifically, for data work?
+Plenty of languages can do data analysis. Python won out for a few concrete reasons:
+Readability at scale — code that reads close to English is code your future self (and your teammates) can
+still follow six months later.
+The ecosystem — pandas, numpy, plotly, scikit-learn, and thousands more, all installable in seconds
+with uv add (week 36’s toolchain).
+One language, the whole pipeline — ingest, clean, analyze, visualize, and (later) ship a dashboard, without
+switching tools.
+A very large, very active community — when you get stuck, someone has almost certainly hit the same
+error before you.
+None of this makes Python objectively best at any one task — it makes it a strong default, which is exactly
+what you want when you’re building the habit of writing code.
+7
+
+--- page 8 ---
+Python’s design philosophy
+Python ships with its own philosophy, baked in as an actual module:
+A few of its lines, known as the Zen of Python:
+This isn’t just aesthetics — it’s a design bias you’ll feel constantly: Python usually gives you one obvious way
+to do a thing, favoring code you can read over code that’s merely clever.
+>>> import this1
+Beautiful is better than ugly. Explicit is better than implicit. Simple is better than complex. Readability
+counts.
+8
+
+--- page 9 ---
+What that means in practice
+Both run, and both give the same number. The second is what “readability counts” looks like in code you’ll
+actually write this term — favor the version a teammate can understand without you in the room.
+# Clever, but ask yourself: what do a, b, c even mean here?1
+a = 51.42
+b = 12003
+c = a * b4
+print(c)5
+61680.0
+# Same computation, spelled out — slower to write, faster to *read*1
+revenue_per_unit = 51.42
+units_sold = 12003
+total_revenue = revenue_per_unit * units_sold4
+print(total_revenue)5
+61680.0
+9
+
+--- page 10 ---
+Part 1 — Running Python
+10
+
+--- page 11 ---
+Two ways to run code
+There are two modes you’ll switch between constantly:
+The Console (REPL)
+type one line, press Enter, see the result
+immediately
+great for exploring: “what does this do?”
+disposable — nothing is saved
+A script (.py file)
+a saved list of instructions, run top to bottom
+great for keeping work: reproducible, version-
+controlled
+run it with uv run myfile.py
+REPL = Read–Eval–Print Loop. It reads a line, evaluates it, prints the result, and loops back for the next.
+11
+
+--- page 12 ---
+The Console echoes; a script does not
+In the Console, an expression’s value is printed for you automatically:
+In a script, nothing is shown unless you ask with print():
+Rule of thumb: in scripts, if you want to see it, print() it.
+>>> 2 + 21
+42
+>>> "revenue".upper()3
+'REVENUE'4
+# report.py1
+2 + 2                 # computed, then thrown away — you see nothing2
+print(2 + 2)          # 4   ← this one shows3
+12
+
+--- page 13 ---
+Positron: the pieces you’ll use
+Pane What it’s for
+Editor write your .py files
+Console the REPL — run lines interactively
+Variables inspect everything currently defined
+Plots / Data Explorer charts and tables (weeks 37+)
+You can also send just a line or selection from the Editor to the Console (the run-line keystroke) —
+interactive, without leaving a plain .py file.
+13
+
+--- page 14 ---
+Positron essentials: interpreter &
+Command Palette
+Positron needs to know which Python to run — the project’s uv environment, not some random system
+Python.
+Command Palette: Ctrl+Shift+P (Cmd+Shift+P on Mac) — the search box for every Positron/VS Code
+command. Learn this shortcut; it’s your escape hatch when you don’t know where a setting lives.
+Set the interpreter: Command Palette → Python: Select Interpreter → pick the one inside this
+project’s .venv (created by uv sync back in week 36). The bottom status bar shows which interpreter is
+active — check it if imports mysteriously fail.
+Restart the Console: if variables feel “stuck” or behave oddly, Command Palette → Python: Restart 
+Console — a clean slate, same as closing and reopening.
+Run the current file: the ▶ button top-right, or Command Palette → Python: Run File, runs the whole
+script fresh (equivalent to uv run file.py).
+If code that should work throws ModuleNotFoundError, the interpreter is almost always the first thing to
+check.
+14
+
+--- page 15 ---
+Scripts vs. notebooks
+Two common ways to write and run code, plus a hybrid you’ll see mentioned elsewhere:
+Script (.py) Notebook (.ipynb)
+Runs top-to-bottom, one pass any cell, any order, any number of
+times
+State starts fresh every run persists across cells until you
+restart
+Diffs in git clean, line-based messy — JSON with embedded
+output/metadata
+Reruns identically? yes, always not guaranteed — depends on cell
+run order
+Good for reproducible programs,
+production code
+exploratory, throwaway analysis
+Some editors (Positron included) add # %% cell markers to a plain .py file, so you get notebook-style “run this
+bit, inspect, run the next bit” inside a script. Handy for exploring — but it inherits the notebook’s main hazard:
+the variables in your head can drift from what a fresh, top-to-bottom run would actually produce, because
+you can rerun cells out of order.
+This course uses plain scripts. What you see top-to-bottom in lab.py is exactly what running it produces —
+no hidden state, no “works in my Console but not when I run it.” That’s the habit worth building first; cell-
+based workflows are easy to pick up later. 15
+
+--- page 16 ---
+uv run — run a script in the project env
+uv run executes your script inside the project’s environment (the one from week 36 with pandas, plotly). It
+syncs first, so it always uses the right packages:
+Why not just “run Python”? Because which Python and which packages matter. uv run guarantees everyone
+runs the same environment — the reproducibility point from week 36.
+uv run report.py            # runs report.py with the project's Python + libraries1
+uv run python               # or open an interactive REPL in that same env2
+16
+
+--- page 17 ---
+Part 2 — Core built-in types
+17
+
+--- page 18 ---
+Variables & dynamic typing
+A variable is a name for a value. You assign with = — no declaration, no type keyword:
+Python figures out the type from the value — this is dynamic typing. You can even re-point a name at a
+different type later (though usually you won’t want to):
+revenue = 51.4          # a name pointing at a value1
+region  = "East"2
+active  = True3
+print(revenue, region, active)4
+51.4 East True
+x = 10          # x is an int1
+x = "ten"       # now x is a str — Python allows it2
+print(type(x))3
+<class 'str'>
+18
+
+--- page 19 ---
+Naming variables
+Python is flexible about names, but conventions make code readable by everyone — including future you.
+Convention: snake_case for variables and functions — total_revenue, not TotalRevenue or
+totalRevenue (that’s other languages’ style).
+Rules, not conventions — Python enforces these:
+letters, digits, underscores only — no spaces, no -, no @
+can’t start with a digit: 2nd_place is illegal, second_place is fine
+case-sensitive: Revenue, revenue, and REVENUE are three different names
+That last line is legal Python and a classic source of confusing bugs — pick one casing and stick to it.
+revenue = 51.41
+Revenue = 999            # a completely different variable — same spelling, different case2
+print(revenue, Revenue)3
+51.4 999
+19
+
+--- page 20 ---
+Reserved keywords
+Some words are reserved by the language itself — you can’t use them as variable names, because Python
+needs them for its own grammar:
+if, else, for, while, return, class, import, True, False, None, …
+If a name you want turns your code red with a SyntaxError right after typing it, check whether it’s a
+keyword first.
+import keyword1
+print(keyword.kwlist[:10], "...")2
+['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class'] ...
+if = 5          # SyntaxError — `if` is reserved, Python can't treat it as a name1
+20
+
+--- page 21 ---
+Comments & whitespace
+A comment starts with # — Python ignores everything after it on that line:
+Comment the why, not the what — revenue * 1_000_000 already says what; the comment earns its place
+by saying why (unit conversion, a workaround, a business rule).
+Whitespace is meaningful in Python (as you will is the indentation in control flow), but within a line it’s
+mostly a style choice —  is the community’s style guide: 4 spaces per indent level, a space around
+=/operators (x = 1, not x=1), no trailing spaces. Positron nudges you toward this automatically.
+# Convert mDKK to DKK for the report footer.1
+revenue_mdkk = 51.42
+revenue_dkk = revenue_mdkk * 1_000_000     # underscores in numbers are just readability3
+print(revenue_dkk)4
+51400000.0
+PEP 8
+21
+
+--- page 22 ---
+The four scalar types
+int and float do arithmetic: + - * / (and // floor-divide, % remainder, ** power).
+/ always gives a float: 10 / 2 → 5.0.
+bool is really True/False; under the hood they behave like 1/0.
+count   = 42            # int    — whole number1
+price   = 19.95         # float  — decimal2
+name    = "North"       # str    — text3
+is_open = True          # bool   — True / False4
+for v in (count, price, name, is_open):5
+    print(f"{v!r:>8}  →  {type(v).__name__}")6
+      42  →  int
+   19.95  →  float
+ 'North'  →  str
+    True  →  bool
+22
+
+--- page 23 ---
+Strings
+Text, in single or double quotes. Glue values in with an f-string (f"..." with { }):
+Strings are immutable — methods like .upper() return a new string, they don’t change the original. And you
+call a method with .name() on the object.
+region = "East"1
+value  = 51.42
+print(f"{region} sold {value} mDKK")          # f-string: names/expressions in { }3
+print("north".upper(), "  ", "  spaced  ".strip())4
+print("East-West-North".split("-"))5
+East sold 51.4 mDKK
+NORTH    spaced
+['East', 'West', 'North']
+23
+
+--- page 24 ---
+Indexing: Python counts from 0
+This is the one that trips everyone up. The first element is at index 0.
+word[0] is the first character, word[-1] is the last.
+Negative indexes count backwards from the end — no need to compute the length.
+word = "REGION"1
+#       R E G I O N2
+#       0 1 2 3 4 5      ← indexes3
+#      -6-5-4-3-2-1      ← negative indexes count from the end4
+print(word[0], word[1], word[5])      # first, second, last5
+print(word[-1], word[-2])             # last, second-to-last6
+R E N
+N O
+24
+
+--- page 25 ---
+Slicing: start : stop : step
+A slice grabs a range. The stop index is excluded:
+Why exclude stop? Because word[:3] + word[3:] = the whole thing, cleanly. The length of word[a:b] is just
+b - a.
+word = "REGION"1
+print(word[0:3])      # 'REG'  → indexes 0,1,2  (3 is NOT included)2
+print(word[:3])       # 'REG'  → start defaults to 03
+print(word[3:])       # 'ION'  → stop defaults to the end4
+print(word[::2])      # 'RGO'  → every 2nd char (step)5
+print(word[::-1])     # 'NOIGER' → reversed6
+REG
+REG
+ION
+RGO
+NOIGER
+25
+
+--- page 26 ---
+Lists — ordered & changeable
+A list holds an ordered sequence of items (any types). Same indexing & slicing as strings:
+Handy built-ins on any sequence: len(), sum(), min(), max(), sorted().
+sales = [42, 30, 51, 22, 38]1
+print(sales[0], sales[-1])        # first, last2
+print(sales[1:3])                 # [30, 51]  — a sub-list3
+sales.append(45)                  # add to the end (lists are mutable)4
+sales[0] = 40                     # change in place5
+print(sales, "len:", len(sales))6
+print("sum:", sum(sales), " max:", max(sales))7
+42 38
+[30, 51]
+[40, 30, 51, 22, 38, 45] len: 6
+sum: 226  max: 51
+26
+
+--- page 27 ---
+Dicts — look up by key
+A dict maps keys to values — perfect for labelled data:
+You index a dict by key, not position. Keys are usually strings; values can be anything (even lists or dicts).
+revenue = {"North": 42, "South": 30, "East": 51}1
+print(revenue["East"])            # look up by key → 512
+revenue["West"] = 22              # add a new entry3
+print("keys :", list(revenue.keys()))4
+print("vals :", list(revenue.values()))5
+print("East?" , "East" in revenue)   # membership test6
+51
+keys : ['North', 'South', 'East', 'West']
+vals : [42, 30, 51, 22]
+East? True
+27
+
+--- page 28 ---
+Tuples — fixed & immutable
+A tuple is like a list but cannot be changed after creation (round brackets):
+Use a tuple for a fixed group that belongs together (a coordinate, a row) and shouldn’t accidentally change.
+Trying point[0] = 0 would raise an error.
+point = (55.4, 10.4)              # e.g. a (lat, lon) pair1
+print(point[0], point[1])2
+lat, lon = point                  # "unpacking" — two names at once3
+print(f"lat={lat}, lon={lon}")4
+55.4 10.4
+lat=55.4, lon=10.4
+28
+
+--- page 29 ---
+Mutable vs. immutable
+You’ve now met both kinds. This distinction explains a lot of “why did that happen?” moments later, so make
+it explicit:
+Immutable — can’t be changed after creation; any “modifying” operation actually builds a new object. int,
+float, str, bool, tuple.
+Mutable — can be changed in place, same object, no new copy. list, dict.
+text = "hello"1
+shouted = text.upper()          # .upper() builds a NEW string2
+print(text, "vs", shouted)      # the original is untouched3
+4
+numbers = [1, 2, 3]5
+numbers.append(4)               # .append() changes THIS list, in place6
+print(numbers)                  # the original IS touched7
+hello vs HELLO
+[1, 2, 3, 4]
+29
+
+--- page 30 ---
+Why this matters
+The practical trap: two names can point at the same mutable object.
+Nothing here is a bug in Python — backup = sales was never asked to copy anything. It’s a bug in assuming it
+did. When you need an independent copy of a mutable object, ask for one explicitly (e.g. sales.copy()) — a
+topic for later, but good to have on your radar now.
+Under the hood, a name doesn’t hold a value — it holds a reference to an address in memory where the
+value lives. id() shows that address:
+That’s the whole story in one line: backup = sales copies the address, not the list.
+sales = [42, 30, 51]1
+backup = sales                  # backup is NOT a copy — same list, two names2
+backup.append(0)3
+print(sales)                    # [42, 30, 51, 0]  ← changed too!4
+[42, 30, 51, 0]
+sales = [42, 30, 51]1
+backup = sales2
+print(id(sales) == id(backup))     # True — same object, two names, same address3
+4
+sales_copy = sales.copy()5
+print(id(sales) == id(sales_copy)) # False — a new object at a new address6
+True
+False
+30
+
+--- page 31 ---
+Type recap
+Type Example Ordered? Changeable? Index by
+int / float 42, 19.95 — — —
+str "East" yes no position [0]
+list [42, 30, 51] yes yes position [0]
+dict {"East": 51} insertion yes key ["East"]
+tuple (55.4, 10.4) yes no position [0]
+Pick the container by the question: ordered sequence? → list. look up by label? → dict. fixed group that shouldn’t
+change? → tuple.
+31
+
+--- page 32 ---
+Part 3 — Control flow
+32
+
+--- page 33 ---
+if / elif / else
+Do different things depending on a condition. Note the colon and the indentation:
+The condition is a boolean expression (>= > == != < <=, combined with and / or / not).
+== tests equality; = assigns. Mixing them up is the classic first bug.
+value = 511
+if value >= 50:2
+    label = "high"3
+elif value >= 30:4
+    label = "medium"5
+else:6
+    label = "low"7
+print(label)8
+high
+33
+
+--- page 34 ---
+Indentation is the block
+Python has no { } and no end. Indentation (4 spaces) defines what’s inside a block — it’s part of the syntax,
+not just style:
+Get the indentation wrong and Python raises an IndentationError. Positron indents for you after a : — let
+it.
+temp = 121
+if temp < 15:2
+    print("cold")          # inside the if — runs only when temp < 153
+    print("wear a coat")   # still inside4
+print("always runs")       # NOT indented → outside the if5
+cold
+wear a coat
+always runs
+34
+
+--- page 35 ---
+for — do something for each item
+A for-loop repeats a block once per item in a sequence:
+Loop straight over the items — no counter, no index needed. region is just a name you choose for “the
+current item”.
+regions = ["North", "South", "East"]1
+for region in regions:            # `region` takes each value in turn2
+    print(f"processing {region}")3
+processing North
+processing South
+processing East
+35
+
+--- page 36 ---
+Looping with range() and over a dict
+range(3) gives 0,1,2 — the same stop-excluded rule as slicing. Iterate a dict with .items() to get the key
+and the value together.
+for i in range(3):                # 0, 1, 2  (stop is excluded — like slicing!)1
+    print("step", i)2
+step 0
+step 1
+step 2
+revenue = {"North": 42, "South": 30, "East": 51}1
+for name, value in revenue.items():   # unpack key & value each loop2
+    print(f"{name}: {value}")3
+North: 42
+South: 30
+East: 51
+36
+
+--- page 37 ---
+Putting it together: loop + if
+The two combine constantly — walk a sequence and act on some items:
+Accumulate into a variable, branch with if, collect into a list. That pattern is 80% of early data code.
+sales = {"North": 42, "South": 30, "East": 51, "West": 22, "Central": 38}1
+2
+total = 03
+top = []4
+for name, value in sales.items():5
+    total += value                    # running sum (+= means "add to")6
+    if value >= 40:7
+        top.append(name)              # collect the strong regions8
+9
+print(f"total: {total} mDKK")10
+print(f"above 40: {top}")11
+total: 183 mDKK
+above 40: ['North', 'East']
+37
+
+--- page 38 ---
+Aside: the one-line form
+You’ll sometimes see this loop written on one line — a list comprehension:
+Same result, same idea (build a list by looping) — just packaged more tersely. You don’t need to write these
+— we won’t ask you to on this course — but you’ll read this shape later: Dash’s dropdown options are built
+this way (options=[{"label": r, "value": r} for r in regions]), so it’s worth being able to
+recognise it on sight.
+regions = ["North", "South", "East"]1
+2
+# the loop you just learned:3
+upper = []4
+for r in regions:5
+    upper.append(r.upper())6
+7
+# the same thing, one line:8
+upper = [r.upper() for r in regions]9
+38
+
+--- page 39 ---
+Wrap-up
+39
+
+--- page 40 ---
+The lab
+Open lab.py in Positron and work through it top-to-bottom, section by section:
+1. Run code in the Console and as a script — see the print() difference.
+2. Build and slice a list, a dict, and a tuple of regional sales.
+3. Write an if/else classifier and a for-loop that totals and filters.
+4. git commit your finished lab.
+We circulate — ask early, ask often. solution.py exists but try it yourself first.
+40
+
+--- page 41 ---
+Recap
+What & why: Python is high-level, interpreted, dynamically typed, and designed around readability (the
+Zen of Python) — that’s why it looks the way it does.
+Two run modes: the Console/REPL (echoes results, for exploring) and scripts via uv run (saved,
+reproducible; use print() to see output).
+Types: int/float/str/bool, and containers list (ordered, mutable), dict (by key), tuple (fixed). Index &
+slice from 0; stop is excluded.
+Naming: snake_case, case-sensitive, no starting digits, and reserved keywords (if, for, class, …) are off-
+limits as names.
+Comments (#) explain why, not what; whitespace/indentation follow PEP 8.
+Mutable vs. immutable: list/dict change in place; str/tuple/numbers don’t — two names can point at
+the same mutable object (same id()), and .copy() gives an independent one.
+Control flow: if/elif/else and for, with indentation defining the block.
+41
+
+--- page 42 ---
+Readings & what’s next
+Lutz, ch. 4 (object types overview) — recommended reinforcement of
+today.
+Practise: retype today’s snippets from memory in the Console.
+Next (w37-1): Python foundations II — functions: packaging code you can
+reuse, scope, and putting a function in its own module.
+42

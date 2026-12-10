@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 582" width="334" height="582" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<rect x="0" y="0" width="330" height="578" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="330" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="165" y="24.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="144.3" lengthAdjust="spacingAndGlyphs" fill="#111">Store Dimension</text>
+<text x="9" y="54.6" font-size="21" textLength="119.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (PK)</text>
+<text x="9" y="81.6" font-size="21" textLength="161.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Number (NK)</text>
+<text x="9" y="108.6" font-size="21" textLength="100.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Name</text>
+<text x="9" y="135.6" font-size="21" textLength="174.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Street Address</text>
+<text x="9" y="162.6" font-size="21" textLength="82.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store City</text>
+<text x="9" y="189.6" font-size="21" textLength="110.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store County</text>
+<text x="9" y="216.6" font-size="21" textLength="131.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store City-State</text>
+<text x="9" y="243.6" font-size="21" textLength="93.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store State</text>
+<text x="9" y="270.6" font-size="21" textLength="124" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Zip Code</text>
+<text x="9" y="297.6" font-size="21" textLength="126.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Manager</text>
+<text x="9" y="324.6" font-size="21" textLength="110.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store District</text>
+<text x="9" y="351.6" font-size="21" textLength="108.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Region</text>
+<text x="9" y="378.6" font-size="21" textLength="130.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Floor Plan Type</text>
+<text x="9" y="405.6" font-size="21" textLength="191" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Photo Processing Type</text>
+<text x="9" y="432.6" font-size="21" textLength="186.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Financial Service Type</text>
+<text x="9" y="459.6" font-size="21" textLength="192.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Selling Square Footage</text>
+<text x="9" y="486.6" font-size="21" textLength="178.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Total Square Footage</text>
+<text x="9" y="513.6" font-size="21" textLength="132.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">First Open Date</text>
+<text x="9" y="540.6" font-size="21" textLength="159.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Last Remodel Date</text>
+<text x="9" y="567.6" font-size="21" textLength="15.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

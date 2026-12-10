@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1071" height="517" viewBox="0 0 1071 517">
+  <!-- The bi_four schema of the tables for today, drawn in the style of DBeaver 26's ER diagrams as in SQL in practice II and III: the primary key columns in bold above a line, a black dot at the foreign key, a diamond at an optional parent. In green: student.department_code and the key it references (the update slides). -->
+  <defs>
+    <path id="i-num" d="M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z" fill="#338ECC"/>
+    <path id="i-str" d="M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z" fill="#338ECC"/>
+    <g id="i-pk"><use href="#i-num"/><path d="M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z" fill="#F48400" transform="translate(9 7) scale(0.62)"/></g>
+    <g id="i-table" fill="none" stroke="#338ECC">
+      <rect x="0.5" y="1.5" width="15" height="13" rx="1"/>
+      <path d="M0.5 5.5H15.5 M0.5 10H15.5 M8 5.5V14.5"/>
+      <rect x="0.5" y="1.5" width="15" height="4" fill="#338ECC" stroke="none"/>
+    </g>
+    <g id="i-date" fill="#338ECC">
+      <path d="M8.5 4H7.5V8.32H8.5V4Z"/>
+      <path d="M7.6499 7.65039L3.1499 12.1504L3.8499 12.8504L8.3499 8.35039L7.6499 7.65039Z"/>
+      <path d="M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z"/>
+    </g>
+    <path id="i-bool" d="M14 2V14H2V2H14ZM15 1H1V15H15V1Z M12.99 5.21L12.28 4.5L5.92 10.87L6.63 11.58L12.99 5.21Z M3.8 7.33L3.1 8.04L6.63 11.57L7.34 10.87L3.8 7.33Z" fill="#338ECC"/>
+  </defs>
+  <!-- course -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="2" y="30" width="167" height="155" fill="#fff"/>
+    <rect x="2" y="30" width="167" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(14 40)"/>
+    <text x="38" y="54" font-size="18" fill="#000">course</text>
+    <path d="M2 66H169" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(12 71) scale(1.1)"/>
+    <text x="44" y="86" font-weight="bold" fill="#000">course_id</text>
+    <path d="M2 95.5H169" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(12 102) scale(1.1)"/>
+    <text x="44" y="117" fill="#000">course_name</text>
+    <use href="#i-str" transform="translate(12 130) scale(1.1)"/>
+    <text x="44" y="145" fill="#000">course_major</text>
+    <use href="#i-date" transform="translate(12 158) scale(1.1)"/>
+    <text x="44" y="173" fill="#000">last_update</text>
+    <rect x="2" y="30" width="167" height="155" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student_course -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="260" y="2" width="193" height="155" fill="#fff"/>
+    <rect x="260" y="2" width="193" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(272 12)"/>
+    <text x="296" y="26" font-size="18" fill="#000">student_course</text>
+    <path d="M260 38H453" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(270 43) scale(1.1)"/>
+    <text x="302" y="58" font-weight="bold" fill="#000">student_number</text>
+    <use href="#i-pk" transform="translate(270 71) scale(1.1)"/>
+    <text x="302" y="86" font-weight="bold" fill="#000">course_id</text>
+    <path d="M260 95.5H453" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(270 102) scale(1.1)"/>
+    <text x="302" y="117" fill="#000">accepted</text>
+    <use href="#i-date" transform="translate(270 130) scale(1.1)"/>
+    <text x="302" y="145" fill="#000">last_update</text>
+    <rect x="260" y="2" width="193" height="155" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="545" y="2" width="194" height="155" fill="#fff"/>
+    <rect x="545" y="2" width="194" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(557 12)"/>
+    <text x="581" y="26" font-size="18" fill="#000">student</text>
+    <path d="M545 38H739" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(555 43) scale(1.1)"/>
+    <text x="587" y="58" font-weight="bold" fill="#000">student_number</text>
+    <path d="M545 67.5H739" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(555 74) scale(1.1)"/>
+    <text x="587" y="89" fill="#000">student_name</text>
+    <rect x="547" y="99" width="190" height="24" fill="#B6E3A8"/>
+    <use href="#i-num" transform="translate(555 102) scale(1.1)"/>
+    <text x="587" y="117" fill="#000">department_code</text>
+    <use href="#i-date" transform="translate(555 130) scale(1.1)"/>
+    <text x="587" y="145" fill="#000">last_update</text>
+    <rect x="545" y="2" width="194" height="155" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- department -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="830" y="61" width="219" height="155" fill="#fff"/>
+    <rect x="830" y="61" width="219" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(842 71)"/>
+    <text x="866" y="85" font-size="18" fill="#000">department</text>
+    <path d="M830 97H1049" stroke="#3C9AD6" stroke-width="1.5"/>
+    <rect x="832" y="99" width="215" height="24" fill="#B6E3A8"/>
+    <use href="#i-pk" transform="translate(840 102) scale(1.1)"/>
+    <text x="872" y="117" font-weight="bold" fill="#000">department_code</text>
+    <path d="M830 126.5H1049" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(840 133) scale(1.1)"/>
+    <text x="872" y="148" fill="#000">department_name</text>
+    <use href="#i-str" transform="translate(840 161) scale(1.1)"/>
+    <text x="872" y="176" fill="#000">department_location</text>
+    <use href="#i-date" transform="translate(840 189) scale(1.1)"/>
+    <text x="872" y="204" fill="#000">last_update</text>
+    <rect x="830" y="61" width="219" height="155" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- department_hist -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="810" y="276" width="259" height="239" fill="#fff"/>
+    <rect x="810" y="276" width="259" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(822 286)"/>
+    <text x="846" y="300" font-size="18" fill="#000">department_hist</text>
+    <path d="M810 312H1069" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(820 317) scale(1.1)"/>
+    <text x="852" y="332" font-weight="bold" fill="#000">department_hist_sk</text>
+    <path d="M810 341.5H1069" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-num" transform="translate(820 348) scale(1.1)"/>
+    <text x="852" y="363" fill="#000">department_code_durable</text>
+    <use href="#i-str" transform="translate(820 376) scale(1.1)"/>
+    <text x="852" y="391" fill="#000">department_name</text>
+    <use href="#i-str" transform="translate(820 404) scale(1.1)"/>
+    <text x="852" y="419" fill="#000">department_location</text>
+    <use href="#i-date" transform="translate(820 432) scale(1.1)"/>
+    <text x="852" y="447" fill="#000">effective_date</text>
+    <use href="#i-date" transform="translate(820 460) scale(1.1)"/>
+    <text x="852" y="475" fill="#000">ineffective_date</text>
+    <use href="#i-bool" transform="translate(820 488) scale(1.1)"/>
+    <text x="852" y="503" fill="#000">current_indicator</text>
+    <rect x="810" y="276" width="259" height="239" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student_course.course_id references course.course_id (identifying) -->
+  <path d="M260 80L169 80" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="254" cy="80" r="5" fill="#000"/>
+  <!-- student_course.student_number references student.student_number (identifying) -->
+  <path d="M453 52L545 52" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="459" cy="52" r="5" fill="#000"/>
+  <!-- student.department_code references department.department_code (non-identifying optional) -->
+  <path d="M739 111L830 111" fill="none" stroke="#3C9AD6" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="745" cy="111" r="5" fill="#000"/>
+  <path d="M830 111L821 105L812 111L821 117Z" fill="#fff" stroke="#3C9AD6" stroke-width="1.5"/>
+  <!-- department_hist.department_code_durable references department.department_code (non-identifying optional) -->
+  <path d="M940 276L940 216" fill="none" stroke="#3C9AD6" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="940" cy="270" r="5" fill="#000"/>
+  <path d="M940 216L934 225L940 234L946 225Z" fill="#fff" stroke="#3C9AD6" stroke-width="1.5"/>
+</svg>

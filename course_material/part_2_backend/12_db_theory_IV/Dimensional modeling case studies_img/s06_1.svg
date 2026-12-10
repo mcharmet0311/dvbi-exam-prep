@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 908 456" width="908" height="456" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="191" y1="45" x2="246" y2="45" stroke="#262626" stroke-width="1.6"/>
+<line x1="191" y1="97" x2="246" y2="97" stroke="#262626" stroke-width="1.6"/>
+<line x1="191" y1="149" x2="246" y2="149" stroke="#262626" stroke-width="1.6"/>
+<line x1="575" y1="71" x2="630" y2="71" stroke="#262626" stroke-width="1.6"/>
+<line x1="575" y1="123" x2="630" y2="123" stroke="#262626" stroke-width="1.6"/>
+<line x1="575" y1="175" x2="630" y2="175" stroke="#262626" stroke-width="1.6"/>
+<rect x="246" y="0" width="329" height="452" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="246" y="0" width="329" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="410.5" y="22.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="132.5" lengthAdjust="spacingAndGlyphs" fill="#111">Retail Sales Fact</text>
+<text x="255" y="51.8" font-size="20" textLength="107.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (FK)</text>
+<text x="255" y="77.8" font-size="20" textLength="133.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="255" y="103.8" font-size="20" textLength="112.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (FK)</text>
+<text x="255" y="129.8" font-size="20" textLength="155.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Key (FK)</text>
+<text x="255" y="155.8" font-size="20" textLength="129.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Cashier Key (FK)</text>
+<text x="255" y="181.8" font-size="20" textLength="210.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Payment Method Key (FK)</text>
+<text x="255" y="207.8" font-size="20" textLength="186.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">POS Transaction # (DD)</text>
+<text x="255" y="233.8" font-size="20" textLength="116.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Sales Quantity</text>
+<text x="255" y="259.8" font-size="20" textLength="145.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Regular Unit Price</text>
+<text x="255" y="285.8" font-size="20" textLength="155.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Discount Unit Price</text>
+<text x="255" y="311.8" font-size="20" textLength="113.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Net Unit Price</text>
+<text x="255" y="337.8" font-size="20" textLength="74.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Unit Cost</text>
+<text x="255" y="363.8" font-size="20" textLength="275.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Extended Discount Dollar Amount</text>
+<text x="255" y="389.8" font-size="20" textLength="245.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Extended Sales Dollar Amount</text>
+<text x="255" y="415.8" font-size="20" textLength="239.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Extended Cost Dollar Amount</text>
+<text x="255" y="441.8" font-size="20" textLength="299" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Extended Gross Profit Dollar Amount</text>
+<rect x="0" y="29" width="191" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="95.5" y="51.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="132.5" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<rect x="0" y="81" width="191" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="95.5" y="103.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="137.4" lengthAdjust="spacingAndGlyphs" fill="#111">Store Dimension</text>
+<rect x="0" y="133" width="191" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="95.5" y="155.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="154.7" lengthAdjust="spacingAndGlyphs" fill="#111">Cashier Dimension</text>
+<rect x="630" y="55" width="274" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="767" y="77.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="158.5" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<rect x="630" y="107" width="274" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="767" y="129.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="182" lengthAdjust="spacingAndGlyphs" fill="#111">Promotion Dimension</text>
+<rect x="630" y="159" width="274" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="767" y="181.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="237.6" lengthAdjust="spacingAndGlyphs" fill="#111">Payment Method Dimension</text>
+</g>
+</svg>

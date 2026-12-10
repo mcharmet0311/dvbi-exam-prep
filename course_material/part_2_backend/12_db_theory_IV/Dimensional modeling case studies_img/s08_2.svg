@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 300" width="870" height="300" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<rect x="0" y="0" width="866" height="296" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="866" height="32" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="433" y="22.8" font-size="20" font-weight="bold" text-anchor="middle" textLength="132.5" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<text x="9" y="51.8" font-size="20" textLength="108.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (PK)</text>
+<text x="9" y="77.8" font-size="20" textLength="38.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date</text>
+<text x="9" y="103.8" font-size="20" textLength="168.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Full Date Description</text>
+<text x="9" y="129.8" font-size="20" textLength="102.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day of Week</text>
+<text x="9" y="155.8" font-size="20" textLength="258.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day Number in Calendar Month</text>
+<text x="9" y="181.8" font-size="20" textLength="237.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day Number in Calendar Year</text>
+<text x="9" y="207.8" font-size="20" textLength="229.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day Number in Fiscal Month</text>
+<text x="9" y="233.8" font-size="20" textLength="209.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day Number in Fiscal Year</text>
+<text x="9" y="259.8" font-size="20" textLength="223.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Last Day in Month Indicator</text>
+<text x="9" y="285.8" font-size="20" textLength="225.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Week Ending Date</text>
+<text x="311.1" y="51.8" font-size="20" textLength="253.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Week Number in Year</text>
+<text x="311.1" y="77.8" font-size="20" textLength="185" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Month Name</text>
+<text x="311.1" y="103.8" font-size="20" textLength="262.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Month Number in Year</text>
+<text x="311.1" y="129.8" font-size="20" textLength="267.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Year-Month (YYYY-MM)</text>
+<text x="311.1" y="155.8" font-size="20" textLength="140.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Quarter</text>
+<text x="311.1" y="181.8" font-size="20" textLength="181.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Year-Quarter</text>
+<text x="311.1" y="207.8" font-size="20" textLength="111.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Year</text>
+<text x="311.1" y="233.8" font-size="20" textLength="94.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Week</text>
+<text x="311.1" y="259.8" font-size="20" textLength="224.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Week Number in Year</text>
+<text x="311.1" y="285.8" font-size="20" textLength="103.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Month</text>
+<text x="622.3" y="51.8" font-size="20" textLength="234.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Month Number in Year</text>
+<text x="622.3" y="77.8" font-size="20" textLength="144.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Year-Month</text>
+<text x="622.3" y="103.8" font-size="20" textLength="112.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Quarter</text>
+<text x="622.3" y="129.8" font-size="20" textLength="152.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Year-Quarter</text>
+<text x="622.3" y="155.8" font-size="20" textLength="120.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Half Year</text>
+<text x="622.3" y="181.8" font-size="20" textLength="83.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fiscal Year</text>
+<text x="622.3" y="207.8" font-size="20" textLength="137.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Holiday Indicator</text>
+<text x="622.3" y="233.8" font-size="20" textLength="151.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Weekday Indicator</text>
+<text x="622.3" y="259.8" font-size="20" textLength="129.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">SQL Date Stamp</text>
+<text x="622.3" y="285.8" font-size="20" textLength="15.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

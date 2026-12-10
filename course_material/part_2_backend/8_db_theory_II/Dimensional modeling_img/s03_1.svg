@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 482" width="1400" height="482" font-family="'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova', Calibri, sans-serif">
+<rect x="535" y="118" width="330" height="278" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="535" y="118" width="330" height="48" fill="#4D1434"/>
+<text x="551" y="151" font-size="25" font-weight="bold" fill="#fff">Tbl_Fact_Store_Sales</text>
+<text x="551" y="197.0" font-size="23" font-weight="bold" fill="#903163">FK</text>
+<text x="601" y="197.0" font-size="24" fill="#3D3D3D">SK_Store_ID</text>
+<line x1="535" y1="212" x2="865" y2="212" stroke="#E4D6DD" stroke-width="1.5"/>
+<text x="551" y="243.0" font-size="23" font-weight="bold" fill="#903163">FK</text>
+<text x="601" y="243.0" font-size="24" fill="#3D3D3D">SK_Item_ID</text>
+<line x1="535" y1="258" x2="865" y2="258" stroke="#E4D6DD" stroke-width="1.5"/>
+<text x="551" y="289.0" font-size="23" font-weight="bold" fill="#903163">FK</text>
+<text x="601" y="289.0" font-size="24" fill="#3D3D3D">SK_Date_ID</text>
+<line x1="535" y1="304" x2="865" y2="304" stroke="#E4D6DD" stroke-width="1.5"/>
+<text x="551" y="335.0" font-size="23" font-weight="bold" fill="#903163">FK</text>
+<text x="601" y="335.0" font-size="24" fill="#3D3D3D">SK_Customer_ID</text>
+<line x1="535" y1="350" x2="865" y2="350" stroke="#E4D6DD" stroke-width="1.5"/>
+<text x="551" y="381.0" font-size="23" font-weight="bold" fill="#903163">FK</text>
+<text x="601" y="381.0" font-size="24" fill="#3D3D3D">SK_Buyer_ID</text>
+<rect x="40" y="20" width="330" height="94" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="40" y="20" width="330" height="48" fill="#4D1434"/>
+<text x="56" y="53" font-size="25" font-weight="bold" fill="#fff">Tbl_Dim_Store</text>
+<text x="56" y="99.0" font-size="23" font-weight="bold" fill="#903163">PK</text>
+<text x="106" y="99.0" font-size="24" fill="#3D3D3D">SK_Store_ID</text>
+<polyline points="535,189.0 452.5,189.0 452.5,91.0 370,91.0" fill="none" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="189.0" x2="535" y2="178.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="189.0" x2="535" y2="189.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="189.0" x2="535" y2="200.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="384" y1="80.0" x2="384" y2="102.0" stroke="#6B5A63" stroke-width="2.5"/>
+<rect x="40" y="222" width="330" height="94" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="40" y="222" width="330" height="48" fill="#4D1434"/>
+<text x="56" y="255" font-size="25" font-weight="bold" fill="#fff">Tbl_Dim_Customer</text>
+<text x="56" y="301.0" font-size="23" font-weight="bold" fill="#903163">PK</text>
+<text x="106" y="301.0" font-size="24" fill="#3D3D3D">SK_Customer_ID</text>
+<polyline points="535,327.0 452.5,327.0 452.5,293.0 370,293.0" fill="none" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="327.0" x2="535" y2="316.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="327.0" x2="535" y2="327.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="327.0" x2="535" y2="338.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="384" y1="282.0" x2="384" y2="304.0" stroke="#6B5A63" stroke-width="2.5"/>
+<rect x="40" y="384" width="330" height="94" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="40" y="384" width="330" height="48" fill="#4D1434"/>
+<text x="56" y="417" font-size="25" font-weight="bold" fill="#fff">Tbl_Dim_Buyer</text>
+<text x="56" y="463.0" font-size="23" font-weight="bold" fill="#903163">PK</text>
+<text x="106" y="463.0" font-size="24" fill="#3D3D3D">SK_Buyer_ID</text>
+<polyline points="535,373.0 452.5,373.0 452.5,455.0 370,455.0" fill="none" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="373.0" x2="535" y2="362.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="373.0" x2="535" y2="373.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="515" y1="373.0" x2="535" y2="384.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="384" y1="444.0" x2="384" y2="466.0" stroke="#6B5A63" stroke-width="2.5"/>
+<rect x="1030" y="70" width="330" height="94" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="1030" y="70" width="330" height="48" fill="#4D1434"/>
+<text x="1046" y="103" font-size="25" font-weight="bold" fill="#fff">Tbl_Dim_Item</text>
+<text x="1046" y="149.0" font-size="23" font-weight="bold" fill="#903163">PK</text>
+<text x="1096" y="149.0" font-size="24" fill="#3D3D3D">SK_Item_ID</text>
+<polyline points="865,235.0 947.5,235.0 947.5,141.0 1030,141.0" fill="none" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="235.0" x2="865" y2="224.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="235.0" x2="865" y2="235.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="235.0" x2="865" y2="246.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="1016" y1="130.0" x2="1016" y2="152.0" stroke="#6B5A63" stroke-width="2.5"/>
+<rect x="1030" y="290" width="330" height="94" fill="#fff" stroke="#4D1434" stroke-width="2.5"/>
+<rect x="1030" y="290" width="330" height="48" fill="#4D1434"/>
+<text x="1046" y="323" font-size="25" font-weight="bold" fill="#fff">Tbl_Dim_Date</text>
+<text x="1046" y="369.0" font-size="23" font-weight="bold" fill="#903163">PK</text>
+<text x="1096" y="369.0" font-size="24" fill="#3D3D3D">SK_Date_ID</text>
+<polyline points="865,281.0 947.5,281.0 947.5,361.0 1030,361.0" fill="none" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="281.0" x2="865" y2="270.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="281.0" x2="865" y2="281.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="885" y1="281.0" x2="865" y2="292.0" stroke="#6B5A63" stroke-width="2.5"/>
+<line x1="1016" y1="350.0" x2="1016" y2="372.0" stroke="#6B5A63" stroke-width="2.5"/>
+</svg>

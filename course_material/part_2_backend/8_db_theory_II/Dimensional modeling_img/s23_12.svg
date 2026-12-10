@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 620" width="860" height="620" font-family="'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova', Calibri, sans-serif">
+<polygon points="200.0,190.0 304.0,190.0 356.0,150.0 252.0,150.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="304.0,190.0 408.0,190.0 460.0,150.0 356.0,150.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="408.0,190.0 512.0,190.0 564.0,150.0 460.0,150.0" fill="#C98AAA" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="512.0,190.0 616.0,190.0 668.0,150.0 564.0,150.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="252.0,150.0 356.0,150.0 408.0,110.0 304.0,110.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="356.0,150.0 460.0,150.0 512.0,110.0 408.0,110.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="460.0,150.0 564.0,150.0 616.0,110.0 512.0,110.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="564.0,150.0 668.0,150.0 720.0,110.0 616.0,110.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="304.0,110.0 408.0,110.0 460.0,70.0 356.0,70.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="408.0,110.0 512.0,110.0 564.0,70.0 460.0,70.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="512.0,110.0 616.0,110.0 668.0,70.0 564.0,70.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="616.0,110.0 720.0,110.0 772.0,70.0 668.0,70.0" fill="#EFE6EB" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="616.0,190.0 668.0,150.0 668.0,228.0 616.0,268.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="616.0,268.0 668.0,228.0 668.0,306.0 616.0,346.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="616.0,346.0 668.0,306.0 668.0,384.0 616.0,424.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="668.0,150.0 720.0,110.0 720.0,188.0 668.0,228.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="668.0,228.0 720.0,188.0 720.0,266.0 668.0,306.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="668.0,306.0 720.0,266.0 720.0,344.0 668.0,384.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="720.0,110.0 772.0,70.0 772.0,148.0 720.0,188.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="720.0,188.0 772.0,148.0 772.0,226.0 720.0,266.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="720.0,266.0 772.0,226.0 772.0,304.0 720.0,344.0" fill="#DDCED6" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="200.0,190.0 304.0,190.0 304.0,268.0 200.0,268.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="252.0" y="238.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">38.2</text>
+<polygon points="304.0,190.0 408.0,190.0 408.0,268.0 304.0,268.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="356.0" y="238.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">45.9</text>
+<polygon points="408.0,190.0 512.0,190.0 512.0,268.0 408.0,268.0" fill="#903163" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="460.0" y="238.0" font-size="26" fill="#fff" text-anchor="middle" font-weight="bold">41.3</text>
+<polygon points="512.0,190.0 616.0,190.0 616.0,268.0 512.0,268.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="564.0" y="238.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">52.0</text>
+<polygon points="200.0,268.0 304.0,268.0 304.0,346.0 200.0,346.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="252.0" y="316.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">6.1</text>
+<polygon points="304.0,268.0 408.0,268.0 408.0,346.0 304.0,346.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="356.0" y="316.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">7.4</text>
+<polygon points="408.0,268.0 512.0,268.0 512.0,346.0 408.0,346.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="460.0" y="316.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">8.0</text>
+<polygon points="512.0,268.0 616.0,268.0 616.0,346.0 512.0,346.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="564.0" y="316.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">9.3</text>
+<polygon points="200.0,346.0 304.0,346.0 304.0,424.0 200.0,424.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="252.0" y="394.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">4.2</text>
+<polygon points="304.0,346.0 408.0,346.0 408.0,424.0 304.0,424.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="356.0" y="394.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">4.8</text>
+<polygon points="408.0,346.0 512.0,346.0 512.0,424.0 408.0,424.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="460.0" y="394.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">5.1</text>
+<polygon points="512.0,346.0 616.0,346.0 616.0,424.0 512.0,424.0" fill="#fff" stroke="#4D1434" stroke-width="2" stroke-linejoin="round"/>
+<text x="564.0" y="394.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">6.7</text>
+<polyline points="200,424 200,190 356,70 772,70 772,304 616,424 200,424" fill="none" stroke="#4D1434" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="200,190 616,190 772,70" fill="none" stroke="#4D1434" stroke-width="3"/>
+<line x1="616" y1="190" x2="616" y2="424" stroke="#4D1434" stroke-width="3"/>
+<text x="186.0" y="238.0" font-size="26" fill="#903163" text-anchor="end" font-weight="bold">Bikes</text>
+<text x="186.0" y="316.0" font-size="26" fill="#3D3D3D" text-anchor="end" font-weight="normal">Clothing</text>
+<text x="186.0" y="394.0" font-size="26" fill="#3D3D3D" text-anchor="end" font-weight="normal">Accessories</text>
+<text x="252.0" y="460.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">Q1</text>
+<text x="356.0" y="460.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">Q2</text>
+<text x="460.0" y="460.0" font-size="26" fill="#903163" text-anchor="middle" font-weight="bold">Q3</text>
+<text x="564.0" y="460.0" font-size="26" fill="#3D3D3D" text-anchor="middle" font-weight="normal">Q4</text>
+<text x="654.0" y="430.0" font-size="26" fill="#903163" text-anchor="start" font-weight="bold">Denmark</text>
+<text x="706.0" y="390.0" font-size="26" fill="#3D3D3D" text-anchor="start" font-weight="normal">Germany</text>
+<text x="758.0" y="350.0" font-size="26" fill="#3D3D3D" text-anchor="start" font-weight="normal">Sweden</text>
+<text x="48.0" y="307.0" font-size="28" fill="#4D1434" text-anchor="middle" font-weight="bold" transform="rotate(-90 48 307.0)">Product</text>
+<text x="408.0" y="504.0" font-size="28" fill="#4D1434" text-anchor="middle" font-weight="bold">Date (quarters of 2026)</text>
+<text x="794.0" y="489.0" font-size="28" fill="#4D1434" text-anchor="middle" font-weight="bold" transform="rotate(-37.6 794.0 489.0)">Geography</text>
+<rect x="50" y="542" width="26" height="26" fill="#903163"/>
+<text x="88.0" y="564.0" font-size="26" fill="#3D3D3D" text-anchor="start" font-weight="normal">Sales of Bikes in Q3 in Denmark: 41.3 (1000 DKK)</text>
+<text x="88.0" y="602.0" font-size="24" fill="#6B6B6B" text-anchor="start" font-weight="normal">one value of each dimension identifies one cell</text>
+</svg>

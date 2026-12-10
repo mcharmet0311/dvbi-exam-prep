@@ -1,0 +1,87 @@
+--- page 1 ---
+GreenGrid A/S operates grid-scale battery storage sites in Denmark. Each site buys (charges) electricity when 
+it is cheap and sells (discharges) when it is expensive. Management wants a dashboard to follow energy flows, 
+trading margin and site reliability.
+Two CSV files in data/ .
+data/site_ops.csv  -- fact table, one row per site per day, 2025 (2,920 rows).
+Column Meaning
+date Calendar date
+site_id Site key, e.g. GG-03
+charged_mwh Energy bought into the battery that day (MWh)
+discharged_mwh Energy sold out of the battery that day (MWh)
+soc_avg_pct Average state of charge that day (%)
+charge_price_dkk_mwh Average price paid when charging (DKK/MWh)
+discharge_price_dkk_mwh Average price received when discharging (DKK/MWh)
+availability_pct Share of the day the site was available to trade (%)
+alarms Number of technical alarms raised that day
+data/sites.csv  -- lookup table, one row per registered site.
+Column Meaning
+site_id Site key (matches site_ops.csv )
+site_name Site name
+region Jutland , Funen  or Zealand
+capacity_mw Power capacity (MW)
+commissioning_year Year the site went live
+Margin (DKK) = discharged_mwh * discharge_price_dkk_mwh - charged_mwh * charge_price_dkk_mwh .
+Not every site in the fact table is in the lookup table.
+Mock Exam 2 -- GreenGrid Battery Storage 
+Monitor
+ 
+Data  
+
+
+--- page 2 ---
+Use the shared course environment. Create app.py  in this folder, read data from data/... , and run from 
+this folder:
+One Dash app, app.py : a compact shared-controls row, a KPI row, then two sections side by side (two 
+dbc.Col , e.g. md=6 , charts of a fixed height such as height=300 ).
+A1. Data preparation. Load both CSVs and merge them on site_id . Choose how=  so that no site's 
+operations rows disappear, and label any site missing from the lookup with region Unregistered  (and a site 
+name of your choice). Write a helper function add_margin(df)  with type hints and a docstring that returns 
+a copy of df  with a margin_dkk  column, and use it.
+Hint: merge  defaults to how="inner" .
+A2. Shared controls and filter callback.
+Hint: a dcc.Store  holds JSON, not a DataFrame; convert on the way in and rebuild on the way out.
+A3. KPI row. For the current filter: total energy discharged (MWh), total margin (DKK), mean availability (%), 
+total alarms.
+A4. Section 1 -- Energy over time. a single-option dcc.Checklist  ("Weekly totals") for daily vs weekly totals; a 
+px.line  of energy discharged (discharged_mwh ) per region over time (summed across sites).
+A5. Section 2 -- Site reliability. A single-option dcc.Checklist  ("Split by region") that colours the chart by 
+region; a px.histogram  of availability_pct  across all site-days; a small dash_table.DataTable  of the 
+three sites with the most total alarms (site name, total alarms, mean availability), built with groupby  and 
+named aggregation.
+A6. Captions. Under each of the two charts, a 1-2 sentence plain-language caption: what it shows and how to 
+read it.
+Answer in your own words.
+B1 -- Dash concepts. (a) A dashboard has a text box for a report title and a "Download" button; the figure 
+should use the title only when the button is clicked. Explain Input  versus State  and say which each 
+component should be. (b) What does the line @callback(Output("graph", "figure"), Input("dd", 
+"value"))  above a function do, what is a decorator, and what would happen without it? (c) Why does the app 
+Setup  
+Part A — Build a Dash app  
+A dcc.RangeSlider  selecting a range of months (1-12, marks Jan-Dec, default the full year).
+A dcc.Checklist  selecting regions (Jutland , Funen , Zealand , Unregistered ; default all).
+One filter callback that filters the rows with a boolean mask (month range and chosen regions) and 
+writes them to a dcc.Store . Every KPI and section reads from that Store.
+Part B — Questions  
+uv run python app.py
+
+
+--- page 3 ---
+write the filtered data to a dcc.Store , and why must a DataFrame be converted (e.g. to JSON) first?
+B2 -- Code reading and errors. (a) The error overlay shows the text below. Which callback failed and on which 
+line, what is the cause, how do you fix it, and what happens to the other parts of the app? (b) What exactly do 
+the three print  calls in the second snippet print? (c) Python does not stop share_above("abc")  because of 
+the hint list[float] . What happens instead, and what are hints for?
+ 
+Callback error updating ..s2-graph.figure...s2-table.data..
+Traceback (most recent call last):
+  File "app.py", line 112, in render_section2
+    top = d.groupby("site_name")["availability"].mean()
+  ...
+KeyError: 'Column not found: availability'
+def share_above(values: list[float], threshold: float = 0.5) -> str:
+    above = [v for v in values if v > threshold]
+    return f"{len(above)} of {len(values)} above {threshold}"
+print(share_above([0.2, 0.9, 0.5, 1.4]))
+print(share_above([0.2, 0.9, 0.5, 1.4], threshold=1))
+print(share_above([]))

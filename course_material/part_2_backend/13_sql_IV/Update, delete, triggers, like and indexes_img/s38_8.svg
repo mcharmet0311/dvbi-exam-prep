@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="325" height="215" viewBox="0 0 325 215">
+  <!-- The tables training and turkers of bi_five, in the style of DBeaver 26. turk_fk references the turkers (non-identifying optional). -->
+  <defs>
+    <path id="i-num" d="M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z" fill="#338ECC"/>
+    <path id="i-str" d="M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z" fill="#338ECC"/>
+    <g id="i-pk"><use href="#i-num"/><path d="M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z" fill="#F48400" transform="translate(9 7) scale(0.62)"/></g>
+    <g id="i-table" fill="none" stroke="#338ECC">
+      <rect x="0.5" y="1.5" width="15" height="13" rx="1"/>
+      <path d="M0.5 5.5H15.5 M0.5 10H15.5 M8 5.5V14.5"/>
+      <rect x="0.5" y="1.5" width="15" height="4" fill="#338ECC" stroke="none"/>
+    </g>
+    <g id="i-date" fill="#338ECC">
+      <path d="M8.5 4H7.5V8.32H8.5V4Z"/>
+      <path d="M7.6499 7.65039L3.1499 12.1504L3.8499 12.8504L8.3499 8.35039L7.6499 7.65039Z"/>
+      <path d="M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z"/>
+    </g>
+    <path id="i-bool" d="M14 2V14H2V2H14ZM15 1H1V15H15V1Z M12.99 5.21L12.28 4.5L5.92 10.87L6.63 11.58L12.99 5.21Z M3.8 7.33L3.1 8.04L6.63 11.57L7.34 10.87L3.8 7.33Z" fill="#338ECC"/>
+  </defs>
+  <!-- training -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="2" y="2" width="123" height="211" fill="#fff"/>
+    <rect x="2" y="2" width="123" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(14 12)"/>
+    <text x="38" y="26" font-size="18" fill="#000">training</text>
+    <path d="M2 38H125" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(12 43) scale(1.1)"/>
+    <text x="44" y="58" font-weight="bold" fill="#000">text_sk</text>
+    <path d="M2 67.5H125" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-num" transform="translate(12 74) scale(1.1)"/>
+    <text x="44" y="89" fill="#000">turk_fk</text>
+    <use href="#i-str" transform="translate(12 102) scale(1.1)"/>
+    <text x="44" y="117" fill="#000">text</text>
+    <use href="#i-str" transform="translate(12 130) scale(1.1)"/>
+    <text x="44" y="145" fill="#000">book</text>
+    <use href="#i-num" transform="translate(12 158) scale(1.1)"/>
+    <text x="44" y="173" fill="#000">line</text>
+    <use href="#i-num" transform="translate(12 186) scale(1.1)"/>
+    <text x="44" y="201" fill="#000">chapter</text>
+    <rect x="2" y="2" width="123" height="211" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- turkers -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="200" y="33" width="123" height="155" fill="#fff"/>
+    <rect x="200" y="33" width="123" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(212 43)"/>
+    <text x="236" y="57" font-size="18" fill="#000">turkers</text>
+    <path d="M200 69H323" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(210 74) scale(1.1)"/>
+    <text x="242" y="89" font-weight="bold" fill="#000">turk_pk</text>
+    <path d="M200 98.5H323" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(210 105) scale(1.1)"/>
+    <text x="242" y="120" fill="#000">phone</text>
+    <use href="#i-str" transform="translate(210 133) scale(1.1)"/>
+    <text x="242" y="148" fill="#000">mail</text>
+    <use href="#i-str" transform="translate(210 161) scale(1.1)"/>
+    <text x="242" y="176" fill="#000">name</text>
+    <rect x="200" y="33" width="123" height="155" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- training.turk_fk references turkers.turk_pk (non-identifying optional) -->
+  <path d="M125 83L200 83" fill="none" stroke="#3C9AD6" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="131" cy="83" r="5" fill="#000"/>
+  <path d="M200 83L191 77L182 83L191 89Z" fill="#fff" stroke="#3C9AD6" stroke-width="1.5"/>
+</svg>

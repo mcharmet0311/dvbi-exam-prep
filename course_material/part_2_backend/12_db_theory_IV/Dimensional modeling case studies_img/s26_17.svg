@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1082 404" width="1082" height="404" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="280" y1="42.5" x2="330" y2="42.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="280" y1="108.5" x2="330" y2="92.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="670" y1="67.5" x2="720" y2="67.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="670" y1="117.5" x2="720" y2="146.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="670" y1="142.5" x2="720" y2="280.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="330" y="0" width="340" height="234" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="330" y="0" width="340" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="500" y="21.5" font-size="19" font-weight="bold" text-anchor="middle" textLength="234.2" lengthAdjust="spacingAndGlyphs" fill="#111">Procurement Transaction Fact</text>
+<text x="339" y="49" font-size="19" textLength="300.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Date Key (FK)</text>
+<text x="339" y="74" font-size="19" textLength="126.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="339" y="99" font-size="19" textLength="122.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="339" y="124" font-size="19" textLength="182.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Key (FK)</text>
+<text x="339" y="149" font-size="19" textLength="300.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Type Key (FK)</text>
+<text x="339" y="174" font-size="19" textLength="173" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Number (DD)</text>
+<text x="339" y="199" font-size="19" textLength="265.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Quantity</text>
+<text x="339" y="224" font-size="19" textLength="310.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Dollar Amount</text>
+<rect x="0" y="27.5" width="280" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="140" y="49" font-size="19" font-weight="bold" text-anchor="middle" textLength="125.9" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<rect x="0" y="66" width="280" height="334" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="66" width="280" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="140" y="87.5" font-size="19" font-weight="bold" text-anchor="middle" textLength="146" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Dimension</text>
+<text x="9" y="115" font-size="19" textLength="123.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (PK)</text>
+<text x="9" y="140" font-size="19" textLength="106.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Name</text>
+<text x="9" y="165" font-size="19" textLength="172.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Street Address</text>
+<text x="9" y="190" font-size="19" textLength="89.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor City</text>
+<text x="9" y="215" font-size="19" textLength="134.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor City-State</text>
+<text x="9" y="240" font-size="19" textLength="179.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor ZIP-Postal Code</text>
+<text x="9" y="265" font-size="19" textLength="171.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor State-Province</text>
+<text x="9" y="290" font-size="19" textLength="121.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Country</text>
+<text x="9" y="315" font-size="19" textLength="107.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Status</text>
+<text x="9" y="340" font-size="19" textLength="250.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Minority Ownership Flag</text>
+<text x="9" y="365" font-size="19" textLength="192.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Corporate Parent</text>
+<text x="9" y="390" font-size="19" textLength="14.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="720" y="52.5" width="358" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="899" y="74" font-size="19" font-weight="bold" text-anchor="middle" textLength="150.6" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<rect x="720" y="104" width="358" height="109" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="720" y="104" width="358" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="899" y="125.5" font-size="19" font-weight="bold" text-anchor="middle" textLength="207.4" lengthAdjust="spacingAndGlyphs" fill="#111">Contract Terms Dimension</text>
+<text x="729" y="153" font-size="19" textLength="183.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Key (PK)</text>
+<text x="729" y="178" font-size="19" textLength="209" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Description</text>
+<text x="729" y="203" font-size="19" textLength="157.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Contract Terms Type</text>
+<rect x="720" y="238" width="358" height="109" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="720" y="238" width="358" height="30" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="899" y="259.5" font-size="19" font-weight="bold" text-anchor="middle" textLength="328.5" lengthAdjust="spacingAndGlyphs" fill="#111">Procurement Transaction Type Dimension</text>
+<text x="729" y="287" font-size="19" textLength="301.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Type Key (PK)</text>
+<text x="729" y="312" font-size="19" textLength="326.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Type Description</text>
+<text x="729" y="337" font-size="19" textLength="307.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Procurement Transaction Type Category</text>
+</g>
+</svg>

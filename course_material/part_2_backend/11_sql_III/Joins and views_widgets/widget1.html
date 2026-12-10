@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joins and views: exercises</title>
+<!-- The exercises on the slides of SQL in practice III ("Joins and views.qmd"). Each slide shows this page in an
+     iframe, and the iframe's name says which exercise to show:
+       inner-join-1  drag rows of bi.Customer and bi.Orders into the result of an inner join
+       inner-join-2  one more inner join, to bi.Product: choose the column names and the missing values
+       inner-join-3  fill in the blanks of a query, so that it gives the result shown
+       left-join     choose the missing values of a left join: where do the NULLs go?
+       right-join    the same query with right join instead of left join
+       views         two queries with blanks: create a view, and use it
+     Opened on its own, the page shows the exercise named after # in the address (exercises.html#left-join).
+     Everything is checked in the browser, so the page works without a server or internet, also when the deck is
+     packed into one file (make-single-file.ps1 turns the iframes into data: addresses; the name stays).
+     bi.Customer, bi.Orders and bi.Product are made up for the join exercises: they are not in the students'
+     databases. The views exercises use bi.Student and bi.Department, two of the tables for today, so the students
+     can run their answers. All results are the ones PostgreSQL 14 returns, in its order (checked 2026-11-04):
+     the joins come in the order of bi.Orders, and the left join puts the customers without orders last.
+     Built on the quizzes of Database Theory II and III: the same look, and the same drag and drop (with a mouse or a
+     finger, or click a row and then the place where it goes). -->
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --slate: #969FA7;
+    --ink: #3D3D3D;
+    --rose: #F3EDF0;
+    --rose-line: #E4D6DD;
+    --line: #B9C0C6;
+    --muted: #6B737A;
+    --ok: #2E7D4F;
+    --ok-bg: #E5F2EA;
+    --no: #C0392B;
+    --no-bg: #FBEAE8;
+    --mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --dbeaver: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --gs: 17px; /* text in the result grids */
+    --cs: 19px; /* code */
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    padding: 2px 4px 10px;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  code { padding: 0 0.2em; border-radius: 3px; background: var(--rose); color: var(--plum); font-family: var(--mono); font-size: 0.82em; }
+  .intro { max-width: 1250px; margin: 0 0 14px; }
+  .note { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+
+  /* The layouts: grid areas a and b (two tables), sql, res (the result) and side (buttons and feedback) */
+  .layout { display: grid; gap: 14px 30px; align-items: start; }
+  .l-two-tables { grid-template-columns: max-content max-content minmax(0, 1fr); grid-template-areas: "a b sql" "res res side"; }
+  .l-steps { grid-template-columns: max-content minmax(0, 1fr); grid-template-areas: "a b" "res sql"; }
+  .l-cloze { grid-template-columns: max-content max-content minmax(0, 1fr); grid-template-areas: "a b res" "sql sql side"; }
+  .area-a { grid-area: a; }
+  .area-b { grid-area: b; }
+  .area-sql { grid-area: sql; min-width: 0; }
+  .area-res { grid-area: res; min-width: 0; }
+  .area-side { grid-area: side; min-width: 0; }
+  .label { margin: 0 0 4px; color: var(--plum); font-size: 17px; }
+
+  /* Tables and results as DBeaver shows them, as on the slides: grey header with the data-type icons, row numbers,
+     every other row light blue. The cells draw the lines (border-collapse: separate), so a row of labels can sit
+     above the header without a frame */
+  .grid-title { margin: 0 0 4px; color: var(--plum); font-family: var(--mono); font-size: 16px; }
+  .grid-title small { color: var(--muted); font-family: "Gill Sans MT", "Gill Sans", Calibri, sans-serif; font-size: 15px; }
+  table.grid { border-collapse: separate; border-spacing: 0; background: #fff; color: #000; font-family: var(--dbeaver); font-size: var(--gs); line-height: 1.3; }
+  .grid :is(th, td) { padding: 0.12em 0.6em; border: 0 solid #F0F0F0; border-width: 0 1px 1px 0; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .grid tr.cols th { padding-top: 0.22em; padding-bottom: 0.22em; border-color: #C9C9C9; border-top-width: 1px; background: #FBFBFB; font-weight: normal; }
+  .grid tbody tr:nth-child(odd) td { background: #EBF5FF; }
+  .grid tbody tr:last-child td { border-bottom-color: #C9C9C9; }
+  .grid :is(th, td):last-child { border-right-color: #C9C9C9; }
+  .grid :is(th, td):first-child { min-width: 1.7em; border-left: 1px solid #C9C9C9; border-right-color: #C9C9C9; background: #FBFBFB !important; color: #000; }
+  .grid th span::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin: 0 0.25em 0 -0.1em; background: #338ECC; vertical-align: -0.3em; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  .grid th .t-num { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3C/svg%3E"); }
+  .grid th .t-str { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z'/%3E%3C/svg%3E"); }
+  .grid th .t-pk::before { width: 2.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath fill='%23338ECC' d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3Cpath fill='%23F48400' transform='translate(16 1.5) scale(0.62)' d='M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: none; mask: none; }
+  /* a value in a foreign key column: DBeaver's link icon after it */
+  .grid .fk::after { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-left: 0.35em; background: #338ECC; vertical-align: -0.1em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3H8V4H4V12H12V8H13V13H3V3Z M9 2H14V7H13V3.7L8.35 8.35L7.65 7.65L12.3 3H9V2Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3H8V4H4V12H12V8H13V13H3V3Z M9 2H14V7H13V3.7L8.35 8.35L7.65 7.65L12.3 3H9V2Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .grid .null { color: #A6A6A6; }
+  /* labels above the columns of a result: which table they come from */
+  .grid tr.groups th { padding: 0 3px 4px; border: 0 !important; background: none !important; color: var(--plum); font-family: "Gill Sans MT", "Gill Sans", Calibri, sans-serif; font-size: 15px; text-align: center; }
+  .grid tr.groups th > span { display: block; padding-bottom: 1px; border-bottom: 3px solid var(--slate); }
+  .grid tr.groups th.g2 > span { border-bottom-color: var(--berry); }
+  .grid tr.groups th > span::before { content: none; }
+
+  /* Dropdowns in the cells and the column names */
+  .grid select { max-width: 100%; padding: 1px 2px; border: 1px dashed var(--berry); border-radius: 3px; background: #fff; color: #000; font: inherit; cursor: pointer; }
+  .grid select.ok { border: 1px solid var(--ok); background: var(--ok-bg); }
+  .grid select.bad { border: 1px solid var(--no); background: var(--no-bg); }
+  .missing { box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.45); }
+
+  /* SQL, highlighted as on the slides */
+  pre.code { margin: 0; padding: 10px 16px; border: 1px solid var(--rose-line); border-radius: 4px; background: var(--rose); color: var(--ink); font-family: var(--mono); font-size: var(--cs); line-height: 1.42; white-space: pre; overflow-x: auto; }
+  pre.code code { padding: 0; background: none; color: inherit; font-size: 1em; }
+  pre.code .line { display: block; position: relative; min-height: 1.42em; }
+  pre.code .kw { color: #003b4f; font-weight: bold; }
+  pre.code .op { color: #5e5e5e; }
+  pre.code .st { color: #20794d; }
+  pre.code .dv { color: #ad0000; }
+  pre.code .fu { color: #4758ab; }
+  pre.code .co { color: #5e5e5e; }
+  /* lines shaded as a step, with a tag at the right */
+  pre.code .line.s1, pre.code .line.s2 { margin: 0 -16px; padding: 0 16px; }
+  pre.code .line.s1 { background: rgba(150, 159, 167, 0.2); }
+  pre.code .line.s2 { background: rgba(144, 49, 99, 0.13); }
+  pre.code .tag { position: absolute; top: 50%; right: 10px; padding: 0 9px; border-radius: 999px; background: var(--slate); color: #fff; font-family: "Gill Sans MT", "Gill Sans", Calibri, sans-serif; font-size: 15px; font-weight: normal; line-height: 1.45; transform: translateY(-50%); }
+  pre.code .s2 .tag { background: var(--berry); }
+  /* blanks to type in */
+  input.blank { width: calc(var(--w, 8) * 1ch + 14px); margin: 0 2px; padding: 0 6px; border: 0; border-bottom: 2px solid var(--berry); border-radius: 4px 4px 0 0; background: #fff; color: var(--plum); font: inherit; font-weight: bold; line-height: 1.25; }
+  input.blank:focus { outline: 2px solid rgba(144, 49, 99, 0.45); outline-offset: 1px; }
+  input.blank.ok { border-bottom-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  input.blank.bad { border-bottom-color: var(--no); background: var(--no-bg); color: var(--no); }
+
+  /* Buttons, the status line and the feedback */
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 5px 20px; border: 2px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--plum); }
+  .btn:hover { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .btn:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  /* The status line and the feedback take the width of their area and wrap in it, but never make it wider: in a
+     column as wide as its table (max-content), a long explanation would push the tables beside it off the slide */
+  .status, .feedback { width: 0; min-width: 100%; }
+  .status { min-height: 0; margin: 6px 0 0; color: var(--no); font-size: 17px; }
+  .status:empty { display: none; }
+  .feedback { margin-top: 8px; padding: 7px 12px; border-radius: 8px; font-size: 16px; line-height: 1.28; }
+  .feedback.right { background: var(--ok-bg); }
+  .feedback.wrong { background: var(--no-bg); }
+  .feedback p { margin: 3px 0; }
+  .feedback ul { margin: 3px 0; padding-left: 1.2em; }
+  .feedback li { margin: 2px 0; }
+  .verdict { font-weight: bold; }
+  .right .verdict { color: var(--ok); }
+  .wrong .verdict { color: var(--no); }
+  .right .verdict::before { content: "✓ "; }
+  .wrong .verdict::before { content: "✗ "; }
+
+  /* Exercise inner-join-1: rows are dragged from the tables into the result */
+  tr.src { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  tr.src:hover td:not(:first-child) { background: var(--rose); }
+  tr.src.held td:not(:first-child) { background: var(--berry); color: #fff; }
+  tr.src.held .null, tr.src.held .fk::after { color: #fff; background-color: #fff; }
+  tr.src:focus-visible, .result tbody tr:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.5); outline-offset: -2px; }
+  .result { table-layout: fixed; }
+  .result tbody td { height: 31px; }
+  .result td.empty { border: 1px dashed var(--line) !important; background: #fff !important; color: #9AA1A7; font-family: "Gill Sans MT", "Gill Sans", Calibri, sans-serif; font-size: 15px; font-style: italic; text-align: center; }
+  .result.drop-c td.empty[data-side="c"], .result.drop-o td.empty[data-side="o"] { border-color: var(--berry) !important; color: var(--berry); }
+  .result td.filled { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; text-overflow: ellipsis; }
+  .result td.filled.held { background: var(--berry) !important; color: #fff; }
+  .result td.over { background: var(--rose) !important; box-shadow: inset 0 3px 0 var(--berry), inset 0 -3px 0 var(--berry); }
+  .result td.over[data-first] { box-shadow: inset 0 3px 0 var(--berry), inset 0 -3px 0 var(--berry), inset 3px 0 0 var(--berry); }
+  .result td.over[data-last] { box-shadow: inset 0 3px 0 var(--berry), inset 0 -3px 0 var(--berry), inset -3px 0 0 var(--berry); }
+  .result td.empty.over { box-shadow: inset 0 0 0 3px var(--berry); color: var(--berry); }
+  .result tr.ok td.filled:not(.over) { background: var(--ok-bg) !important; }
+  .result tr.bad td.filled:not(.over) { background: var(--no-bg) !important; }
+  .result tr.ok td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+  .result tr.bad td:first-child { box-shadow: inset 4px 0 0 var(--no); }
+  /* the column with the buttons that empty a row is outside the grid */
+  .result :is(th, td).x { width: 40px; padding: 0 0 0 6px; border: 0 !important; background: none !important; }
+  .result :is(th, td):nth-last-child(2) { border-right-color: #C9C9C9; }
+  .clear { width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--muted); font: 18px/1 Arial, sans-serif; cursor: pointer; }
+  .clear:hover { border-color: var(--berry); color: var(--berry); }
+  .ghost { position: fixed; z-index: 10; pointer-events: none; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22); transform: translate(-24px, -60%) rotate(-1.5deg); }
+  .ghost td { background: #fff !important; border: 1px solid #C9C9C9 !important; }
+
+  /* The views exercises: two panels side by side */
+  .l-views { --cs: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; align-items: start; }
+  .panel h2 { margin: 0 0 4px; color: var(--plum); font-size: 25px; font-weight: 400; line-height: 1.15; }
+  .panel h2 .qnum { display: block; color: var(--berry); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .panel .task { margin: 0 0 10px; font-size: 18px; }
+  .panel .grid-wrap { margin: 0 0 12px; }
+  .panel pre.code { margin-bottom: 10px; }
+
+  /* Opened on its own: links to the other exercises */
+  .pages { margin: 18px 0 0; padding-top: 8px; border-top: 1px solid var(--rose-line); color: var(--muted); font-size: 15px; }
+  .pages a { margin-right: 12px; color: var(--berry); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const key = v => (v === null ? "null" : String(v)); // a value as the value of an <option>
+  const text = v => (v === null ? "[NULL]" : String(v)); // and as DBeaver shows it
+  const NULL_HTML = '<span class="null">[NULL]</span>';
+
+  // ---------- The tables ----------
+  // A column is [name, type]: pk (primary key), num, str, or fk (a number that points to another table)
+  const CUSTOMER = {
+    name: "bi.Customer",
+    cols: [["customer_id", "pk"], ["customer_name", "str"], ["city", "str"]],
+    rows: [[1, "Mette", "Aarhus"], [2, "Lars", "Odense"], [3, "Sofie", "Aalborg"], [4, "Jonas", "Aarhus"], [5, "Ida", "Vejle"], [6, "Omar", "Odense"]],
+  };
+  // Order 104 has no customer (a guest order), so customer_id is NULL
+  const ORDERS = {
+    name: "bi.Orders",
+    cols: [["order_id", "pk"], ["customer_id", "fk"], ["product_id", "fk"]],
+    rows: [[101, 3, 2], [102, 1, 4], [103, 3, 1], [104, null, 2], [105, 6, 4], [106, 4, 5]],
+  };
+  const PRODUCT = {
+    name: "bi.Product",
+    cols: [["product_id", "pk"], ["product_name", "str"], ["price", "num"]],
+    rows: [[1, "Coffee beans", 85], [2, "Tea", 45], [3, "Mug", 60], [4, "French press", 299], [5, "Milk frother", 199], [6, "Grinder", 450]],
+  };
+  const customerRow = id => CUSTOMER.rows.find(r => r[0] === id) ?? null;
+  const productRow = id => PRODUCT.rows.find(r => r[0] === id);
+
+  // bi.Customer inner join bi.Orders on customer_id, as [customer index, order index], in the order of bi.Orders
+  // (as PostgreSQL returns it). NULL equals nothing, so order 104 has no partner.
+  const JOIN = ORDERS.rows.flatMap((o, j) => CUSTOMER.rows.flatMap((c, i) => (c[0] === o[1] ? [[i, j]] : [])));
+  const CITIES = [...new Set(CUSTOMER.rows.map(r => r[2]))].sort();
+
+  // ---------- Building blocks ----------
+  // A table or result as DBeaver shows it. groups puts labels above the columns ({ label, span }); head(col, k)
+  // and cell(value, row, k) replace the header text or a cell; rowAttr(row, i) adds attributes to a row.
+  function gridHtml({ title, cols, rows, groups, head, cell, rowAttr, cls = "" }) {
+    const icon = type => (type === "pk" ? "t-pk" : type === "str" ? "t-str" : "t-num");
+    const value = (v, col) => (v === null ? NULL_HTML : col[1] === "fk" ? `<span class="fk">${esc(v)}</span>` : esc(v));
+    const groupRow = groups
+      ? `<tr class="groups"><th></th>${groups.map((g, k) => `<th colspan="${g.span}" class="g${k + 1}"><span>${g.label}</span></th>`).join("")}</tr>`
+      : "";
+    const header = cols.map((c, k) => `<th>${head ? head(c, k) : `<span class="${icon(c[1])}">${esc(c[0])}</span>`}</th>`).join("");
+    const body = rows.map((r, i) =>
+      `<tr${rowAttr ? rowAttr(r, i) : ""}><td>${i + 1}</td>${r.map((v, k) => `<td>${cell ? cell(v, i, k) : value(v, cols[k])}</td>`).join("")}</tr>`).join("");
+    return `${title ? `<p class="grid-title">${title}</p>` : ""}` +
+      `<table class="grid ${cls}"><thead>${groupRow}<tr class="cols"><th></th>${header}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  // SQL highlighted as Quarto does it on the slides. A line is a string, or { text, cls, tag } for a shaded line
+  // (cls s1 or s2) with a tag at the right. [[name]] in a line is a blank to type in: blanks[name] = { w, label }.
+  const TOKEN = /(--.*$)|('(?:[^']|'')*')|\b(select|from|as|inner|left|right|join|on|where|create|view|group|by)\b|\b(count)(?=\()|([=*])|\b(\d+)\b/gi;
+  function highlight(s) {
+    let out = "", last = 0;
+    for (const m of s.matchAll(TOKEN)) {
+      const [all, co, st, kw, fu, op] = m;
+      const cls = co ? "co" : st ? "st" : kw ? "kw" : fu ? "fu" : op ? "op" : "dv";
+      out += `${esc(s.slice(last, m.index))}<span class="${cls}">${esc(all)}</span>`;
+      last = m.index + all.length;
+    }
+    return out + esc(s.slice(last));
+  }
+  function sqlHtml(lines, blanks = {}) {
+    const html = lines.map(line => {
+      const { text: t, cls = "", tag } = typeof line === "string" ? { text: line } : line;
+      const parts = t.split(/\[\[(\w+)\]\]/); // the odd parts are the names of blanks
+      const inner = parts.map((p, k) => (k % 2
+        ? `<input class="blank" data-blank="${p}" style="--w: ${blanks[p].w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(blanks[p].label)}">`
+        : highlight(p))).join("");
+      return `<span class="line ${cls}">${inner}${tag ? `<span class="tag">${tag}</span>` : ""}</span>`;
+    }).join("");
+    return `<pre class="code"><code>${html}</code></pre>`;
+  }
+
+  // A dropdown with the right answer in data-answer
+  const selectHtml = (answer, options, label) =>
+    `<select data-answer="${esc(key(answer))}" aria-label="${esc(label)}"><option value="">Choose…</option>` +
+    options.map(o => `<option value="${esc(key(o))}">${esc(text(o))}</option>`).join("") + "</select>";
+
+  // The buttons, the status line and the feedback of one exercise
+  function controls(box, { check, answer, reset }) {
+    box.innerHTML = `
+      <div class="buttons">
+        <button type="button" class="btn" data-act="check">Check</button>
+        <button type="button" class="btn light" data-act="answer">Show answer</button>
+        <button type="button" class="btn light" data-act="reset">Start again</button>
+      </div>
+      <p class="status" role="status"></p>
+      <div class="feedback" aria-live="polite" hidden></div>`;
+    const status = $(".status", box), fb = $(".feedback", box);
+    box.addEventListener("click", e => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act) ({ check, answer, reset })[act]();
+    });
+    return {
+      status: msg => { status.textContent = msg; },
+      hide: () => { fb.hidden = true; status.textContent = ""; },
+      // notes: a list of remarks; explain: HTML shown when everything is right
+      show(ok, verdict, notes = [], explain = "") {
+        status.textContent = "";
+        fb.className = `feedback ${ok ? "right" : "wrong"}`;
+        fb.innerHTML = `<p class="verdict">${verdict}</p>` +
+          (notes.length ? `<ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul>` : "") + (ok ? explain : "");
+        fb.hidden = false;
+      },
+    };
+  }
+
+  // Dropdowns: Check marks them green or red, and a change takes the marks away again
+  function dropdowns(scope, ui, explain) {
+    const sels = $$("select[data-answer]", scope);
+    const unmark = () => { sels.forEach(s => s.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      let right = 0;
+      for (const s of sels) {
+        const ok = s.value === s.dataset.answer;
+        s.classList.remove("missing");
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+      }
+      const all = right === sels.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${sels.length} right`) :
+        `${right} of ${sels.length} right. Change the red ones and check again, or show the answer.`, [], explain);
+    }
+    scope.addEventListener("change", e => { if (e.target.matches("select[data-answer]")) unmark(); });
+    return {
+      check() {
+        const empty = sels.filter(s => !s.value);
+        if (empty.length) {
+          sels.forEach(s => s.classList.toggle("missing", !s.value));
+          ui.status(`Choose a value in every dropdown first (${empty.length} left).`);
+          return;
+        }
+        grade(false);
+      },
+      answer() { sels.forEach(s => { s.value = s.dataset.answer; }); unmark(); grade(true); },
+      reset() { sels.forEach(s => { s.value = ""; }); unmark(); },
+    };
+  }
+
+  // Blanks to type in. blanks[name] = { accept: [...], show, label, why, hints: { wrong answer: remark } }; the
+  // answers are compared without case and spaces around dots, as PostgreSQL reads names without quotes.
+  const norm = s => s.trim().replace(/\s*\.\s*/g, ".").replace(/\s+/g, " ").replace(/;$/, "").toLowerCase();
+  function typedBlanks(scope, ui, blanks, explain) {
+    const inputs = $$("input.blank", scope);
+    const unmark = () => { inputs.forEach(i => i.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      for (const i of inputs) {
+        const b = blanks[i.dataset.blank], v = norm(i.value);
+        const ok = b.accept.includes(v);
+        i.classList.remove("missing");
+        i.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<b>${esc(i.value.trim())}</b> (${b.label}): ${b.hints?.[v] ?? b.why}`);
+      }
+      const all = right === inputs.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${inputs.length} right: the query gives the result`) :
+        `${right} of ${inputs.length} right. Change the red ones and check again, or show the answer.`, notes, explain);
+    }
+    scope.addEventListener("input", e => { if (e.target.matches("input.blank")) unmark(); });
+    const api = {
+      check() {
+        const empty = inputs.filter(i => !i.value.trim());
+        if (empty.length) {
+          inputs.forEach(i => i.classList.toggle("missing", !i.value.trim()));
+          ui.status(`Fill in every blank first (${empty.length} left).`);
+          empty[0].focus();
+          return;
+        }
+        grade(false);
+      },
+      answer() { inputs.forEach(i => { const b = blanks[i.dataset.blank]; i.value = b.show ?? b.accept[0]; }); unmark(); grade(true); },
+      reset() { inputs.forEach(i => { i.value = ""; }); unmark(); },
+    };
+    scope.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.blank")) { e.preventDefault(); api.check(); } });
+    return api;
+  }
+
+  // ---------- inner-join-1: drag rows into the result ----------
+  function innerJoin1(root) {
+    const ROWS = 8; // empty rows in the result: more than the answer has, so the number is not given away
+    const res = Array.from({ length: ROWS }, () => ({ c: null, o: null })); // a row index of each table, or null
+    const TABLES = { c: CUSTOMER, o: ORDERS };
+    let marks = []; // "ok" or "bad" for each row of the result, after Check
+    let held = null; // picked up with a click: { side, src } (a row of a table) or { side, from } (a half of a result row)
+    let drag = null, dragEnd = -Infinity;
+
+    const srcAttr = side => (r, i) =>
+      ` class="src" data-side="${side}" data-i="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="${TABLES[side].name} row ${i + 1}: ${esc(r.map(text).join(", "))}"`;
+    root.innerHTML = `
+      <p class="intro">Which rows does the query return? Drag a row of <code>bi.Customer</code> and a row of <code>bi.Orders</code> into each row of the result. You can also click a row, and then a row of the result.</p>
+      <div class="layout l-two-tables">
+        <div class="area-a">${gridHtml({ title: "bi.Customer", cols: CUSTOMER.cols, rows: CUSTOMER.rows, rowAttr: srcAttr("c") })}</div>
+        <div class="area-b">${gridHtml({ title: "bi.Orders", cols: ORDERS.cols, rows: ORDERS.rows, rowAttr: srcAttr("o") })}</div>
+        <div class="area-sql"><p class="label">SQL query</p>${sqlHtml([
+          "select *",
+          "from bi.Customer as c",
+          "inner join",
+          "bi.Orders as o",
+          "on c.customer_id = o.customer_id;",
+        ])}<p class="note">The tables are made up for these exercises: they are not in your database.</p></div>
+        <div class="area-res"><p class="grid-title">Result</p><table class="grid result"></table></div>
+        <div class="area-side"></div>
+      </div>`;
+
+    const table = $(".result", root);
+    const RESULT_COLS = [["customer_id", "num"], ["customer_name", "str"], ["city", "str"], ["order_id", "num"], ["customer_id", "num"], ["product_id", "num"]];
+    table.innerHTML = `<colgroup>${"<col>".repeat(8)}</colgroup>
+      <thead>
+        <tr class="groups"><th></th><th colspan="3"><span>from bi.Customer (c)</span></th><th colspan="3" class="g2"><span>from bi.Orders (o)</span></th><th class="x"></th></tr>
+        <tr class="cols"><th></th>${RESULT_COLS.map(c => `<th><span class="${c[1] === "str" ? "t-str" : "t-num"}">${c[0]}</span></th>`).join("")}<th class="x"></th></tr>
+      </thead><tbody></tbody>`;
+
+    // The result gets the column widths of the two tables, so a row looks the same up there and down here. The
+    // widths are measured again when the page changes size: reveal.js keeps slides that are not near the current
+    // one hidden (display: none), so the page can load before it has a size.
+    const widths = { c: [], o: [] };
+    function syncWidths() {
+      const measure = area => $$("tr.cols th", $(area, root)).map(th => th.getBoundingClientRect().width);
+      const wc = measure(".area-a"), wo = measure(".area-b");
+      if (!wc[0]) return;
+      widths.c = wc.slice(1);
+      widths.o = wo.slice(1);
+      const cols = [wc[0], ...widths.c, ...widths.o, 40];
+      $$("col", table).forEach((col, k) => { col.style.width = `${cols[k]}px`; });
+      table.style.width = `${cols.reduce((a, b) => a + b, 0)}px`;
+    }
+    syncWidths();
+    window.addEventListener("resize", syncWidths);
+
+    const describe = k => {
+      const { c, o } = res[k];
+      const part = (side, i) => (i === null ? `no ${TABLES[side].name} row` : TABLES[side].rows[i].map(text).join(", "));
+      return `Result row ${k + 1}: ${c === null && o === null ? "empty" : `${part("c", c)}; ${part("o", o)}`}`;
+    };
+    const half = (side, i) => (i === null
+      ? `<td class="empty" colspan="3" data-side="${side}">drop a ${TABLES[side].name} row</td>`
+      : TABLES[side].rows[i].map((v, k) => `<td class="filled" data-side="${side}"${k === 0 ? " data-first" : k === 2 ? " data-last" : ""}>${v === null ? NULL_HTML : esc(v)}</td>`).join(""));
+    function render() {
+      const focused = document.activeElement?.closest?.(".result tbody tr")?.dataset.k;
+      $("tbody", table).innerHTML = res.map((r, k) => `
+        <tr data-k="${k}" tabindex="0" class="${marks[k] ?? ""}" aria-label="${esc(describe(k))}"><td>${k + 1}</td>${half("c", r.c)}${half("o", r.o)}<td class="x">${r.c !== null || r.o !== null
+          ? `<button type="button" class="clear" tabindex="-1" title="Empty this row" aria-label="Empty result row ${k + 1}">×</button>` : ""}</td></tr>`).join("");
+      hold(held);
+      if (focused !== undefined) $(`tr[data-k="${focused}"]`, table)?.focus();
+    }
+
+    function hold(item) {
+      held = item;
+      for (const tr of $$("tr.src", root)) {
+        const on = item?.src !== undefined && tr.dataset.side === item.side && Number(tr.dataset.i) === item.src;
+        tr.classList.toggle("held", on);
+        tr.setAttribute("aria-pressed", String(on));
+      }
+      $$("td.held", table).forEach(td => td.classList.remove("held"));
+      if (item?.from !== undefined) $$(`tr[data-k="${item.from}"] td[data-side="${item.side}"]`, table).forEach(td => td.classList.add("held"));
+      table.classList.toggle("drop-c", item?.side === "c");
+      table.classList.toggle("drop-o", item?.side === "o");
+    }
+
+    function changed() {
+      marks = [];
+      ui.hide();
+      held = null;
+      render();
+    }
+    // A row of a table is copied into the result row; half a result row is moved (and swaps with what is there)
+    function put(item, k) {
+      if (item.from !== undefined) {
+        if (item.from === k) return hold(null);
+        [res[item.from][item.side], res[k][item.side]] = [res[k][item.side], res[item.from][item.side]];
+      } else {
+        res[k][item.side] = item.src;
+      }
+      changed();
+    }
+
+    const sourceOf = el => {
+      const tr = el.closest?.("tr.src");
+      return tr ? { side: tr.dataset.side, src: Number(tr.dataset.i) } : null;
+    };
+    const placedOf = el => {
+      const td = el.closest?.(".result td.filled");
+      return td ? { side: td.dataset.side, from: Number(td.parentElement.dataset.k) } : null;
+    };
+
+    // Click (or Enter): pick a row up, then click the result row where it goes
+    function activate(target) {
+      const src = sourceOf(target);
+      if (src) return hold(held?.src === src.src && held.side === src.side ? null : src);
+      const tr = target.closest?.(".result tbody tr");
+      if (!tr) return hold(null);
+      const k = Number(tr.dataset.k);
+      if (held) return put(held, k);
+      const placed = placedOf(target);
+      if (placed) hold(placed);
+    }
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return; // the click that ends a drag
+      const clear = e.target.closest(".clear");
+      if (clear) {
+        res[Number(clear.closest("tr").dataset.k)] = { c: null, o: null };
+        return changed();
+      }
+      if (e.target.closest(".area-side, button")) return;
+      activate(e.target);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return hold(null);
+      const tr = e.target.closest?.("tr.src, .result tbody tr");
+      if (!tr) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate(e.target);
+      } else if ((e.key === "Delete" || e.key === "Backspace") && tr.dataset.k !== undefined) {
+        e.preventDefault();
+        res[Number(tr.dataset.k)] = { c: null, o: null };
+        changed();
+      }
+    });
+
+    // Drag and drop with a mouse, a finger or a pen
+    const setOver = (k, side, on) => {
+      if (k >= 0) $$(`tr[data-k="${k}"] td[data-side="${side}"]`, table).forEach(td => td.classList.toggle("over", on));
+    };
+    function ghostOf(item) {
+      const i = item.src ?? res[item.from][item.side];
+      const g = document.createElement("table");
+      g.className = "grid ghost";
+      g.innerHTML = `<tbody><tr>${TABLES[item.side].rows[i].map((v, k) =>
+        `<td style="width: ${widths[item.side][k]}px">${v === null ? NULL_HTML : esc(v)}</td>`).join("")}</tr></tbody>`;
+      return g;
+    }
+    root.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const item = sourceOf(e.target) ?? placedOf(e.target);
+      if (!item) return;
+      if (!widths.c.length) syncWidths();
+      e.target.setPointerCapture?.(e.pointerId);
+      drag = { item, id: e.pointerId, x: e.clientX, y: e.clientY, over: -1 };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        hold(null);
+        drag.ghost = ghostOf(drag.item);
+        document.body.append(drag.ghost);
+        table.classList.add(drag.item.side === "c" ? "drop-c" : "drop-o");
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const tr = document.elementFromPoint(e.clientX, e.clientY)?.closest(".result tbody tr");
+      const k = tr ? Number(tr.dataset.k) : -1;
+      if (k !== drag.over) {
+        setOver(drag.over, drag.item.side, false);
+        setOver(k, drag.item.side, true);
+        drag.over = k;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { item, ghost, over } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event picks the row up
+      ghost.remove();
+      table.classList.remove("drop-c", "drop-o");
+      setOver(over, item.side, false);
+      dragEnd = performance.now();
+      if (cancelled) return;
+      if (over >= 0) put(item, over);
+      else if (item.from !== undefined) { // dragged out of the result: taken out
+        res[item.from][item.side] = null;
+        changed();
+      }
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+
+    // Check: each pair of rows must match on customer_id, and the pairs must be the ones the query returns
+    function check(showing) {
+      if (res.every(r => r.c === null && r.o === null)) return ui.status("Drag rows into the result first.");
+      const left = JOIN.map(([i, j]) => `${i}:${j}`); // the pairs not found yet
+      const notes = [];
+      let right = 0;
+      marks = res.map((r, k) => {
+        if (r.c === null && r.o === null) return "";
+        if (r.c === null || r.o === null) {
+          notes.push(`Row ${k + 1} has a row from one table only. Every row of an inner join is a row of <code>bi.Customer</code> and a row of <code>bi.Orders</code> put together.`);
+          return "bad";
+        }
+        const at = left.indexOf(`${r.c}:${r.o}`);
+        if (at >= 0) {
+          left.splice(at, 1);
+          right++;
+          return "ok";
+        }
+        const [cid, name] = CUSTOMER.rows[r.c], [oid, ocid] = ORDERS.rows[r.o];
+        notes.push(ocid === null
+          ? `Row ${k + 1}: order ${oid} has no customer (its <code>customer_id</code> is NULL). NULL is not equal to anything, so the order is not in the result.`
+          : cid !== ocid
+            ? `Row ${k + 1}: ${name} has <code>customer_id</code> ${cid}, and order ${oid} has ${ocid}. <code>c.customer_id = o.customer_id</code> is false, so these rows do not go together.`
+            : `Row ${k + 1}: ${name} and order ${oid} are in another row already. Each pair of rows that match is in the result once.`);
+        return "bad";
+      });
+      if (left.length) {
+        notes.push(`${left.length === 1 ? "A row is" : `${left.length} rows are`} missing. Find every pair of rows with the same <code>customer_id</code>: a customer can have more than one order.`);
+      }
+      render();
+      const all = !notes.length;
+      const shown = notes.length > 4 ? [...notes.slice(0, 4), `… and ${notes.length - 4} more.`] : notes;
+      ui.show(all, all ? (showing ? "The answer" : `Right: the query returns these ${JOIN.length} rows`) :
+        `${right} of your rows ${right === 1 ? "is" : "are"} right`, shown, `
+        <p>The query puts a row of <code>bi.Customer</code> and a row of <code>bi.Orders</code> together when <code>c.customer_id = o.customer_id</code>:</p>
+        <ul>
+          <li>Sofie (3) has two orders, so she is in two rows.</li>
+          <li>Lars (2) and Ida (5) have no orders, so they are not in the result.</li>
+          <li>Order 104 has no customer: NULL is not equal to anything, so the order is not in the result either.</li>
+        </ul>
+        <p>The rows can come in any order: without <code>order by</code>, PostgreSQL decides.</p>`);
+    }
+    const ui = controls($(".area-side", root), {
+      check: () => check(false),
+      answer() {
+        res.forEach((r, k) => { [r.c, r.o] = JOIN[k] ?? [null, null]; });
+        held = null;
+        check(true);
+      },
+      reset() {
+        res.forEach(r => { r.c = r.o = null; });
+        changed();
+      },
+    });
+    render();
+  }
+
+  // ---------- inner-join-2: one more join, to bi.Product ----------
+  function innerJoin2(root) {
+    const step1 = JOIN.map(([i, j]) => [...CUSTOMER.rows[i], ...ORDERS.rows[j]]);
+    const rows = JOIN.map(([i, j]) => {
+      const [, name, city] = CUSTOMER.rows[i], [orderId, , productId] = ORDERS.rows[j], [, product, price] = productRow(productId);
+      return [name, city, orderId, product, price];
+    });
+    const COLS = [["customer", "str"], ["city", "str"], ["order_id", "num"], ["product", "str"], ["price", "num"]];
+    // The names to choose from for each column: the right one, the one without the alias, and the one with the table
+    const NAMES = [["customer_name", "customer", "c.customer_name"], ["c.city", "city"], ["order_id", "o.order_id"],
+      ["p.product_name", "product_name", "product"], ["price", "p.price"]];
+    const VALUES = [CUSTOMER.rows.map(r => r[1]), CITIES, null, PRODUCT.rows.map(r => r[1]), PRODUCT.rows.map(r => r[2]).sort((a, b) => a - b)];
+    // The cells to choose, by order_id: the indexes of their columns
+    const ASK = { 101: [3], 102: [0, 4], 103: [3], 105: [1, 3], 106: [4] };
+
+    root.innerHTML = `
+      <p class="intro">One more join: step 2 joins the result of step 1 (the previous slide) with <code>bi.Product</code>. Choose the column names and the missing values.</p>
+      <div class="layout l-steps">
+        <div class="area-a">${gridHtml({
+          title: "Step 1 <small>bi.Customer inner join bi.Orders: the result from the previous slide</small>",
+          cols: [["customer_id", "num"], ["customer_name", "str"], ["city", "str"], ["order_id", "num"], ["customer_id", "num"], ["product_id", "num"]],
+          rows: step1,
+          groups: [{ label: "c: bi.Customer", span: 3 }, { label: "o: bi.Orders", span: 3 }],
+        })}</div>
+        <div class="area-b">${gridHtml({ title: "bi.Product", cols: PRODUCT.cols, rows: PRODUCT.rows })}</div>
+        <div class="area-res">${gridHtml({
+          title: "Result",
+          cols: COLS,
+          rows,
+          head: (c, k) => `<span class="${c[1] === "str" ? "t-str" : "t-num"}">${selectHtml(c[0], NAMES[k], `Name of column ${k + 1}`)}</span>`,
+          cell: (v, i, k) => ((ASK[rows[i][2]] ?? []).includes(k)
+            ? selectHtml(v, VALUES[k], `Column ${k + 1} in the row of order ${rows[i][2]}`) : esc(v)),
+        })}<div class="controls" style="margin-top: 12px;"></div></div>
+        <div class="area-sql"><p class="label">SQL query</p>${sqlHtml([
+          "select c.customer_name as customer,",
+          "       c.city,",
+          "       o.order_id,",
+          "       p.product_name as product,",
+          "       p.price",
+          { text: "from bi.Customer as c", cls: "s1", tag: "step 1" },
+          { text: "inner join", cls: "s1" },
+          { text: "bi.Orders as o", cls: "s1" },
+          { text: "on c.customer_id = o.customer_id", cls: "s1" },
+          { text: "inner join", cls: "s2", tag: "step 2" },
+          { text: "bi.Product as p", cls: "s2" },
+          { text: "on o.product_id = p.product_id;", cls: "s2" },
+        ])}</div>
+      </div>`;
+    const box = $(".controls", root);
+    let api;
+    const ui = controls(box, { check: () => api.check(), answer: () => api.answer(), reset: () => api.reset() });
+    api = dropdowns($(".area-res", root), ui, `
+      <ul>
+        <li><b>The values:</b> step 2 looks up the <code>product_id</code> of each row of step 1 in <code>bi.Product</code>. The French press is in two rows (orders 102 and 105), the mug and the grinder in none: no order has them.</li>
+        <li><b>The names:</b> <code>as customer</code> and <code>as product</code> rename those columns. The others keep their own names: <code>c.</code>, <code>o.</code> and <code>p.</code> only say which table a column comes from.</li>
+      </ul>`);
+  }
+
+  // ---------- inner-join-3: fill in the blanks ----------
+  function innerJoin3(root) {
+    const rows = ORDERS.rows.map(([orderId, , productId]) => [orderId, ...productRow(productId).slice(1)]);
+    const BLANKS = {
+      col: {
+        w: 14, label: "the column of p", accept: ["product_name"], show: "product_name",
+        why: "Which column of <code>bi.Product</code> holds the names in the column product?",
+        hints: { product: "<code>bi.Product</code> has no column called product: product is its name in the result." },
+      },
+      alias: {
+        w: 14, label: "the column alias", accept: ["product", "\"product\""], show: "product",
+        why: "The alias is the name of the column in the result: look at the result table.",
+        hints: { product_name: "Then the result would call the column product_name, but it calls it product." },
+      },
+      o: {
+        w: 5, label: "the alias of bi.Orders", accept: ["o"], show: "o",
+        why: "The select list writes <code>o.order_id</code>, so bi.Orders needs the alias that is used there.",
+        hints: { orders: "Here comes the alias that the select list uses, not the name of the table.", "bi.orders": "Here comes the alias that the select list uses, not the name of the table." },
+      },
+      table: {
+        w: 10, label: "the table", accept: ["product"], show: "Product",
+        why: "Which table has the columns <code>product_name</code> and <code>price</code>?",
+        hints: { p: "<code>p</code> is the alias that comes after <code>as</code>. Before it comes the table." },
+      },
+      on: {
+        w: 15, label: "the join condition", accept: ["p.product_id"], show: "p.product_id",
+        why: "The condition connects the foreign key <code>o.product_id</code> to the primary key of <code>bi.Product</code>, written with its alias.",
+        hints: {
+          product_id: "<code>product_id</code> alone is ambiguous: both tables have a column with that name, so PostgreSQL stops with an error. Write the alias in front.",
+          "o.product_id": "That compares <code>o.product_id</code> with itself, which is true for every order and product: each order would get all six products.",
+        },
+      },
+    };
+    root.innerHTML = `
+      <p class="intro">Fill in the blanks, so that the query returns the result table. Type in the boxes, and press Enter or <b>Check</b>.</p>
+      <div class="layout l-cloze">
+        <div class="area-a">${gridHtml({ title: "bi.Orders", cols: ORDERS.cols, rows: ORDERS.rows })}</div>
+        <div class="area-b">${gridHtml({ title: "bi.Product", cols: PRODUCT.cols, rows: PRODUCT.rows })}</div>
+        <div class="area-res">${gridHtml({ title: "Result", cols: [["order_id", "num"], ["product", "str"], ["price", "num"]], rows })}</div>
+        <div class="area-sql"><p class="label">SQL query</p>${sqlHtml([
+          "select o.order_id,",
+          "       p.[[col]] as [[alias]],",
+          "       p.price",
+          "from bi.Orders as [[o]]",
+          "inner join",
+          "bi.[[table]] as p",
+          "on o.product_id = [[on]];",
+        ], BLANKS)}</div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = controls($(".area-side", root), { check: () => api.check(), answer: () => api.answer(), reset: () => api.reset() });
+    api = typedBlanks($(".area-sql", root), ui, BLANKS, `
+      <p>The select list uses the aliases <code>o</code> and <code>p</code>, so <code>from</code> and <code>join</code> must give them. The result calls the column product, so <code>product_name</code> gets the alias <code>product</code>. The join condition connects the foreign key <code>o.product_id</code> to the primary key <code>p.product_id</code>.</p>
+      <p>Order 104 is in this result: it has a product. It was not in the first exercise, because it has no customer.</p>`);
+  }
+
+  // ---------- left-join and right-join: where do the NULLs go? ----------
+  function outerJoin(root, kind) {
+    const COLS = [["customer", "str"], ["city", "str"], ["order_id", "num"], ["product_id", "num"]];
+    const customersWithout = CUSTOMER.rows.filter((c, i) => !JOIN.some(([ci]) => ci === i)); // Lars and Ida
+    const rows = kind === "left"
+      // every customer: the pairs of the inner join, then the customers without orders (PostgreSQL's order)
+      ? [...JOIN.map(([i, j]) => [CUSTOMER.rows[i][1], CUSTOMER.rows[i][2], ORDERS.rows[j][0], ORDERS.rows[j][2]]),
+        ...customersWithout.map(c => [c[1], c[2], null, null])]
+      // every order, in the order of bi.Orders
+      : ORDERS.rows.map(([orderId, customerId, productId]) => {
+        const c = customerRow(customerId);
+        return [c?.[1] ?? null, c?.[2] ?? null, orderId, productId];
+      });
+    const VALUES = [[null, ...CUSTOMER.rows.map(r => r[1])], [null, ...CITIES], [null, ...ORDERS.rows.map(r => r[0])], [null, ...PRODUCT.rows.map(r => r[0])]];
+    // The cells to choose, by row (0-based): the indexes of their columns
+    const ASK = kind === "left"
+      ? { 1: [3], 3: [0], 4: [1], 5: [2, 3], 6: [0, 2, 3] }
+      : { 0: [0], 1: [1], 3: [0, 1], 4: [1], 5: [0] };
+    const other = kind === "left" ? "right" : "left";
+
+    root.innerHTML = `
+      <p class="intro">${kind === "left"
+        ? "Choose the missing values of the result. Some of them are NULL: which ones?"
+        : "The same query, but with <code>right join</code> instead of <code>left join</code>. Choose the missing values of the result. Where are the NULLs now?"}</p>
+      <div class="layout l-two-tables">
+        <div class="area-a">${gridHtml({ title: "bi.Customer", cols: CUSTOMER.cols, rows: CUSTOMER.rows })}</div>
+        <div class="area-b">${gridHtml({ title: "bi.Orders", cols: ORDERS.cols, rows: ORDERS.rows })}</div>
+        <div class="area-sql"><p class="label">SQL query</p>${sqlHtml([
+          "select c.customer_name as customer,",
+          "       c.city,",
+          "       o.order_id,",
+          "       o.product_id",
+          "from bi.Customer as c",
+          kind === "left" ? "left join" : { text: "right join", cls: "s2", tag: `was ${other} join` },
+          "bi.Orders as o",
+          "on c.customer_id = o.customer_id;",
+        ])}</div>
+        <div class="area-res">${gridHtml({
+          title: "Result",
+          cols: COLS,
+          rows,
+          groups: [{ label: "from bi.Customer (c)", span: 2 }, { label: "from bi.Orders (o)", span: 2 }],
+          cell: (v, i, k) => ((ASK[i] ?? []).includes(k) ? selectHtml(v, VALUES[k], `${COLS[k][0]} in row ${i + 1}`) : (v === null ? NULL_HTML : esc(v))),
+        })}</div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = controls($(".area-side", root), { check: () => api.check(), answer: () => api.answer(), reset: () => api.reset() });
+    api = dropdowns($(".area-res", root), ui, kind === "left" ? `
+      <p>A left join keeps every row of the left table, <code>bi.Customer</code>. Lars and Ida have no orders, so in their rows the columns from <code>bi.Orders</code>, <code>order_id</code> and <code>product_id</code>, are NULL.</p>
+      <p>Order 104 is not in the result: it has no customer. (PostgreSQL returns the customers without orders last: without <code>order by</code>, the order of the rows can differ.)</p>` : `
+      <p>A right join keeps every row of the right table, <code>bi.Orders</code>. Order 104 has no customer, so in its row the columns from <code>bi.Customer</code>, <code>customer</code> and <code>city</code>, are NULL.</p>
+      <p>Lars and Ida are not in the result now: they have no orders. Compared with the left join, the NULLs have moved to the columns of the other table.</p>`);
+  }
+
+  // ---------- views: create a view, and use it ----------
+  // bi.Student and bi.Department are two of the tables for today; the view is the query of the slide
+  // "Inner Join - Alias II". PostgreSQL 14 returns the rows in this order.
+  function views(root) {
+    const VIEW = [["Birgit", "Economics and Business Economics", "Aarhus V"], ["Anders", "Computer Science", "Aarhus C"],
+      ["Pia", "Law", "Aarhus C"], ["Henrik", "Law", "Aarhus C"]];
+    const A = {
+      view: {
+        w: 6, label: "after create", accept: ["view"], show: "view",
+        why: "What do you create here?",
+        hints: { table: "<code>create table</code> makes a table that stores data. A view stores only the query." },
+      },
+      as: {
+        w: 4, label: "before the query", accept: ["as"], show: "as",
+        why: "The keyword before the query expression (the view definition), as on the slide <i>Creating a View</i>.",
+      },
+      student: {
+        w: 14, label: "the column alias", accept: ["student", "\"student\""], show: "student",
+        why: "The view's first column is called student: look at the table.",
+        hints: { student_name: "Then the view's column would be called student_name, but in the table it is called student." },
+      },
+    };
+    const B = {
+      student: {
+        w: 15, label: "the column", accept: ["student", "\"student\""], show: "student",
+        why: "Which name does the view give the students' names?",
+        hints: {
+          student_name: "The view has no column student_name: <code>as student</code> gave it the name student.",
+          "s.student_name": "<code>s</code> is an alias inside the view's definition, and this query does not know it. The view calls the column student.",
+          "s.student": "<code>s</code> is an alias inside the view's definition, and this query does not know it.",
+        },
+      },
+      view: {
+        w: 25, label: "after from", accept: ["bi.vw_student_department"], show: "bi.vw_student_department",
+        why: "Read from the view of exercise A, as if it were a table.",
+        hints: {
+          vw_student_department: "Without <code>bi.</code>, PostgreSQL looks for the view in the public schema. Write the schema too.",
+          "bi.student": "The columns student and location are in the view, not in <code>bi.Student</code>: read from the view.",
+          "bi.department": "The columns student and location are in the view, not in <code>bi.Department</code>: read from the view.",
+        },
+      },
+      location: {
+        w: 21, label: "the column in where", accept: ["location", "\"location\""], show: "location",
+        why: "Which column of the view holds Aarhus C?",
+        hints: {
+          department_location: "The view calls this column location (<code>as location</code>).",
+          "d.department_location": "<code>d</code> is only known inside the view's definition, and the view calls the column location.",
+        },
+      },
+    };
+    root.innerHTML = `
+      <div class="l-views">
+        <section class="panel" id="view-a">
+          <h2><span class="qnum">Exercise A</span>Create a view</h2>
+          <p class="task">Save the query from the slide <i>Inner Join - Alias II</i> as the view <code>bi.vw_student_department</code>, so that <code>select * from bi.vw_student_department;</code> returns this table:</p>
+          <div class="grid-wrap">${gridHtml({ cols: [["student", "str"], ["department", "str"], ["location", "str"]], rows: VIEW })}</div>
+          ${sqlHtml([
+            "create [[view]] bi.vw_student_department [[as]]",
+            "select s.student_name as [[student]],",
+            "       d.department_name as department,",
+            "       d.department_location as location",
+            "from bi.Student as s",
+            "inner join",
+            "bi.Department as d",
+            "on s.department_code = d.department_code;",
+          ], A)}
+          <div class="controls"></div>
+        </section>
+        <section class="panel" id="view-b">
+          <h2><span class="qnum">Exercise B</span>Use the view</h2>
+          <p class="task">Use the view from exercise A to find the students whose department is in Aarhus C, so the query returns this table:</p>
+          <div class="grid-wrap">${gridHtml({ cols: [["student", "str"], ["department", "str"]], rows: VIEW.filter(r => r[2] === "Aarhus C").map(r => r.slice(0, 2)) })}</div>
+          ${sqlHtml([
+            "select [[student]], department",
+            "from [[view]]",
+            "where [[location]] = 'Aarhus C';",
+          ], B)}
+          <div class="controls"></div>
+          <p class="note">You can also run both statements in your own database: <code>bi.Student</code> and <code>bi.Department</code> are two of the tables for today.</p>
+        </section>
+      </div>`;
+    for (const [id, blanks, explain] of [
+      ["view-a", A, "<p>A view stores the query, not the data: <code>create view</code>, the name, <code>as</code> and the query. The column aliases become the names of the view's columns.</p>"],
+      ["view-b", B, "<p>A view is used like a table, with its own column names: student and location, not <code>student_name</code> and <code>department_location</code>. The aliases <code>s</code> and <code>d</code> belong to the view's definition.</p>"],
+    ]) {
+      const panel = $(`#${id}`, root);
+      let api;
+      const ui = controls($(".controls", panel), { check: () => api.check(), answer: () => api.answer(), reset: () => api.reset() });
+      api = typedBlanks(panel, ui, blanks, explain);
+    }
+  }
+
+  // ---------- Which exercise ----------
+  const EXERCISES = {
+    "inner-join-1": innerJoin1,
+    "inner-join-2": innerJoin2,
+    "inner-join-3": innerJoin3,
+    "left-join": root => outerJoin(root, "left"),
+    "right-join": root => outerJoin(root, "right"),
+    views,
+  };
+  const embedded = window.parent !== window;
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const name = EXERCISES[window.name] ? window.name : EXERCISES[fromHash] ? fromHash : "inner-join-1";
+  const app = $("#app");
+  EXERCISES[name](app);
+
+  if (embedded) {
+    // In a reveal.js slide: pass the navigation keys on to the deck, so the arrow keys still move between slides
+    // after a click in here (but not while a dropdown or a blank has the focus, where they move the choice or the
+    // cursor)
+    const NEXT = ["ArrowRight", "ArrowDown", "PageDown"], PREV = ["ArrowLeft", "ArrowUp", "PageUp"];
+    window.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.target.closest?.("input, select, textarea")) return;
+      const method = NEXT.includes(e.key) ? "next" : PREV.includes(e.key) ? "prev" : null;
+      if (!method) return;
+      e.preventDefault();
+      window.parent.postMessage(JSON.stringify({ method, args: [] }), "*");
+    });
+  } else {
+    app.insertAdjacentHTML("beforeend", `<p class="pages">Exercises: ${Object.keys(EXERCISES).map(n => `<a href="#${n}">${n}</a>`).join("")}</p>`);
+    window.addEventListener("hashchange", () => location.reload());
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 464" width="470" height="464" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Set difference: the products on promotion (Promotion Coverage Facts) EXCEPT the products sold (Retail Sales Fact), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><clipPath id="sold"><circle cx="298" cy="212" r="120"/></clipPath></defs>
+<circle cx="172" cy="212" r="120" fill="#F2DCE7"/>
+<circle cx="172" cy="212" r="120" fill="#fff" clip-path="url(#sold)"/>
+<circle cx="172" cy="212" r="120" fill="none" stroke="#262626" stroke-width="1.6"/>
+<circle cx="298" cy="212" r="120" fill="none" stroke="#262626" stroke-width="1.6"/>
+<rect x="4" y="359" width="20" height="20" fill="#F2DCE7" stroke="#262626" stroke-width="1.2"/>
+<text x="4" y="26" font-size="21" font-weight="bold" text-anchor="start" textLength="201.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Products on promotion</text>
+<text x="4" y="50" font-size="18" text-anchor="start" textLength="201.5" lengthAdjust="spacingAndGlyphs" fill="#555">(Promotion Coverage Facts)</text>
+<text x="466" y="26" font-size="21" font-weight="bold" text-anchor="end" textLength="117.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Products sold</text>
+<text x="466" y="50" font-size="18" text-anchor="end" textLength="127.1" lengthAdjust="spacingAndGlyphs" fill="#555">(Retail Sales Fact)</text>
+<text x="115" y="206" font-size="21" font-weight="bold" text-anchor="middle" textLength="29.5" lengthAdjust="spacingAndGlyphs" fill="#903163">Tea</text>
+<text x="115" y="234" font-size="21" font-weight="bold" text-anchor="middle" textLength="34.4" lengthAdjust="spacingAndGlyphs" fill="#903163">Jam</text>
+<text x="235" y="206" font-size="21" text-anchor="middle" textLength="54.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Coffee</text>
+<text x="235" y="234" font-size="21" text-anchor="middle" textLength="45.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Pasta</text>
+<text x="355" y="206" font-size="21" text-anchor="middle" textLength="37.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Milk</text>
+<text x="355" y="234" font-size="21" text-anchor="middle" textLength="50" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Bread</text>
+<text x="34" y="376" font-size="21" text-anchor="start" textLength="120.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">On promotion</text>
+<text x="159.9" y="376" font-size="21" font-weight="bold" text-anchor="start" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">EXCEPT</text>
+<text x="229.4" y="376" font-size="21" text-anchor="start" textLength="35.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">sold</text>
+<text x="270" y="376" font-size="21" font-weight="bold" text-anchor="start" textLength="89.3" lengthAdjust="spacingAndGlyphs" fill="#903163">= Tea, Jam</text>
+<text x="4" y="410" font-size="18" text-anchor="start" textLength="396.4" lengthAdjust="spacingAndGlyphs" fill="#333">We sold coffee and pasta (on promotion) and milk and</text>
+<text x="4" y="433" font-size="18" text-anchor="start" textLength="393.9" lengthAdjust="spacingAndGlyphs" fill="#333">bread (not on promotion). The set difference finds tea</text>
+<text x="4" y="456" font-size="18" text-anchor="start" textLength="269.9" lengthAdjust="spacingAndGlyphs" fill="#333">and jam: on promotion, but not sold.</text>
+</svg>

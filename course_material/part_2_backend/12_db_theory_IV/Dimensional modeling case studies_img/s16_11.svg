@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1484 332" width="1484" height="332" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- The value chain of the retailer (The Data Warehouse Toolkit, chapter 4) for the DVBI deck "Dimensional modeling case studies": six steps in a row, in a warehouse panel and a store panel, with an arrow from below to each step (snapshots). -->
+<defs>
+<marker id="flow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#262626"/></marker>
+<marker id="snap" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4D1434"/></marker>
+</defs>
+<rect x="0" y="0" width="722" height="268" rx="14" fill="#F7ECF1"/>
+<text x="24" y="52" font-size="28" font-weight="bold" textLength="193.4" lengthAdjust="spacingAndGlyphs" fill="#903163">Warehouse level</text>
+<rect x="762" y="0" width="722" height="268" rx="14" fill="#ECEFF2"/>
+<text x="786" y="52" font-size="28" font-weight="bold" textLength="122.6" lengthAdjust="spacingAndGlyphs" fill="#4F5A63">Store level</text>
+<g stroke="#4D1434" stroke-width="2" fill="none">
+<line x1="122" y1="300" x2="1362" y2="300"/>
+<line x1="122" y1="300" x2="122" y2="223" marker-end="url(#snap)"/>
+<line x1="361" y1="300" x2="361" y2="223" marker-end="url(#snap)"/>
+<line x1="600" y1="300" x2="600" y2="223" marker-end="url(#snap)"/>
+<line x1="884" y1="300" x2="884" y2="223" marker-end="url(#snap)"/>
+<line x1="1123" y1="300" x2="1123" y2="223" marker-end="url(#snap)"/>
+<line x1="1362" y1="300" x2="1362" y2="223" marker-end="url(#snap)"/>
+<line x1="742" y1="300" x2="742" y2="330"/>
+</g>
+<line x1="220" y1="158" x2="262" y2="158" stroke="#262626" stroke-width="1.6" marker-end="url(#flow)"/>
+<line x1="459" y1="158" x2="501" y2="158" stroke="#262626" stroke-width="1.6" marker-end="url(#flow)"/>
+<line x1="698" y1="158" x2="785" y2="158" stroke="#262626" stroke-width="1.6" marker-end="url(#flow)"/>
+<line x1="982" y1="158" x2="1024" y2="158" stroke="#262626" stroke-width="1.6" marker-end="url(#flow)"/>
+<line x1="1221" y1="158" x2="1263" y2="158" stroke="#262626" stroke-width="1.6" marker-end="url(#flow)"/>
+<rect x="24" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="122" y="137.2" font-size="24" text-anchor="middle" textLength="143.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Issue Purchase</text>
+<text x="122" y="166.2" font-size="24" text-anchor="middle" textLength="82.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Order to</text>
+<text x="122" y="195.2" font-size="24" text-anchor="middle" textLength="134.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Manufacturer</text>
+<rect x="263" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="361" y="137.2" font-size="24" text-anchor="middle" textLength="74.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Receive</text>
+<text x="361" y="166.2" font-size="24" text-anchor="middle" textLength="111.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse</text>
+<text x="361" y="195.2" font-size="24" text-anchor="middle" textLength="95.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Deliveries</text>
+<rect x="502" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="600" y="137.2" font-size="24" text-anchor="middle" textLength="111.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse</text>
+<text x="600" y="166.2" font-size="24" text-anchor="middle" textLength="76.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product</text>
+<text x="600" y="195.2" font-size="24" text-anchor="middle" textLength="93" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Inventory</text>
+<rect x="786" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="884" y="137.2" font-size="24" text-anchor="middle" textLength="74.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Receive</text>
+<text x="884" y="166.2" font-size="24" text-anchor="middle" textLength="51.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store</text>
+<text x="884" y="195.2" font-size="24" text-anchor="middle" textLength="95.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Deliveries</text>
+<rect x="1025" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="1123" y="137.2" font-size="24" text-anchor="middle" textLength="51.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store</text>
+<text x="1123" y="166.2" font-size="24" text-anchor="middle" textLength="76.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product</text>
+<text x="1123" y="195.2" font-size="24" text-anchor="middle" textLength="93" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Inventory</text>
+<rect x="1264" y="96" width="196" height="124" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<text x="1362" y="151.7" font-size="24" text-anchor="middle" textLength="54.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Retail</text>
+<text x="1362" y="180.7" font-size="24" text-anchor="middle" textLength="49.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Sales</text>
+</svg>

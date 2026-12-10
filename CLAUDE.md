@@ -1,0 +1,50 @@
+# Data Viz in BI: exam prep
+
+Goal: build cheatsheets for the exam from the course material. Keep token use low.
+
+## Layout
+- `course_material/part_1_visualization/`: Python, pandas, plotly and Dash. Weekly `concepts_demo.py` / `lab.py` / `solution.py`, plus `week40_mock_exams/` (build steps 01–07 for each mock exam).
+  - All CSVs are in `part_1_visualization/datasets/`. Scripts find them with `Path(__file__).resolve().parents[N] / "datasets"`, so they run from any working directory.
+- `course_material/part_2_backend/`: Docker, Git, SQL (PostgreSQL), dimensional modeling, APIs, scheduling, data integration. The lectures are Quarto reveal.js HTML decks of 4–9 MB.
+- `Course plan.pdf`, mock exam PDFs.
+
+## Reading lectures: NEVER read the .html files
+Every `X.html` has an extracted `X.md` next to it: slide titles, bullets, code, tables and image alt-text (which describes the diagrams).
+- To look at a specific diagram, open `X_img/sNN_k.png` (NN = slide number).
+- Interactive exercises are JS-rendered. The .md has a pointer plus the author's description, and the page is saved in `X_widgets/`.
+- To regenerate the .md files: `uv run tools/html_to_md.py [file.html]`
+
+## PDFs
+Every PDF has a `.txt` with its text next to it (`uv run tools/pdf_to_txt.py`). Read the .txt, not the PDF.
+
+## Exam (Thu 17 Dec 2026)
+4 hours, no generative AI, all other aids allowed, practical work (droplet, DBeaver, Positron).
+Q1 Docker 25% · Q2 SQL/dimensional modeling 25% · Q3 API+Git 20% · Q4 Dash dashboard 30%.
+Study on a Windows PC, exam on a Mac laptop. The user works in **Positron only** (no VS Code instructions).
+
+## Deliverables: keep `cheatsheets_and_exam_prep/` clean, one folder per exam question
+Only finished documents go there (one file per document; no .md/.html/.pdf copies of the same thing, no build files). The user must be able to tell from the folder name where to look for each exam question:
+- `Study plan.pdf` (top level): source `tools/docs_src/study_plan.html`, printed with headless Edge.
+- `0 Setup/`: `Environment guide.docx` (sources `tools/docs_src/env/`, "Guide N · …", sections "§M") + `check_env.py` (stdlib only; its `-> guide N §M` refs must match the guide sources).
+- `Q1 Docker/`: `Docker cheatsheet.docx` (sources `tools/docs_src/docker/`) + `Docker exercises.docx` (sources `tools/docs_src/docker_ex/`; answers in ch. 5, full cleanup in ch. 6).
+- `Q2 SQL and dimensional modeling/`: `Dimensional modeling cheatsheet.docx` (sources `tools/docs_src/dimmod/`) + `Dimensional modeling exercises.docx` (sources `tools/docs_src/dimmod_ex/`; 15 exercises, answers ch. 6, cleanup ch. 7 = `drop schema ex_dm cascade`). Also `SQL cheatsheet.docx` (sources `tools/docs_src/sql/`, 6 ch.) + `SQL exercises.docx` (sources `tools/docs_src/sql_ex/`; 16 exercises on the DiceDen shop in schema `ex_sql`, done in order because they change the data; answers ch. 6 with tested results, cleanup ch. 7 = `drop schema ex_sql cascade`). The examples avoid the mock's BeanBar case (kept cold for Day 5). The droplet's Postgres has no dvdrental database, so exercises build their own data.
+- `Q3 API and Git/`: `API and Git cheatsheet.docx` (sources `tools/docs_src/apigit/`, 6 ch.: overview, API, uv, Git, cron+ETL, templates + model answers) + `API and Git exercises.docx` (sources `tools/docs_src/apigit_ex/`; 12 exercises in `/root/ex/ex-api` with the course API's `/fib`, `/responses`, `/lm`; a bare repo `/root/ex/ex-remote.git` + clone `ex-bob` stand in for GitHub; answers ch. 5 with tested output, cleanup ch. 6 = restore crontab backup, `drop schema ex_api`, `rm -rf /root/ex`). Mock Q3's endpoints and repo are deliberately not used (kept cold). Course API facts (tested): bad/missing key → 500, wrong param → 400, wrong path/method → 404.
+- Next to come: `Q4 Dash dashboard/` (same pattern: cheatsheet + exercises with answers).
+- The builder has no nested lists: write sub-items as `- a) …` bullets, trees as tables.
+
+Build any of them: `uv run tools/build_docx.py <folder name under tools/docs_src, e.g. dimmod> "cheatsheets_and_exam_prep/<Qn folder>/<name>.docx" "<title>"` (one .md = one chapter, `# N · …` headings). To check the layout, export to PDF through Word COM into the scratchpad.
+Exercises on the droplet: every resource gets the prefix `ex-`, all files go in `/root/ex`, `/root/dvbi` is never touched, and each exercise doc ends with a cleanup that returns the droplet to its earlier state (2 GB RAM, so keep exercises small). Never `docker volume prune`.
+
+## Progress (keep up to date: update at the end of every session)
+Day numbers follow `Study plan.pdf` (replanned 6 Dec: 3–4 h weekdays, 6–8 h weekends; Days 7+8 on Sat 12, the simulation on Sun 13, Day 10 = Mon+Tue buffer; from Day 3 on, exercise docs have a core set of ~2 h + extra). When a day is done, also mark it in `tools/docs_src/study_plan.html` (the `.done` badge + `isdone` class, as on Day 1) and reprint the PDF.
+- **Done:** Day 1, setup on the PC (6 Dec). The checker gives 27 passed, 0 failed; the user confirmed Positron Remote-SSH, DBeaver and Dash on :8050.
+- **Done:** Day 2, Docker (7 Dec): all 14 exercises + mock Q1 ("relatively easy after the exercises"). Droplet cleaned and verified: only dash/python/postgres, their 3 images, networks bridge/host/none/dvbi_network, volumes app_data/data/postgres_data.
+- **Done:** Day 3, dimensional modeling (9 Dec). The user chose to rely on the cheatsheet rather than do the exercises (the topic is theoretical, and it was a small part of the mock). Cheatsheet ch. 6 now has one complete Q2 script to copy and adapt (LeafLine: star schema + SCD2 + move + new sale + as-was/as-is; fact inserts look up keys through a `values` list joined on the date range), tested in a throwaway container: as was Aarhus C 40 / Brabrand 105 / Hasselager 80 / Viby 270. The 15 exercises stay as an optional resource.
+- **Done:** Day 4, SQL (9 Dec): exercises 1–13 + 16; skipped 14 (trigger) and 15 (index) by choice, relying on the cheatsheet. Exercise 2i/7 were made explicit about deleting order 107 (inserted by 2g) after it broke ex. 7 for the user. Not confirmed: whether the ex_sql cleanup was run and whether the dimmod ch. 6 script was run once in DBeaver.
+- **Done:** Day 5, mock Q2 (9 Dec, 58 min, rated ~70–75%): SCD2/move/as-was correct; lost points on no dim_date, wrong 2.3 date, vague 2.1a, wrong schema name, no `;`/column lists. Three errors from it added to the SQL cheatsheet error table.
+- **Next:** Day 6 (user plans Thu 10 Dec): Q3 cheatsheet + exercises are built and tested; the user does exercises core 1–9, then mock Q3 (cold). When done: mark Day 6 in the study plan.
+- **Open:** the Mac laptop test is still to do (Day 9 + Day 11). An optional real DB login check in check_env.py (`docker exec postgres psql -c "SELECT 1"`) was declined for now. Droplet image state before the exercises: dash:1.1.0, postgres:latest, python:1.0.0 (the compose file still uses python:1.0.0).
+
+## Environment
+uv project at the root (Python 3.15, pandas, plotly, dash, dash-bootstrap-components, requests; dev: bs4, lxml, pypdf, python-docx, markdown).
+Run a script with `uv run path/to/script.py`. Droplet: SSH alias `dvbi` (root, project in `/root/dvbi`).

@@ -1,0 +1,434 @@
+--- page 1 ---
+Advanced Python —
+Classes & Type Hints
+Data & Visualization in BI — Week 39, session 2
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+Beyond the dashboard
+2
+
+--- page 3 ---
+Why now?
+You’ve built something real. These last two sessions add the transferable Python the rest of the programme
+runs on — not needed to make a Dash app, but everywhere downstream (machine learning, deployment &
+forecasting, orchestration).
+Today: classes and type hints.
+1. Author a class — attributes, __init__, methods — and use its objects.
+2. Annotate functions and classes with type hints (list[float], X | None).
+3. Refactor a loose script into a class with type hints, and move the class into its own module — the same
+file=module idea from w37-1, now applied to a class.
+Reading: Lutz, ch. 26–27 (OOP basics) — recommended.
+3
+
+--- page 4 ---
+You already use objects
+This isn’t new — you’ve used objects all course. Every one bundles data with methods:
+Today you learn to write your own. A class is the blueprint; an object (or instance) is a thing built from it.
+df.groupby("region")     # a DataFrame object — .groupby is its method1
+fig.show()               # a plotly Figure object — .show is its method2
+"east".upper()           # even a str is an object3
+4
+
+--- page 5 ---
+Part 1 — Classes
+5
+
+--- page 6 ---
+The problem a class solves
+Related data and the functions that act on it drift apart. Here the region name and its revenue are two loose
+variables, and every function re-takes them:
+A class bundles the data and its behaviour into one thing.
+region = "East"1
+revenue = [51.0, 48.5, 60.2, 47.1]2
+3
+def total(rev): return sum(rev)4
+def average(rev): return sum(rev) / len(rev)5
+6
+print(total(revenue), round(average(revenue), 1))7
+206.8 51.7
+6
+
+--- page 7 ---
+Defining a class
+__init__ runs when you create an instance; it sets up the object’s attributes.
+self is the object itself — how a method reaches its own data (self.revenue).
+Methods can call other methods via self (self.total()).
+class RegionReport:1
+    def __init__(self, region, revenue):   # the "constructor"2
+        self.region = region               # store data ON the object3
+        self.revenue = revenue4
+5
+    def total(self):                       # a method: a function on the object6
+        return sum(self.revenue)7
+8
+    def average(self):9
+        return self.total() / len(self.revenue)10
+7
+
+--- page 8 ---
+Using the object
+Create an instance by calling the class; then use its attributes and methods with .:
+east and west are independent — each carries its own data. That’s the point: one blueprint, many self-
+contained objects.
+east = RegionReport("East", [51.0, 48.5, 60.2, 47.1])   # __init__ runs here1
+2
+print(east.region)              # attribute access3
+print(east.total())             # method call4
+print(round(east.average(), 1))5
+6
+west = RegionReport("West", [22.0, 19.4, 25.1])          # a second, independent object7
+print(west.region, round(west.average(), 1))8
+East
+206.8
+51.7
+West 22.2
+8
+
+--- page 9 ---
+Why this shape matters downstream
+The “object bundles state + methods” pattern is everywhere you’re headed:
+Later course The object Its methods
+Machine learning a model (LinearRegression()) .fit(X, y), .predict(X)
+Deployment a pydantic model / FastAPI app validation, .dict()
+Orchestration a Dagster resource .setup, config
+model.fit(...).predict(...) is exactly east.total() — a method using the object’s own state. Learn
+the shape now; you’ll meet it constantly.
+9
+
+--- page 10 ---
+Part 2 — Type hints
+10
+
+--- page 11 ---
+Say what goes in and out
+A type hint annotates what a function expects and returns. It’s documentation Python (and your editor) can
+read:
+revenue: list[float] — the parameter is a list of floats.
+-> float — the function returns a float.
+Positron uses these to autocomplete and warn you before you run — fewer TypeErrors.
+def average(revenue: list[float]) -> float:1
+    return sum(revenue) / len(revenue)2
+3
+print(average([51.0, 48.5, 60.2]))4
+53.23333333333333
+11
+
+--- page 12 ---
+The basic vocabulary
+Combine them for containers of containers: list[dict[str, float]]. Annotate a variable, a parameter, or
+a return type — same syntax.
+name: str1
+count: int2
+price: float3
+active: bool4
+revenue: list[float]          # a list of floats5
+targets: dict[str, int]       # keys are str, values are int6
+point: tuple[float, float]    # a fixed-size pair7
+12
+
+--- page 13 ---
+Optional values: X | None
+When something might be missing, its type is “an X, or None”:
+-> str | None tells the reader: handle the None case. This is the same idea as FastAPI/pydantic optional
+fields you’ll meet in deployment.
+def find_manager(region: str) -> str | None:1
+    managers = {"East": "Mette", "West": "Jonas"}2
+    return managers.get(region)      # returns None if the key is absent3
+4
+print(find_manager("East"))5
+print(find_manager("Nowhere"))       # None6
+Mette
+None
+13
+
+--- page 14 ---
+Hints don’t enforce — they inform
+Important: Python does not check types at runtime. A hint is a promise, not a guard:
+Hints power editor autocomplete/warnings and tools (type checkers like mypy — awareness only, not used
+here).
+They make code readable and are required by frameworks like pydantic and FastAPI to validate data.
+That’s why we learn them now.
+def average(revenue: list[float]) -> float:1
+    return sum(revenue) / len(revenue)2
+3
+print(average([1, 2, 3]))     # ints, not floats — runs anyway4
+2.0
+14
+
+--- page 15 ---
+Typing a class
+Annotate __init__‘s parameters and the methods’ returns:
+__init__ returns nothing → -> None. Now the class documents itself: a RegionReport needs a str and a
+list[float], and its methods hand back floats.
+class RegionReport:1
+    def __init__(self, region: str, revenue: list[float]) -> None:2
+        self.region = region3
+        self.revenue = revenue4
+5
+    def total(self) -> float:6
+        return sum(self.revenue)7
+8
+    def average(self) -> float:9
+        return self.total() / len(self.revenue)10
+15
+
+--- page 16 ---
+Part 3 — Refactor
+16
+
+--- page 17 ---
+Before: a loose script
+Parallel data and free functions — workable, but the data and behaviour aren’t connected, and nothing says
+what the types are:
+regions  = ["East", "West"]1
+revenues = [[51.0, 48.5, 60.2], [22.0, 19.4, 25.1]]2
+3
+def total(rev): return sum(rev)4
+def classify(rev):5
+    avg = sum(rev) / len(rev)6
+    return "high" if avg >= 50 else "low"7
+8
+for name, rev in zip(regions, revenues):9
+    print(name, total(rev), classify(rev))10
+17
+
+--- page 18 ---
+After: a class with type hints
+Data and behaviour travel together; the types are self-documenting; each report is a tidy object. That’s the
+refactor you’ll do in the lab.
+class RegionReport:1
+    def __init__(self, region: str, revenue: list[float]) -> None:2
+        self.region = region3
+        self.revenue = revenue4
+5
+    def total(self) -> float:6
+        return sum(self.revenue)7
+8
+    def classify(self) -> str:9
+        return "high" if self.average() >= 50 else "low"10
+11
+    def average(self) -> float:12
+        return self.total() / len(self.revenue)13
+14
+reports = [RegionReport("East", [51.0, 48.5, 60.2]),15
+           RegionReport("West", [22.0, 19.4, 25.1])]16
+17
+for r in reports:18
+    print(r.region, r.total(), r.classify())19
+18
+
+--- page 19 ---
+Part 4 — A class in its own
+module
+19
+
+--- page 20 ---
+Remember w37-1?
+Back in w37-1 you moved a function into its own file and imported it:
+Nothing about that idea was function-specific. A .py file is a module of names — and a class is just a name,
+like a function is. The same move works unchanged.
+# --- greeting.py ---1
+def greet(name):2
+    return f"Hello, {name}!"3
+4
+# --- main.py, same folder ---5
+from greeting import greet6
+print(greet("Aarhus"))7
+20
+
+--- page 21 ---
+Same move, now with a class
+from region_report import RegionReport — the file name (region_report, without .py) becomes the
+module name; the class name is just another thing it exports.
+Nothing new to learn about imports — you already know this from w37-1. What’s new is only that a class
+can be the thing you move.
+# --- region_report.py ---1
+class RegionReport:2
+    def __init__(self, region: str, revenue: list[float]) -> None:3
+        self.region = region4
+        self.revenue = revenue5
+6
+    def total(self) -> float:7
+        return sum(self.revenue)8
+9
+    def average(self) -> float:10
+        return self.total() / len(self.revenue)11
+12
+    def classify(self) -> str:13
+        return "high" if self.average() >= 50 else "low"14
+# --- main.py, same folder ---1
+from region_report import RegionReport2
+3
+east = RegionReport("East", [51.0, 48.5, 60.2, 47.1])4
+print(east.region, east.total(), east.classify())5
+21
+
+--- page 22 ---
+Why bother?
+The class is now reusable from any script in the folder — a plotting script, an analysis notebook, a Dash app —
+all from region_report import RegionReport, no copy-pasting the class definition around. This is the
+“notebook -> script -> module” progression from w37-1, now applied to a class; a full multi-file package is
+out of scope for this course (see the PYMODULES reading if you want to go further).
+22
+
+--- page 23 ---
+Putting it all together
+A class, in one place — attributes, methods, type hints, and docstrings:
+A docstring ("""...""", right under def/class) documents what it does, for humans and tools (help(),
+your editor’s hover). A type hint documents what types flow in/out, for editors and type checkers. Neither is
+enforced at runtime — both are promises to the reader.
+Same three ingredients as every function since w37-1 (name, params, docstring) — now bundled with self
+and state.
+class RegionReport:1
+    """Revenue summary for one sales region."""2
+3
+    def __init__(self, region: str, revenue: list[float]) -> None:4
+        """Store the region name and its per-period revenue figures."""5
+        self.region = region6
+        self.revenue = revenue7
+8
+    def total(self) -> float:9
+        """Return the summed revenue."""10
+        return sum(self.revenue)11
+12
+    def average(self) -> float:13
+        """Return the mean revenue per period."""14
+        return self.total() / len(self.revenue)15
+east = RegionReport("East", [51.0, 48.5, 60.2, 47.1])1
+print(east.total(), round(east.average(), 1))2
+print(RegionReport.average.__doc__)   # docstrings are inspectable at runtime, via help() too3
+206.8 51.7
+Return the mean revenue per period.
+23
+
+--- page 24 ---
+Going deeper: inheritance
+A subclass reuses a class’s __init__/methods and can override just the piece that differs — useful when one
+thing is “a more specific version of” another:
+class TargetedRegionReport(RegionReport):1
+    """A RegionReport that also tracks a revenue target."""2
+3
+    def __init__(self, region: str, revenue: list[float], target: float) -> None:4
+        super().__init__(region, revenue)   # OVERRIDE: extends the parent's __init__5
+        self.target = target6
+7
+    def status(self) -> str:                # a NEW method — the parent has no equivalent8
+        return "on target" if self.average() >= self.target else "below target"9
+east = TargetedRegionReport("East", [51.0, 48.5, 60.2, 47.1], target=55.0)1
+print(east.total(), east.status())        # total() is INHERITED unchanged from RegionReport2
+print(isinstance(east, RegionReport))     # True — a TargetedRegionReport IS a RegionReport3
+206.8 below target
+True
+24
+
+--- page 25 ---
+Reading the pieces
+class TargetedRegionReport(RegionReport): — the parenthesised name is the parent class; the
+subclass starts with everything the parent has.
+super().__init__(region, revenue) overrides __init__: it calls the parent’s version to do what it
+already knows how to do, then adds self.target.
+total()/average() are never redefined here, so they’re inherited unchanged; status() is a genuinely
+new method the parent doesn’t have.
+isinstance(east, RegionReport) is True — a subclass is a instance of its parent too. This is the reason
+ML estimators, Dagster resources, and Dash component classes are organised this way: code written for
+the parent keeps working for the subclass.
+Scope: one level of inheritance is as deep as this course goes. Multiple inheritance, ABCs/protocols, and
+dunder methods beyond __init__ are out of scope — see REALPY_OOP if you want to go further.
+25
+
+--- page 26 ---
+Aside: importing from another folder
+(awareness only)
+Not examined — just so you’re not stuck if you ever split a project across folders:
+Python only searches sys.path for modules — roughly: the running script’s own folder, plus installed
+packages. A class living in another folder is invisible until that folder is added to sys.path.
+Path(__file__).parent means “the folder this file is in”, so the path resolves correctly no matter which
+folder you run the script from.
+# analysis/report.py wants the class from ../shared/region_report.py1
+import sys2
+from pathlib import Path3
+4
+sys.path.append(str(Path(__file__).parent.parent / "shared"))5
+from region_report import RegionReport6
+26
+
+--- page 27 ---
+Aside: the “proper” way — a package
+The sys.path trick is a patch. The state-of-the-art answer is to make shared/ an importable package:
+__init__.py doesn’t need any code — an empty file is enough to make shared.region_report a valid
+dotted import path.
+shared is not a keyword — any folder name works (lib, data, utils, …), as long as it’s a valid Python
+identifier and doesn’t collide with a real package you also import (don’t call it json or pandas).
+shared/1
+├── __init__.py          # empty file — marks "shared" as an explicit, regular package2
+└── region_report.py3
+# now, from anywhere that has the PROJECT ROOT on sys.path:1
+from shared.region_report import RegionReport2
+27
+
+--- page 28 ---
+Aside: two more things worth knowing
+__init__.py isn’t strictly required any more: since Python 3.3, a folder without one can still work as a
+“namespace package”. It’s still the right default, though — it marks the folder as a normal, explicit package
+(avoids two same-named folders on sys.path silently merging into one) and gives you a place for package-
+level code (__all__, re-exports) if you ever need it.
+__init__.py alone does not fix the folder problem — you still need the project root (the folder
+containing shared/) on sys.path. In practice that happens by running the script with python -m 
+package.script from the root (not python script.py from inside a subfolder), or by the project being an
+installed/editable package (what uv/pip install -e . sets up).
+This is genuinely the “right” mechanism — but building a real installable project layout is a full topic of its
+own, cut from this course (see PYMODULES in the readings). Know the shape; the sys.path trick is your
+fallback until you need this for real.
+28
+
+--- page 29 ---
+Naming the style: OOP vs. functional
+(awareness)
+Today you authored your first class — this is object-oriented programming (OOP): bundling data (attributes)
+and the behavior that acts on it (methods) into one object.
+You’ve actually been using objects since w36-2 — a DataFrame, a Plotly Figure, are all objects with attributes
+and methods (df.columns, fig.show()). What’s new today isn’t objects; it’s writing the class block that
+defines one. The style distinction is about how your own code was organised: w36-2–w37-2 you wrote
+functional/procedural code — plain functions taking data in, returning a new result, no bundled state. Both
+styles coexist in the same codebase, even the same line: pd.merge(df1, df2) is a plain function call that
+takes and returns objects.
+This course stays at “author a simple class” depth — inheritance, dunder methods beyond __init__, and
+other OOP machinery are out of scope here. Just enough to recognise the shape when you meet it in pandas,
+scikit-learn’s estimators, or a Dagster resource.
+29
+
+--- page 30 ---
+Wrap-up
+30
+
+--- page 31 ---
+The lab
+Open lab.py and work through it top-to-bottom — a plain script, fill in the # TODO sections:
+1. Author a RegionReport class — __init__, attributes, methods — and use its objects.
+2. Add type hints to functions and to the class.
+3. Refactor a provided loose script into a class with type hints, then move that class into its own module
+(region_report.py) and import it back — the w37-1 pattern, applied to a class.
+solution.py is there — try each section yourself first.
+31
+
+--- page 32 ---
+Recap
+A class bundles data (attributes, set in __init__ via self) with behaviour (methods). Call the class to
+make an object; each object holds its own data.
+Type hints (list[float], str | None, -> float) document what goes in and out. They don’t enforce at
+runtime — they power editors, type checkers, and frameworks (pydantic/FastAPI).
+A class moves into its own module exactly like a function does (w37-1) — from region_report import 
+RegionReport. Same idea, one more kind of thing to move.
+The object-with-methods shape is what ML estimators, pydantic models and Dagster resources all use —
+you’ll reuse it constantly.
+32
+
+--- page 33 ---
+What’s next
+Next (w39-3): Review & Mock Exam — the last content session before the
+exam. Half review (pandas/plotly/Dash techniques that came up fast or not
+at all so far), half a teacher-led walkthrough of a full mock exam, sized to the
+real exam’s dashboard-building slice.
+33

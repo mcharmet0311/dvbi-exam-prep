@@ -1,0 +1,1382 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensional modeling quiz</title>
+<!-- Quiz for the students after Database Theory II (the deck "Dimensional modeling"): ten questions that the
+     script at the bottom checks in the browser, so the file works on its own, without a server or internet.
+     The answers are in the page (data-answer, data-accept, data-correct, and STAR_LINES in the script), so it
+     is a quiz for practice, not for grades. -->
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --slate: #969FA7;
+    --ink: #3D3D3D;
+    --rose: #F3EDF0;
+    --rose-line: #E4D6DD;
+    --line: #B9C0C6;
+    --muted: #737B82;
+    --ok: #2E7D4F;
+    --ok-bg: #E5F2EA;
+    --no: #C0392B;
+    --no-bg: #FBEAE8;
+    --mono: Consolas, "Cascadia Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: #fff; }
+  body {
+    margin: 0;
+    padding: 0 16px 60px;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+  code { padding: 0 0.25em; border-radius: 3px; background: var(--rose); color: var(--plum); font-family: var(--mono); font-size: 0.84em; }
+  a { color: var(--berry); }
+
+  /* Three colour bars and the title banner, as on the slides */
+  .bars { display: flex; gap: 0.8%; height: 10px; margin-top: 24px; }
+  .bars span { flex: 1; }
+  .bars span:nth-child(1) { background: var(--plum); }
+  .bars span:nth-child(2) { background: var(--berry); }
+  .bars span:nth-child(3) { background: var(--slate); }
+  h1 { margin: 14px 0 0; padding: 40px 26px 12px; background: var(--plum); color: #fff; font-size: clamp(28px, 5vw, 42px); font-weight: 400; line-height: 1.1; text-transform: uppercase; }
+  .intro { max-width: 75ch; margin: 18px 0 0; }
+  .intro + .intro { margin-top: 8px; color: var(--muted); font-size: 16px; }
+
+  /* Question cards */
+  .q { margin-top: 26px; padding: 20px 26px 24px; border: 1px solid var(--rose-line); border-radius: 12px; scroll-margin-top: 16px; }
+  .q h2 { margin: 0 0 8px; color: var(--plum); font-size: 25px; font-weight: 400; line-height: 1.2; }
+  .qnum { display: block; margin-bottom: 2px; color: var(--berry); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .q p { max-width: 75ch; margin: 8px 0; }
+  .missing { box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.45); }
+  .tasks { margin: 12px 0 16px; padding: 0; list-style: none; }
+  .task { margin: 6px 0; padding: 8px 12px; border-left: 4px solid var(--berry); border-radius: 0 8px 8px 0; background: #FCF9FA; scroll-margin-top: 16px; }
+  .task .qnum { display: inline; margin-right: 8px; }
+  .story { max-width: 75ch; margin: 10px 0; padding: 10px 16px; border-left: 4px solid var(--slate); background: #F6F7F8; font-style: italic; }
+
+  /* Explanations, shown after "Check answers" */
+  .feedback { margin-top: 16px; padding: 12px 16px; border-radius: 8px; }
+  .feedback.right { background: var(--ok-bg); }
+  .feedback.wrong { background: var(--no-bg); }
+  .feedback p, .feedback ul { margin: 6px 0; }
+  .feedback .fb-title { margin: 0; color: var(--berry); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .verdict { font-weight: bold; }
+  .right .verdict { color: var(--ok); }
+  .wrong .verdict { color: var(--no); }
+  .right .verdict::before { content: "✓ "; }
+  .wrong .verdict::before { content: "✗ "; }
+  .fix { display: block; margin-top: 2px; color: var(--ok); font-size: 14px; line-height: 1.2; }
+
+  /* Dropdowns and text cells */
+  select { max-width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; }
+  select:disabled, input:disabled { opacity: 1; color: var(--ink); }
+  :is(select, input).ok { border-color: var(--ok); background: var(--ok-bg); }
+  :is(select, input).bad { border-color: var(--no); background: var(--no-bg); }
+
+  /* Drag and drop: chips are dragged from the bank into the slots */
+  .bank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; margin: 12px 0; padding: 10px; border: 2px dashed var(--rose-line); border-radius: 12px; background: #FCFAFB; }
+  .bank:not(:has(.chip))::before { content: "All placed. Drag a chip back here to take it out again."; color: var(--muted); font-size: 15px; }
+  .chip {
+    display: inline-flex; align-items: center; min-height: 34px; margin: 0; padding: 3px 14px;
+    border: 2px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry);
+    font: inherit; font-size: 16px; line-height: 1.2; cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .chip:hover { background: var(--rose); }
+  .chip.selected { background: var(--berry); color: #fff; }
+  .chip.lifted { opacity: 0.35; }
+  .chip.ghost { position: fixed; z-index: 10; pointer-events: none; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 170px; min-height: 42px; padding: 2px; border: 2px dashed var(--line); border-radius: 999px; background: #fff; vertical-align: middle; cursor: pointer; }
+  .slot:empty::before { content: "Drop here"; color: #8F969C; font-size: 14px; }
+  .slot.filled { border-color: transparent; background: none; }
+  .slot.over { border-color: var(--berry); background: var(--rose); }
+  .slot.ok .chip { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .slot.bad .chip { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+  .checked :is(.chip, .slot, .col) { cursor: default; }
+  :is(.chip, .slot, .col):focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+
+  /* Question 1: terms on the definitions */
+  .match { margin: 6px 0 0; padding: 0; list-style: none; }
+  .match li { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid #ECECEC; }
+  .match li p { margin: 0; }
+  .match .slot { width: 100%; }
+
+  /* Tables as cards (questions 2-4 and 9): fact tables in berry, dimensions in slate, as in the deck */
+  .schema { position: relative; isolation: isolate; margin: 14px 0 6px; }
+  .schema > svg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tbl { position: relative; z-index: 1; border: 2px solid #6E7B86; border-radius: 8px; background: #EEF2F5; }
+  .tbl[data-kind="fact"] { border-color: var(--plum); background: #F7EFF3; }
+  .tbl-name { padding: 6px 12px; color: var(--plum); font-family: var(--mono); font-size: 16px; }
+  .tbl .row { padding: 5px 8px; border-top: 1px solid rgba(77, 20, 52, 0.12); }
+  .tbl .row select { width: 100%; margin-top: 4px; }
+  .col, .name { display: block; width: 100%; margin: 0; padding: 3px 6px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; }
+  .col { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  :is(.col, .name) code { padding: 0; background: none; font-size: 15px; }
+  .col small { display: block; color: var(--muted); font-size: 13px; line-height: 1.2; }
+  .col:hover { background: rgba(144, 49, 99, 0.1); }
+  .col.picked { background: var(--berry); }
+  .col.picked :is(code, small) { color: #fff; }
+  #star-schema[data-picking="dim"] .tbl[data-kind="fact"] .col,
+  #star-schema[data-picking="fact"] .tbl[data-kind="dim"] .col { outline: 1px dashed var(--berry); outline-offset: -1px; }
+  .links path { fill: none; stroke: var(--plum); stroke-width: 2.5; }
+  .links .alt path { stroke: var(--berry); }
+  .links .hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+  .links g:hover path:not(.hit) { stroke: var(--berry); }
+  .links .ok path { stroke: var(--ok); }
+  .links .bad path { stroke: var(--no); }
+  .links .miss path { stroke: var(--ok); stroke-dasharray: 7 5; }
+  .links path.temp { stroke: var(--berry); stroke-dasharray: 6 5; }
+
+  /* Questions 2-4: the star schema, in three columns, two, or one (lines then go round the right side) */
+  .star { display: grid; grid-template-columns: repeat(3, 232px); grid-template-areas: "date fact product" "store fact product"; justify-content: space-between; align-items: start; gap: 30px 48px; }
+  .t-date { grid-area: date; }
+  .t-fact { grid-area: fact; }
+  .t-product { grid-area: product; align-self: center; }
+  .t-store { grid-area: store; }
+  .line-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 0; }
+  #line-hint { color: var(--berry); font-size: 16px; }
+
+  /* Question 9: the multifact star model */
+  .schema-scroll { overflow-x: auto; }
+  .multi { display: grid; grid-template-columns: repeat(3, 180px); justify-content: space-between; align-items: center; min-width: 580px; padding: 2px 0; }
+  .multi .dims { display: grid; gap: 14px; }
+
+  /* Question 5: a star schema of tables with rows, the dimensions above and below the fact table */
+  .fstar { display: grid; grid-template-columns: auto auto; grid-template-areas: "month center" "fact fact" "plan plan"; justify-content: space-between; align-items: end; gap: 56px 24px; min-width: 780px; }
+  .fs-month { grid-area: month; justify-self: start; }
+  .fs-center { grid-area: center; justify-self: end; }
+  .fs-fact { grid-area: fact; justify-self: center; }
+  .fs-plan { grid-area: plan; justify-self: center; align-self: start; }
+  .tbl > .grid { margin: 0 10px 10px; }
+  .schema-scroll > .schema { min-width: max-content; }
+
+  /* Question 5: under each fact a fold-out with the three group by tests, one per dimension. Row 1 of each result
+     (.two) adds two rows of fact_membership. No classes ok, bad or miss in it: "Try again" removes those in main */
+  .fold { margin: 2px 0 10px; }
+  .fold > summary { width: fit-content; color: var(--berry); font-size: 15px; cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::before { content: "▸ "; }
+  .fold[open] > summary::before { content: "▾ "; }
+  .fold > summary:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; border-radius: 4px; }
+  .fold-body { margin-top: 6px; padding: 10px 14px; border: 1px solid var(--rose-line); border-radius: 10px; background: #FCFAFB; font-size: 16px; }
+  .fold .fold-body > p { margin: 4px 0; }
+  .test { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 10px 0; border-top: 1px solid var(--rose-line); }
+  .test-query { flex: 0 1 390px; min-width: 0; }
+  .test-result { flex: 1 1 300px; min-width: 0; max-width: 100%; }
+  .fold .test-title { margin: 0 0 4px; color: var(--plum); }
+  code.sql { display: block; padding: 6px 10px; border-radius: 6px; font-size: 13px; line-height: 1.4; }
+  .fold .grid-wrap { margin: 0; }
+  .fold .grid tbody tr.two td:not(:first-child) { background: #F7E8EF; font-weight: bold; }
+  .fold .test-sum { margin: 4px 0 0; font-size: 15px; }
+
+  /* DBeaver's key icon: the columns of the primary key of fact_sales (questions 2-4) */
+  .key { display: inline-block; width: 1.1em; height: 1.1em; margin-right: 3px; vertical-align: -0.2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23F48400' d='M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .sources { max-width: 75ch; margin: 6px 0; padding-left: 22px; }
+  .sources li { margin: 4px 0; }
+  .note { padding: 6px 12px; border-left: 4px solid var(--berry); border-radius: 0 8px 8px 0; background: #FCF9FA; }
+
+  /* Query results as DBeaver shows them, as in the deck */
+  .grid-wrap { max-width: 100%; margin: 10px 0; overflow-x: auto; }
+  .grid-title { margin: 14px 0 -4px !important; color: var(--plum); font-family: var(--mono); font-size: 15px; }
+  .grid { border: 1px solid #C9C9C9; border-collapse: collapse; background: #fff; color: #000; font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; line-height: 1.3; }
+  .grid :is(th, td) { padding: 2px 9px; border: 1px solid #F0F0F0; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .grid th { padding: 3px 9px; border-color: #C9C9C9; background: #FBFBFB; font-weight: normal; }
+  .grid tbody tr:nth-child(odd) td { background: #EBF5FF; }
+  .grid :is(th, td):first-child { min-width: 1.4em; border-right-color: #C9C9C9; background: #FBFBFB !important; }
+  .grid th:not(:first-child)::after { content: ""; display: inline-block; margin-left: 1em; border: 0.3em solid transparent; border-top: 0.38em solid #338ECC; border-bottom: 0; vertical-align: 0.12em; }
+  .grid th span::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin: 0 0.25em 0 -0.1em; background: #338ECC; vertical-align: -0.3em; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  .grid th .t-num { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3C/svg%3E"); }
+  .grid th .t-str { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z'/%3E%3C/svg%3E"); }
+  .grid th .t-date { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.5 4H7.5V8.32H8.5V4Z M7.65 7.65L3.15 12.15L3.85 12.85L8.35 8.35L7.65 7.65Z M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z'/%3E%3C/svg%3E"); }
+  .grid th .t-pk::before { width: 2.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath fill='%23338ECC' d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3Cpath fill='%23F48400' transform='translate(16 1.5) scale(0.62)' d='M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: none; mask: none; }
+
+  /* Question 6: cells to fill in, green or red after "Check answers" (.grid input overrides the general .ok and .bad) */
+  .grid input { width: 9.5ch; padding: 1px 4px; border: 1px dashed var(--berry); border-radius: 3px; background: #fff; color: #000; font: inherit; }
+  .grid input.ok { border: 1px solid var(--ok); background: var(--ok-bg); }
+  .grid input.bad { border: 1px solid var(--no); background: var(--no-bg); }
+  .grid .fix { font-size: 12px; }
+
+  /* Question 10: cells of the dimensions are copied into the fact table */
+  .grid .chip.cell { display: inline-block; min-height: 0; margin: -1px -4px; padding: 0 3px; border: 1px dashed transparent; border-radius: 3px; background: none; color: inherit; font: inherit; }
+  .grid .chip.cell:hover { border-color: var(--berry); background: #fff; }
+  .grid .chip.cell.selected { border-color: var(--berry); background: var(--berry); color: #fff; }
+  .grid .slot { min-width: 10ch; min-height: 24px; border-width: 1px; border-radius: 4px; }
+  .grid .slot:empty::before { font-size: 12px; }
+  .grid .slot .chip.cell { margin: 0; padding: 0 6px; border: 0; background: rgba(144, 49, 99, 0.14); color: var(--plum); }
+  .grid .slot.ok .chip.cell { background: var(--ok-bg); color: var(--ok); }
+  .grid .slot.bad .chip.cell { background: var(--no-bg); color: var(--no); }
+  .dim-pair { display: flex; flex-wrap: wrap; gap: 0 32px; }
+  .dim-pair > div { min-width: 0; max-width: 100%; }
+
+  /* Question 7: the hierarchy as a tree, one row of slots per level */
+  .hierarchy { display: flex; align-items: flex-start; gap: 18px; margin-top: 12px; padding-bottom: 6px; overflow-x: auto; }
+  .levels { display: grid; flex: none; grid-auto-rows: 42px; row-gap: 40px; align-items: center; color: var(--muted); font-family: var(--mono); font-size: 14px; }
+  .tree, .tree ul { display: flex; justify-content: center; margin: 0; padding: 0; list-style: none; }
+  .tree { flex: 1; }
+  .tree ul { position: relative; padding-top: 20px; }
+  .tree li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 20px 6px 0; }
+  .tree > li { padding-top: 0; }
+  .tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 2px solid var(--line); }
+  .tree ul > li::before, .tree ul > li::after { content: ""; position: absolute; top: 0; width: 50%; height: 20px; border: 0 solid var(--line); border-top-width: 2px; }
+  .tree ul > li::before { right: 50%; }
+  .tree ul > li::after { left: 50%; border-left-width: 2px; }
+  .tree ul > li:first-child::before { border-top-width: 0; }
+  .tree ul > li:first-child::after { border-top-left-radius: 8px; }
+  .tree ul > li:last-child::after { border-width: 0; }
+  .tree ul > li:last-child::before { border-right-width: 2px; border-top-right-radius: 8px; }
+  .tree ul > li:only-child::before { border-radius: 0; }
+  .tree .slot { height: 42px; min-width: 128px; }
+
+  /* Questions 8 and 9: options */
+  .options { margin: 10px 0 0; padding: 0; list-style: none; }
+  .options label { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; padding: 8px 12px; border: 1px solid #E3E3E3; border-radius: 8px; cursor: pointer; }
+  .options label:hover { border-color: var(--berry); }
+  .options input { flex: none; margin: 0.3em 0 0; accent-color: var(--berry); }
+  .options label.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .options label.bad { border-color: var(--no); background: var(--no-bg); }
+  .options label.miss { border: 2px dashed var(--ok); }
+  .why { display: block; margin-top: 4px; color: #555; font-size: 15px; }
+  .facts { margin: 8px 0 0; padding: 0; list-style: none; }
+  .facts li { margin: 8px 0; }
+  .facts select { margin-left: 6px; }
+
+  /* Check answers and the score */
+  .btn { padding: 8px 26px; border: 2px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff; font: inherit; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--plum); }
+  .btn-small { padding: 3px 14px; border: 2px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry); font: inherit; font-size: 15px; cursor: pointer; }
+  .finish { margin-top: 30px; padding: 22px 26px; border-radius: 12px; background: var(--rose); }
+  .finish p { margin: 8px 0; }
+  #progress { color: var(--plum); }
+  #status { color: var(--no); }
+  .score { margin: 0 0 10px !important; color: var(--plum); font-size: 28px; outline: none; }
+  .score-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+  .score-list a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; color: #fff; text-decoration: none; }
+  .score-list .right a { background: var(--ok); }
+  .score-list .wrong a { background: var(--no); }
+  .private { color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 900px) {
+    .star { grid-template-columns: repeat(2, 232px); grid-template-areas: "fact date" "fact product" "fact store"; justify-content: start; gap: 20px 64px; }
+    .t-fact { align-self: center; }
+  }
+  @media (max-width: 620px) {
+    .q, .finish { padding: 16px; }
+    .fold-body { padding: 8px 10px; }
+    .fold .grid :is(th, td) { padding-left: 5px; padding-right: 5px; }
+    .fold .grid th:not(:first-child)::after { margin-left: 0.4em; }
+    .match li { grid-template-columns: 1fr; gap: 6px; }
+    .match .slot { width: auto; }
+    .star { grid-template-columns: minmax(0, 232px); grid-template-areas: "fact" "date" "product" "store"; padding-right: 64px; row-gap: 26px; }
+    .levels { display: none; }
+    .tree li { padding: 20px 3px 0; }
+    .tree .slot { min-width: 96px; }
+    .chip { font-size: 15px; padding: 3px 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="bars" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1>Dimensional modeling quiz</h1>
+</header>
+
+<main>
+  <p class="intro">Ten questions on dimensional modeling (Database Theory II). Answer all of them and press <strong>Check answers</strong> at the bottom: you will see how many you got right, and each question shows the right answer with a short explanation.</p>
+  <p class="intro">Drag and drop works with a mouse and on a touch screen. You can also click (or tap) an item and then the place where it goes.</p>
+
+  <!-- Question 1: drag the terms onto the definitions (from the slides of Database theory I and Dimensional modeling) -->
+  <section class="q" id="q1">
+    <h2><span class="qnum">Question 1</span>Keys and their definitions</h2>
+    <p>Drag each term to its definition.</p>
+    <div data-dnd>
+      <div class="bank" data-bank>
+        <button type="button" class="chip" data-value="composite">Composite key</button>
+        <button type="button" class="chip" data-value="natural">Natural key</button>
+        <button type="button" class="chip" data-value="foreign">Foreign key</button>
+        <button type="button" class="chip" data-value="compound">Compound key</button>
+        <button type="button" class="chip" data-value="primary">Primary key</button>
+        <button type="button" class="chip" data-value="surrogate">Surrogate key</button>
+      </div>
+      <ul class="match">
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 1" data-for="1" data-accept="surrogate" data-show="Surrogate key"></span></div>
+          <p>A key whose only purpose is to identify rows. It is not meaningful outside the dimensional model</p></li>
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 2" data-for="1" data-accept="composite" data-show="Composite key"></span></div>
+          <p>A candidate key that consists of two or more attributes that together uniquely identify an instance</p></li>
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 3" data-for="1" data-accept="foreign" data-show="Foreign key"></span></div>
+          <p>An attribute in a child that exists as a primary key in the parent</p></li>
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 4" data-for="1" data-accept="natural" data-show="Natural key"></span></div>
+          <p>A primary key of the source system, which we use in the data warehouse</p></li>
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 5" data-for="1" data-accept="compound" data-show="Compound key"></span></div>
+          <p>A primary key consisting of several attributes, where each individual attribute is a foreign key</p></li>
+        <li><div><span class="slot" role="button" tabindex="0" aria-label="Term for definition 6" data-for="1" data-accept="primary" data-show="Primary key"></span></div>
+          <p>The candidate key we designate to uniquely identify each instance of an entity (if there are several candidate keys)</p></li>
+      </ul>
+    </div>
+    <div class="feedback" data-feedback="1" hidden>
+      <p class="verdict"></p>
+      <p>A compound key is a special composite key: a primary key whose attributes are all foreign keys, as in many fact tables. A natural key comes from the source system, while a surrogate key is made in the data warehouse and only identifies the rows.</p>
+    </div>
+  </section>
+
+  <!-- Questions 2-4: one star schema. The dropdowns carry the answers (data-answer); the lines to draw are
+       STAR_LINES in the script -->
+  <section class="q" id="star">
+    <h2><span class="qnum">Questions 2–4</span>A star schema</h2>
+    <p>A shop loads its sales into the star schema below: the fact table <code>fact_sales</code> and three dimensions. The data comes from two source systems:</p>
+    <ul class="sources">
+      <li>The <strong>cash register system</strong> gives each receipt a unique receipt number. <code>fact_sales</code> has a row for each product on a receipt, with the quantity sold and the amount.</li>
+      <li>The <strong>ERP system</strong> identifies each product by a unique product number, and each store by a unique store number.</li>
+    </ul>
+    <p>The data warehouse gives each row of a dimension a key of its own. The columns marked with <span class="key" role="img" aria-label="a key"></span> together make up the primary key of <code>fact_sales</code>.</p>
+    <ul class="tasks">
+      <li class="task" id="q2"><span class="qnum">Question 2</span>Choose the type of each column in <code>fact_sales</code>.</li>
+      <li class="task" id="q3"><span class="qnum">Question 3</span>Choose the type of each column in the three dimensions that has a dropdown.</li>
+      <li class="task" id="q4"><span class="qnum">Question 4</span>Draw the lines from the primary key of each dimension to the foreign key that points to it: click a column name and then the column in the other table (with a mouse you can also drag from one to the other). Click a line to remove it.</li>
+    </ul>
+
+    <div class="schema" id="star-schema">
+      <svg class="links" aria-hidden="true"></svg>
+      <div class="star">
+        <div class="tbl t-date" data-kind="dim">
+          <div class="tbl-name">dim_date</div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_date.date_key"><code>date_key</code><small>e.g. 20261005</small></button>
+            <select data-for="3" data-answer="pk" data-options="dimColumns" aria-label="Type of date_key in dim_date"></select>
+          </div>
+          <div class="row"><button type="button" class="col" data-col="dim_date.full_date"><code>full_date</code><small>e.g. 2026-10-05</small></button></div>
+          <div class="row"><button type="button" class="col" data-col="dim_date.weekday"><code>weekday</code><small>e.g. Monday</small></button></div>
+        </div>
+
+        <div class="tbl t-fact" data-kind="fact">
+          <div class="tbl-name">fact_sales</div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.date_key"><code><span class="key" role="img" aria-label="part of the primary key"></span>date_key</code><small>e.g. 20261005</small></button>
+            <select data-for="2" data-answer="fk" data-options="factColumns" aria-label="Type of date_key in fact_sales"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.product_key"><code><span class="key" role="img" aria-label="part of the primary key"></span>product_key</code><small>e.g. 310</small></button>
+            <select data-for="2" data-answer="fk" data-options="factColumns" aria-label="Type of product_key in fact_sales"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.store_key"><code><span class="key" role="img" aria-label="part of the primary key"></span>store_key</code><small>e.g. 2</small></button>
+            <select data-for="2" data-answer="fk" data-options="factColumns" aria-label="Type of store_key in fact_sales"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.receipt_number"><code><span class="key" role="img" aria-label="part of the primary key"></span>receipt_number</code><small>e.g. R-5001</small></button>
+            <select data-for="2" data-answer="nk" data-options="factColumns" aria-label="Type of receipt_number in fact_sales"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.quantity"><code>quantity</code><small>e.g. 2</small></button>
+            <select data-for="2" data-answer="measure" data-options="factColumns" aria-label="Type of quantity in fact_sales"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="fact_sales.sales_amount"><code>sales_amount</code><small>e.g. 179.90</small></button>
+            <select data-for="2" data-answer="measure" data-options="factColumns" aria-label="Type of sales_amount in fact_sales"></select>
+          </div>
+        </div>
+
+        <div class="tbl t-product" data-kind="dim">
+          <div class="tbl-name">dim_product</div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_product.product_key"><code>product_key</code><small>e.g. 310</small></button>
+            <select data-for="3" data-answer="pk" data-options="dimColumns" aria-label="Type of product_key in dim_product"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_product.product_number"><code>product_number</code><small>e.g. 40017</small></button>
+            <select data-for="3" data-answer="nk" data-options="dimColumns" aria-label="Type of product_number in dim_product"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_product.product_name"><code>product_name</code><small>e.g. Road-150 Red</small></button>
+            <select data-for="3" data-answer="attr" data-options="dimColumns" aria-label="Type of product_name in dim_product"></select>
+          </div>
+          <div class="row"><button type="button" class="col" data-col="dim_product.category"><code>category</code><small>e.g. Bikes</small></button></div>
+        </div>
+
+        <div class="tbl t-store" data-kind="dim">
+          <div class="tbl-name">dim_store</div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_store.store_key"><code>store_key</code><small>e.g. 2</small></button>
+            <select data-for="3" data-answer="pk" data-options="dimColumns" aria-label="Type of store_key in dim_store"></select>
+          </div>
+          <div class="row">
+            <button type="button" class="col" data-col="dim_store.store_number"><code>store_number</code><small>e.g. 114</small></button>
+            <select data-for="3" data-answer="nk" data-options="dimColumns" aria-label="Type of store_number in dim_store"></select>
+          </div>
+          <div class="row"><button type="button" class="col" data-col="dim_store.city"><code>city</code><small>e.g. Aarhus</small></button></div>
+        </div>
+      </div>
+    </div>
+    <p class="line-tools"><button type="button" class="btn-small" id="clear-lines">Remove all lines</button><span id="line-hint" aria-live="polite"></span></p>
+
+    <div class="feedback" data-feedback="2" hidden>
+      <p class="fb-title">Question 2</p>
+      <p class="verdict"></p>
+      <p><code>date_key</code>, <code>product_key</code> and <code>store_key</code> are foreign keys: they point to the primary keys of the dimensions. <code>receipt_number</code> is the unique number the cash register system gives each receipt: a natural key from the source system (it has no dimension of its own, so it is also called a degenerate dimension). <code>quantity</code> and <code>sales_amount</code> are measures. The three foreign keys and <code>receipt_number</code> together make up the primary key: the foreign keys alone are not unique, as the same product can be sold twice in a store on the same day.</p>
+    </div>
+    <div class="feedback" data-feedback="3" hidden>
+      <p class="fb-title">Question 3</p>
+      <p class="verdict"></p>
+      <p>In a dimension a single column holds the primary key: the key the data warehouse gives each row, <code>date_key</code>, <code>product_key</code> and <code>store_key</code> (surrogate keys; in the date dimension a meaningful integer, YYYYMMDD). <code>product_number</code> and <code>store_number</code> are the unique numbers of the ERP system: natural keys, which we keep in the dimensions. <code>product_name</code> is an attribute: it describes the product, but the ERP system identifies products by their product number.</p>
+    </div>
+    <div class="feedback" data-feedback="4" hidden>
+      <p class="fb-title">Question 4</p>
+      <p class="verdict"></p>
+      <p>Each foreign key in <code>fact_sales</code> points to the primary key of its dimension: <code>date_key</code> to <code>dim_date</code>, <code>product_key</code> to <code>dim_product</code> and <code>store_key</code> to <code>dim_store</code>. Many sales point to the same row of a dimension (many-to-one: the crow's foot is at the fact table). The lines go to the primary keys, not to the natural keys from the ERP system. In the drawing, green lines are right, red lines wrong, and dashed lines were missing.</p>
+    </div>
+  </section>
+
+  <!-- Question 5: the semiadditive fact (active_members) with an additive and a nonadditive one beside it, in a star
+       schema of tables with their rows, as the students have not learned joins yet. The lines are in data-links -->
+  <section class="q" id="q5">
+    <h2><span class="qnum">Question 5</span>Additive, semiadditive or nonadditive?</h2>
+    <p>A fitness chain has the star schema below. The fact table <code>fact_membership</code> has one row per month, center and membership plan, and three dimensions: <code>dim_month</code>, <code>dim_center</code> and <code>dim_plan</code>.</p>
+    <div class="schema-scroll">
+      <div class="schema" id="facts-star" data-axis="columns" data-links="dim_month.month_key|fact_membership.month_key dim_center.center_key|fact_membership.center_key dim_plan.plan_key|fact_membership.plan_key">
+        <svg class="links" aria-hidden="true"></svg>
+        <div class="fstar">
+          <div class="tbl fs-month" data-kind="dim">
+            <div class="tbl-name">dim_month</div>
+            <table class="grid">
+              <thead><tr><th></th><th data-col="dim_month.month_key"><span class="t-pk">month_key</span></th><th><span class="t-str">month_name</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>202609</td><td>September 2026</td></tr>
+                <tr><td>2</td><td>202610</td><td>October 2026</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl fs-center" data-kind="dim">
+            <div class="tbl-name">dim_center</div>
+            <table class="grid">
+              <thead><tr><th></th><th data-col="dim_center.center_key"><span class="t-pk">center_key</span></th><th><span class="t-str">center_name</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>1</td><td>Aarhus C</td></tr>
+                <tr><td>2</td><td>2</td><td>Odense C</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl fs-fact" data-kind="fact">
+            <div class="tbl-name">fact_membership</div>
+            <table class="grid">
+              <thead><tr><th></th><th data-col="fact_membership.month_key"><span class="t-pk">month_key</span></th><th data-col="fact_membership.center_key"><span class="t-pk">center_key</span></th><th data-col="fact_membership.plan_key"><span class="t-pk">plan_key</span></th><th><span class="t-num">new_members</span></th><th><span class="t-num">active_members</span></th><th><span class="t-num">avg_visits</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>202609</td><td>1</td><td>1</td><td>40</td><td>1200</td><td>6.5</td></tr>
+                <tr><td>2</td><td>202609</td><td>1</td><td>2</td><td>15</td><td>300</td><td>9.0</td></tr>
+                <tr><td>3</td><td>202609</td><td>2</td><td>1</td><td>25</td><td>800</td><td>5.0</td></tr>
+                <tr><td>4</td><td>202610</td><td>1</td><td>1</td><td>35</td><td>1210</td><td>7.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl fs-plan" data-kind="dim">
+            <div class="tbl-name">dim_plan</div>
+            <table class="grid">
+              <thead><tr><th></th><th data-col="dim_plan.plan_key"><span class="t-pk">plan_key</span></th><th><span class="t-str">plan_name</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>1</td><td>Basic</td></tr>
+                <tr><td>2</td><td>2</td><td>Premium</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p>What type of fact is each of the three measures?</p>
+    <p class="note"><strong>Tip:</strong> test one dimension at a time. Group by all the other dimensions and sum the fact: the sum then adds across the dimension you left out. If that sum means something, the fact is additive across that dimension.</p>
+    <!-- Under each fact a fold-out with its three group by tests, one per dimension. They show the sums, not whether
+         the sums mean something: that is the question -->
+    <ul class="facts">
+      <li><code>new_members</code>: members who signed up during the month <select data-for="5" data-answer="add" data-options="facts" aria-label="Type of fact: new_members"></select>
+        <details class="fold">
+          <summary>Show the three group by tests</summary>
+          <div class="fold-body">
+            <p>Each test groups by the two other dimensions, so the sum adds across the one left out. Row 1 of each result adds two rows of <code>fact_membership</code>; the other rows have one row each.</p>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across months: leave out <code>month_key</code></p>
+                <code class="sql">select center_key, plan_key, sum(new_members)<br>from fact_membership<br>group by center_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">center_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>1</td><td>1</td><td>75</td></tr>
+                    <tr><td>2</td><td>1</td><td>2</td><td>15</td></tr>
+                    <tr><td>3</td><td>2</td><td>1</td><td>25</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds September and October for Aarhus C, Basic: 40 + 35 = 75</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across centers: leave out <code>center_key</code></p>
+                <code class="sql">select month_key, plan_key, sum(new_members)<br>from fact_membership<br>group by month_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>65</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>15</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>35</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Aarhus C and Odense C for September, Basic: 40 + 25 = 65</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across plans: leave out <code>plan_key</code></p>
+                <code class="sql">select month_key, center_key, sum(new_members)<br>from fact_membership<br>group by month_key, center_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">center_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>55</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>25</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>35</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Basic and Premium for September, Aarhus C: 40 + 15 = 55</p>
+              </div>
+            </div>
+            <p>In which of the three tests does the sum in row 1 still mean something?</p>
+          </div>
+        </details>
+      </li>
+      <li><code>active_members</code>: members with an active membership at the end of the month <select data-for="5" data-answer="semi" data-options="facts" aria-label="Type of fact: active_members"></select>
+        <details class="fold">
+          <summary>Show the three group by tests</summary>
+          <div class="fold-body">
+            <p>Each test groups by the two other dimensions, so the sum adds across the one left out. Row 1 of each result adds two rows of <code>fact_membership</code>; the other rows have one row each.</p>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across months: leave out <code>month_key</code></p>
+                <code class="sql">select center_key, plan_key, sum(active_members)<br>from fact_membership<br>group by center_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">center_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>1</td><td>1</td><td>2410</td></tr>
+                    <tr><td>2</td><td>1</td><td>2</td><td>300</td></tr>
+                    <tr><td>3</td><td>2</td><td>1</td><td>800</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds September and October for Aarhus C, Basic: 1200 + 1210 = 2410</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across centers: leave out <code>center_key</code></p>
+                <code class="sql">select month_key, plan_key, sum(active_members)<br>from fact_membership<br>group by month_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>2000</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>300</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>1210</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Aarhus C and Odense C for September, Basic: 1200 + 800 = 2000</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across plans: leave out <code>plan_key</code></p>
+                <code class="sql">select month_key, center_key, sum(active_members)<br>from fact_membership<br>group by month_key, center_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">center_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>1500</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>800</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>1210</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Basic and Premium for September, Aarhus C: 1200 + 300 = 1500</p>
+              </div>
+            </div>
+            <p>In which of the three tests does the sum in row 1 still mean something?</p>
+          </div>
+        </details>
+      </li>
+      <li><code>avg_visits</code>: average number of visits per active member during the month <select data-for="5" data-answer="non" data-options="facts" aria-label="Type of fact: avg_visits"></select>
+        <details class="fold">
+          <summary>Show the three group by tests</summary>
+          <div class="fold-body">
+            <p>Each test groups by the two other dimensions, so the sum adds across the one left out. Row 1 of each result adds two rows of <code>fact_membership</code>; the other rows have one row each.</p>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across months: leave out <code>month_key</code></p>
+                <code class="sql">select center_key, plan_key, sum(avg_visits)<br>from fact_membership<br>group by center_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">center_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>1</td><td>1</td><td>13.5</td></tr>
+                    <tr><td>2</td><td>1</td><td>2</td><td>9.0</td></tr>
+                    <tr><td>3</td><td>2</td><td>1</td><td>5.0</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds September and October for Aarhus C, Basic: 6.5 + 7.0 = 13.5</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across centers: leave out <code>center_key</code></p>
+                <code class="sql">select month_key, plan_key, sum(avg_visits)<br>from fact_membership<br>group by month_key, plan_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">plan_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>11.5</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>9.0</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>7.0</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Aarhus C and Odense C for September, Basic: 6.5 + 5.0 = 11.5</p>
+              </div>
+            </div>
+            <div class="test">
+              <div class="test-query">
+                <p class="test-title">Across plans: leave out <code>plan_key</code></p>
+                <code class="sql">select month_key, center_key, sum(avg_visits)<br>from fact_membership<br>group by month_key, center_key;</code>
+              </div>
+              <div class="test-result">
+                <div class="grid-wrap"><table class="grid">
+                  <thead><tr><th></th><th><span class="t-num">month_key</span></th><th><span class="t-num">center_key</span></th><th><span class="t-num">sum</span></th></tr></thead>
+                  <tbody>
+                    <tr class="two"><td>1</td><td>202609</td><td>1</td><td>15.5</td></tr>
+                    <tr><td>2</td><td>202609</td><td>2</td><td>5.0</td></tr>
+                    <tr><td>3</td><td>202610</td><td>1</td><td>7.0</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="test-sum">Row 1 adds Basic and Premium for September, Aarhus C: 6.5 + 9.0 = 15.5</p>
+              </div>
+            </div>
+            <p>In which of the three tests does the sum in row 1 still mean something?</p>
+          </div>
+        </details>
+      </li>
+    </ul>
+    <div class="feedback" data-feedback="5" hidden>
+      <p class="verdict"></p>
+      <ul>
+        <li><code>new_members</code> is additive: sign-ups can be added across months, centers and plans, e.g. 40 + 35 = 75 sign-ups for Aarhus C, Basic, in September and October.</li>
+        <li><code>active_members</code> is semiadditive: added across centers and plans, it gives all active members at the end of September (1200 + 300 + 800 = 2300). But added across months, it counts the same members twice (1200 + 1210 for Aarhus C, Basic).</li>
+        <li><code>avg_visits</code> is nonadditive: an average cannot be added across any dimension (6.5 + 9.0 is not the average for Aarhus C in September). To aggregate it, you need the number of visits and members.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Question 6: fill in the row of an accumulating snapshot from the story -->
+  <section class="q" id="q6">
+    <h2><span class="qnum">Question 6</span>An accumulating snapshot</h2>
+    <p>An insurance company follows each claim through three steps in an accumulating snapshot fact table: the claim is reported, approved and paid. The dates are stored as date keys (YYYYMMDD).</p>
+    <p class="note"><strong>Note:</strong> a step that has not happened yet gets the date key <code>-1</code>.</p>
+    <p class="story">Anna's phone screen cracked. On 2 October 2026 she reported a claim of 950.00 kr. to her insurance company (claim CL-2207), and on 9 October the claim was approved. Today is 12 October, and the money has not been paid yet.</p>
+    <p>Fill in the row of claim CL-2207 as it looks today. The first row is a claim that has been through all three steps.</p>
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr><th></th><th><span class="t-str">claim_number</span></th><th><span class="t-num">reported_date_key</span></th><th><span class="t-num">approved_date_key</span></th><th><span class="t-num">paid_date_key</span></th><th><span class="t-num">claim_amount</span></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>CL-2201</td><td>20260921</td><td>20260925</td><td>20260928</td><td>2400.00</td></tr>
+          <tr><td>2</td><td>CL-2207</td>
+            <td><input autocomplete="off" spellcheck="false" data-for="6" data-accept="20261002" aria-label="reported_date_key of CL-2207"></td>
+            <td><input autocomplete="off" spellcheck="false" data-for="6" data-accept="20261009" aria-label="approved_date_key of CL-2207"></td>
+            <td><input autocomplete="off" spellcheck="false" data-for="6" data-accept="-1" aria-label="paid_date_key of CL-2207"></td>
+            <td><input autocomplete="off" spellcheck="false" data-for="6" data-accept="950" data-number data-show="950.00" aria-label="claim_amount of CL-2207"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="feedback" data-feedback="6" hidden>
+      <p class="verdict"></p>
+      <p>The row is CL-2207, 20261002, 20261009, <code>-1</code>, 950.00. An accumulating snapshot has one row per claim, with a date key for each step, and the row is updated as the claim moves on. The payment has not happened yet, so <code>paid_date_key</code> is <code>-1</code>: a row in <code>dim_date</code> for "not happened yet", since the foreign keys should not be NULL.</p>
+    </div>
+  </section>
+
+  <!-- Question 7: drag the values into the hierarchy. The two cities under Midtjylland can be in either order -->
+  <section class="q" id="q7">
+    <h2><span class="qnum">Question 7</span>A dimension hierarchy</h2>
+    <p>The dimension <code>dim_geography</code> has the hierarchy country → region → city. Here are its rows:</p>
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr><th></th><th><span class="t-pk">geography_key</span></th><th><span class="t-str">city</span></th><th><span class="t-str">region</span></th><th><span class="t-str">country</span></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>1</td><td>Aarhus</td><td>Midtjylland</td><td>Denmark</td></tr>
+          <tr><td>2</td><td>2</td><td>Silkeborg</td><td>Midtjylland</td><td>Denmark</td></tr>
+          <tr><td>3</td><td>3</td><td>Odense</td><td>Syddanmark</td><td>Denmark</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Drag the values to their places in the hierarchy.</p>
+    <div data-dnd>
+      <div class="bank" data-bank>
+        <button type="button" class="chip" data-value="odense">Odense</button>
+        <button type="button" class="chip" data-value="denmark">Denmark</button>
+        <button type="button" class="chip" data-value="silkeborg">Silkeborg</button>
+        <button type="button" class="chip" data-value="syddanmark">Syddanmark</button>
+        <button type="button" class="chip" data-value="aarhus">Aarhus</button>
+        <button type="button" class="chip" data-value="midtjylland">Midtjylland</button>
+      </div>
+      <div class="hierarchy">
+        <div class="levels" aria-hidden="true"><span>country</span><span>region</span><span>city</span></div>
+        <ul class="tree">
+          <li><span class="slot" role="button" tabindex="0" aria-label="Country" data-for="7" data-accept="denmark"></span>
+            <ul>
+              <li><span class="slot" role="button" tabindex="0" aria-label="Region with two cities" data-for="7" data-accept="midtjylland"></span>
+                <ul>
+                  <li><span class="slot" role="button" tabindex="0" aria-label="First city of the region with two cities" data-for="7" data-accept="aarhus|silkeborg"></span></li>
+                  <li><span class="slot" role="button" tabindex="0" aria-label="Second city of the region with two cities" data-for="7" data-accept="aarhus|silkeborg"></span></li>
+                </ul>
+              </li>
+              <li><span class="slot" role="button" tabindex="0" aria-label="Region with one city" data-for="7" data-accept="syddanmark"></span>
+                <ul>
+                  <li><span class="slot" role="button" tabindex="0" aria-label="City of the region with one city" data-for="7" data-accept="odense"></span></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="feedback" data-feedback="7" hidden>
+      <p class="verdict"></p>
+      <p>Denmark is at the top, with the regions Midtjylland and Syddanmark under it. Aarhus and Silkeborg are under Midtjylland, and Odense is under Syddanmark. Each level has a one-to-many relationship with the level below, so we can drill up from cities to regions to the country (and down again) and aggregate along the hierarchy.</p>
+    </div>
+  </section>
+
+  <section class="q" id="q8">
+    <h2><span class="qnum">Question 8</span>Star or snowflake?</h2>
+    <p>In a star schema the hierarchy of question 7 lies in one dimension table, <code>dim_geography</code>. How would a snowflake schema store it?</p>
+    <ul class="options">
+      <li><label><input type="radio" name="q8" data-for="8"><span>As in the star schema: in one table, with a column for each level</span></label></li>
+      <li><label><input type="radio" name="q8" data-for="8"><span>In a table for each level (city, region and country), with a foreign key from the fact table to each of the three tables</span></label></li>
+      <li><label><input type="radio" name="q8" data-for="8" data-correct><span>In a table for each level, each with a foreign key to the level above (city → region → country). The fact table has a foreign key to the city table only</span></label></li>
+      <li><label><input type="radio" name="q8" data-for="8"><span>In the fact table: city, region and country become degenerate dimensions</span></label></li>
+    </ul>
+    <div class="feedback" data-feedback="8" hidden>
+      <p class="verdict"></p>
+      <p>A snowflake schema normalizes the hierarchy into tables of their own: <code>dim_city</code> has a foreign key to <code>dim_region</code>, which has a foreign key to <code>dim_country</code>, and the fact table points to the lowest level of the hierarchy, the city. Snowflakes are generally discouraged, as business people find them harder to use than the star schema, where the whole hierarchy lies in one denormalized dimension.</p>
+    </div>
+  </section>
+
+  <!-- Question 9: two of the five statements are right (data-correct); each has its explanation in .why -->
+  <section class="q" id="q9">
+    <h2><span class="qnum">Question 9</span>A multifact star model</h2>
+    <p>The shop from questions 2–4 also stores its stock: how many of each product each store has at the end of each day. Both fact tables use the same three dimensions.</p>
+    <div class="schema-scroll">
+      <div class="schema" id="multi-schema" data-links="dim_date.date_key|fact_sales.date_key dim_product.product_key|fact_sales.product_key dim_store.store_key|fact_sales.store_key dim_date.date_key|fact_inventory.date_key dim_product.product_key|fact_inventory.product_key dim_store.store_key|fact_inventory.store_key">
+        <svg class="links" aria-hidden="true"></svg>
+        <div class="multi" role="img" aria-label="The fact tables fact_sales and fact_inventory both have the foreign keys date_key, product_key and store_key, which point to the dimensions dim_date, dim_product and dim_store between them">
+          <div class="tbl" data-kind="fact">
+            <div class="tbl-name">fact_sales</div>
+            <div class="row"><span class="name" data-col="fact_sales.date_key"><code>date_key</code></span></div>
+            <div class="row"><span class="name" data-col="fact_sales.product_key"><code>product_key</code></span></div>
+            <div class="row"><span class="name" data-col="fact_sales.store_key"><code>store_key</code></span></div>
+            <div class="row"><span class="name"><code>sales_amount</code></span></div>
+          </div>
+          <div class="dims">
+            <div class="tbl" data-kind="dim">
+              <div class="tbl-name">dim_date</div>
+              <div class="row"><span class="name" data-col="dim_date.date_key"><code>date_key</code></span></div>
+              <div class="row"><span class="name"><code>full_date</code></span></div>
+            </div>
+            <div class="tbl" data-kind="dim">
+              <div class="tbl-name">dim_product</div>
+              <div class="row"><span class="name" data-col="dim_product.product_key"><code>product_key</code></span></div>
+              <div class="row"><span class="name"><code>product_name</code></span></div>
+            </div>
+            <div class="tbl" data-kind="dim">
+              <div class="tbl-name">dim_store</div>
+              <div class="row"><span class="name" data-col="dim_store.store_key"><code>store_key</code></span></div>
+              <div class="row"><span class="name"><code>city</code></span></div>
+            </div>
+          </div>
+          <div class="tbl" data-kind="fact">
+            <div class="tbl-name">fact_inventory</div>
+            <div class="row"><span class="name" data-col="fact_inventory.date_key"><code>date_key</code></span></div>
+            <div class="row"><span class="name" data-col="fact_inventory.product_key"><code>product_key</code></span></div>
+            <div class="row"><span class="name" data-col="fact_inventory.store_key"><code>store_key</code></span></div>
+            <div class="row"><span class="name"><code>quantity_on_hand</code></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p>Why is it useful to model sales and stock like this? Choose the <strong>two</strong> statements that are correct.</p>
+    <ul class="options">
+      <li><label><input type="checkbox" data-for="9"><span>Each fact table gets its own copy of the dimensions, so a change to a product made for the sales facts does not affect the inventory facts.
+        <span class="why" hidden>No: copies would make the data inconsistent. The point is that both fact tables share the same dimensions.</span></span></label></li>
+      <li><label><input type="checkbox" data-for="9" data-correct><span>Sales and stock are two different business processes, and each gets its own fact table with its own measures and grain.
+        <span class="why" hidden>Yes: enterprises require multiple facts, one fact table for each process.</span></span></label></li>
+      <li><label><input type="checkbox" data-for="9"><span>The two fact tables can be joined directly on their foreign keys (e.g. <code>product_key</code>), so the dimensions are not needed to compare sales and stock.
+        <span class="why" hidden>No: joined directly, every sale of a product meets every stock row of that product, and the sums come out wrong. The facts are compared through the shared dimensions, e.g. by summing each fact table by product first.</span></span></label></li>
+      <li><label><input type="checkbox" data-for="9" data-correct><span>The shared dimensions make the data consistent: a product, store or date means the same in both fact tables, so sales and stock can be compared.
+        <span class="why" hidden>Yes: these are conformed dimensions, and using conformed dimensions across facts makes the data consistent.</span></span></label></li>
+      <li><label><input type="checkbox" data-for="9"><span>Since both fact tables use the date dimension, <code>quantity_on_hand</code> can be added up over the days, just like <code>sales_amount</code>.
+        <span class="why" hidden>No: quantity on hand is semiadditive, whatever schema it is in. Adding up the stock of several days gives a meaningless number.</span></span></label></li>
+    </ul>
+    <div class="feedback" data-feedback="9" hidden>
+      <p class="verdict"></p>
+      <p>Enterprises require multiple facts, and conformed dimensions (dimensions shared by several fact tables) make the data consistent across them. The explanation of each statement is under it.</p>
+    </div>
+  </section>
+
+  <!-- Question 10: the cells of the dimensions (.source) are copied into the two empty cells of the fact table -->
+  <section class="q" id="q10">
+    <h2><span class="qnum">Question 10</span>Date and time dimensions</h2>
+    <p>Order SO-3017 was placed on Tuesday 6 October 2026 at 17:45. Drag the right cells from <code>dim_date</code> and <code>dim_time</code> into the empty cells of <code>fact_orders</code>, so the row is right for the order.</p>
+    <div data-dnd>
+      <p class="grid-title">fact_orders</p>
+      <div class="grid-wrap">
+        <table class="grid">
+          <thead><tr><th></th><th><span class="t-str">order_number</span></th><th><span class="t-num">date_key</span></th><th><span class="t-num">time_key</span></th><th><span class="t-num">amount</span></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>SO-3017</td>
+              <td><span class="slot" role="button" tabindex="0" aria-label="date_key of SO-3017" data-for="10" data-accept="20261006" data-show="20261006"></span></td>
+              <td><span class="slot" role="button" tabindex="0" aria-label="time_key of SO-3017" data-for="10" data-accept="1745" data-show="1745"></span></td>
+              <td>249.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dim-pair" data-bank>
+        <div>
+          <p class="grid-title">dim_date</p>
+          <div class="grid-wrap">
+            <table class="grid">
+              <thead><tr><th></th><th><span class="t-pk">date_key</span></th><th><span class="t-date">full_date</span></th><th><span class="t-str">weekday</span></th><th><span class="t-str">month_name</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><button type="button" class="chip cell source" data-value="20261005">20261005</button></td><td><button type="button" class="chip cell source" data-value="2026-10-05">2026-10-05</button></td><td><button type="button" class="chip cell source" data-value="Monday">Monday</button></td><td><button type="button" class="chip cell source" data-value="October">October</button></td></tr>
+                <tr><td>2</td><td><button type="button" class="chip cell source" data-value="20261006">20261006</button></td><td><button type="button" class="chip cell source" data-value="2026-10-06">2026-10-06</button></td><td><button type="button" class="chip cell source" data-value="Tuesday">Tuesday</button></td><td><button type="button" class="chip cell source" data-value="October">October</button></td></tr>
+                <tr><td>3</td><td><button type="button" class="chip cell source" data-value="20261007">20261007</button></td><td><button type="button" class="chip cell source" data-value="2026-10-07">2026-10-07</button></td><td><button type="button" class="chip cell source" data-value="Wednesday">Wednesday</button></td><td><button type="button" class="chip cell source" data-value="October">October</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <p class="grid-title">dim_time</p>
+          <div class="grid-wrap">
+            <table class="grid">
+              <thead><tr><th></th><th><span class="t-pk">time_key</span></th><th><span class="t-date">time_value</span></th><th><span class="t-num">hour</span></th><th><span class="t-str">time_period</span></th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><button type="button" class="chip cell source" data-value="845">845</button></td><td><button type="button" class="chip cell source" data-value="08:45">08:45</button></td><td><button type="button" class="chip cell source" data-value="8">8</button></td><td><button type="button" class="chip cell source" data-value="Morning">Morning</button></td></tr>
+                <tr><td>2</td><td><button type="button" class="chip cell source" data-value="1245">1245</button></td><td><button type="button" class="chip cell source" data-value="12:45">12:45</button></td><td><button type="button" class="chip cell source" data-value="12">12</button></td><td><button type="button" class="chip cell source" data-value="Lunch">Lunch</button></td></tr>
+                <tr><td>3</td><td><button type="button" class="chip cell source" data-value="1745">1745</button></td><td><button type="button" class="chip cell source" data-value="17:45">17:45</button></td><td><button type="button" class="chip cell source" data-value="17">17</button></td><td><button type="button" class="chip cell source" data-value="After work">After work</button></td></tr>
+                <tr><td>4</td><td><button type="button" class="chip cell source" data-value="2045">2045</button></td><td><button type="button" class="chip cell source" data-value="20:45">20:45</button></td><td><button type="button" class="chip cell source" data-value="20">20</button></td><td><button type="button" class="chip cell source" data-value="Evening">Evening</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feedback" data-feedback="10" hidden>
+      <p class="verdict"></p>
+      <p><code>date_key</code> is 20261006 and <code>time_key</code> is 1745: the keys of the rows for Tuesday 6 October 2026 and for 17:45. The fact table holds the keys of the dimension rows. The date and the time themselves (2026-10-06 and 17:45), the weekday and the time period are attributes in the dimensions.</p>
+    </div>
+  </section>
+
+  <section class="finish">
+    <p id="progress">Answered: 0 of 10</p>
+    <button type="button" class="btn" id="check">Check answers</button>
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <p class="score" id="score-line" tabindex="-1">You got <strong id="score">0</strong> of 10 questions right</p>
+      <ul class="score-list" id="score-list"></ul>
+      <p id="score-text"></p>
+      <button type="button" class="btn light" id="again">Try again</button>
+    </div>
+    <p class="private">The quiz is checked in your browser: your answers are not sent anywhere.</p>
+  </section>
+</main>
+</div>
+
+<script>
+(() => {
+  // Choices of the dropdowns. The primary key of fact_sales is marked with key icons, so its dropdowns leave out
+  // "Primary key": its key columns are also foreign keys and a natural key
+  const OPTIONS = {
+    factColumns: [["fk", "Foreign key"], ["nk", "Natural key"], ["measure", "Measure"], ["attr", "Attribute"]],
+    dimColumns: [["pk", "Primary key"], ["fk", "Foreign key"], ["nk", "Natural key"], ["attr", "Attribute"]],
+    facts: [["add", "Additive"], ["semi", "Semiadditive"], ["non", "Nonadditive"]],
+  };
+
+  // The questions and the kind of answer each takes. The items of question n carry data-for="n", and the
+  // element with id="q<n>" is marked when the question has not been answered.
+  const QUESTIONS = [
+    { n: 1, kind: "slots" }, { n: 2, kind: "selects" }, { n: 3, kind: "selects" }, { n: 4, kind: "lines" },
+    { n: 5, kind: "selects" }, { n: 6, kind: "cells" }, { n: 7, kind: "slots" }, { n: 8, kind: "options" },
+    { n: 9, kind: "options" }, { n: 10, kind: "slots" },
+  ];
+
+  // Question 4: the lines to draw, as "dimension column|fact table column"
+  const STAR_LINES = ["dim_date.date_key|fact_sales.date_key", "dim_product.product_key|fact_sales.product_key", "dim_store.store_key|fact_sales.store_key"];
+
+  const MESSAGES = [
+    [10, "All ten right: well done!"],
+    [7, "Well done! The questions in red show what went wrong, with an explanation."],
+    [4, "Read the explanations under the questions in red, and have a look at the slides again."],
+    [0, "Have a look at the slides again, and read the explanations under the questions."],
+  ];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const items = n => $$(`[data-for="${n}"]`);
+  let locked = false; // after "Check answers", until "Try again"
+
+  function svgEl(tag, attrs, parent) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.append(e);
+    return e;
+  }
+
+  for (const sel of $$("select[data-options]")) {
+    sel.append(new Option("Choose…", ""));
+    for (const [value, text] of OPTIONS[sel.dataset.options]) sel.append(new Option(text, value));
+  }
+
+  // ---------- Drag and drop (questions 1, 7 and 10) ----------
+  // A [data-dnd] box holds chips and slots. A chip is dragged with a mouse, finger or pen, or clicked (tapped)
+  // and then the slot. Chips move between the bank ([data-bank]) and the slots, except the table cells of
+  // question 10 (.source): those are copied, so they stay in their tables.
+  let held = null, drag = null, dragEnd = -Infinity;
+  const boxOf = el => el.closest("[data-dnd]");
+  const chipIn = slot => slot.querySelector(".chip");
+
+  function hold(chip) {
+    held?.classList.remove("selected");
+    held?.setAttribute("aria-pressed", "false");
+    held = chip;
+    chip?.classList.add("selected");
+    chip?.setAttribute("aria-pressed", "true");
+  }
+
+  function fill(slot) {
+    slot.classList.toggle("filled", !!chipIn(slot));
+    slot.tabIndex = chipIn(slot) ? -1 : 0;
+  }
+
+  function place(chip, slot) {
+    if (chip.classList.contains("source")) {
+      chip = chip.cloneNode(true);
+      chip.classList.remove("source", "selected");
+      chip.classList.add("copy");
+      chip.removeAttribute("aria-pressed");
+    }
+    const from = chip.parentElement?.closest(".slot"), other = chipIn(slot);
+    if (other === chip) return;
+    if (other) from ? from.append(other) : putBack(other); // a chip already in the slot swaps places
+    slot.append(chip);
+    fill(slot);
+    if (from) fill(from);
+    changed();
+  }
+
+  // Back to the bank; a copy is thrown away
+  function putBack(chip) {
+    const from = chip.parentElement.closest(".slot");
+    if (chip.classList.contains("copy")) chip.remove();
+    else $("[data-bank]", boxOf(chip)).append(chip);
+    if (from) fill(from);
+    changed();
+  }
+
+  for (const box of $$("[data-dnd]")) {
+    box.addEventListener("click", e => {
+      if (locked || performance.now() - dragEnd < 300) return;
+      const chip = e.target.closest(".chip"), slot = e.target.closest(".slot");
+      if (held && !box.contains(held)) hold(null);
+      if (held && slot && chip !== held) {
+        place(held, slot);
+        hold(null);
+      } else if (chip) {
+        hold(chip === held ? null : chip);
+      } else if (held?.closest(".slot") && e.target.closest("[data-bank]")) {
+        putBack(held);
+        hold(null);
+      }
+    });
+  }
+
+  document.addEventListener("pointerdown", e => {
+    const chip = e.target.closest(".chip");
+    if (!chip || locked || !e.isPrimary || e.button !== 0) return;
+    chip.setPointerCapture(e.pointerId);
+    drag = { chip, id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+
+  document.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      hold(null);
+      drag.ghost = drag.chip.cloneNode(true);
+      drag.ghost.className = "chip ghost";
+      document.body.append(drag.ghost);
+      if (!drag.chip.classList.contains("source")) drag.chip.classList.add("lifted");
+    }
+    drag.ghost.style.left = e.clientX + "px";
+    drag.ghost.style.top = e.clientY + "px";
+    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest(".slot");
+    const over = hit && boxOf(hit) === boxOf(drag.chip) ? hit : null;
+    if (over !== drag.over) {
+      drag.over?.classList.remove("over");
+      over?.classList.add("over");
+      drag.over = over;
+    }
+  });
+
+  function endDrag(e, cancelled) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { chip, ghost, over } = drag;
+    drag = null;
+    if (!ghost) return; // not moved: the click event holds the chip
+    ghost.remove();
+    chip.classList.remove("lifted");
+    over?.classList.remove("over");
+    dragEnd = performance.now();
+    if (cancelled) return;
+    if (over) place(chip, over);
+    else if (chip.closest(".slot")) putBack(chip); // dragged out of its slot
+  }
+  document.addEventListener("pointerup", e => endDrag(e, false));
+  document.addEventListener("pointercancel", e => endDrag(e, true));
+
+  // ---------- Lines between the tables (questions 4, 5 and 9) ----------
+  // A line runs from a column of a dimension to a column of a fact table, with a bar at the dimension (one)
+  // and a crow's foot at the fact table (many), as in the deck. The line starts at (x1, y1) at the dimension and
+  // ends at (x2, y2) at the fact table, and leaves the tables in the directions (u1, v1) and (u2, v2).
+  function link(svg, cls, d, [x1, y1, u1, v1], [x2, y2, u2, v2]) {
+    const g = svgEl("g", { class: cls }, svg);
+    svgEl("path", { d }, g);
+    svgEl("path", { d: `M${x1 + u1 * 10 + v1 * 8},${y1 + v1 * 10 - u1 * 8} l${-v1 * 16},${u1 * 16}` }, g);
+    const tx = x2 + u2 * 16, ty = y2 + v2 * 16;
+    svgEl("path", { d: `M${tx},${ty} L${x2 + v2 * 8},${y2 - u2 * 8} M${tx},${ty} L${x2 - v2 * 8},${y2 + u2 * 8}` }, g);
+    return { g, d };
+  }
+
+  // Cards side by side (questions 4 and 9): the ends sit on the sides of the tables that face each other, at the
+  // rows of the columns; with the tables above each other (on a phone), the line goes round the right side
+  function drawLine(svg, dimCol, factCol, cls, n) {
+    const box = svg.getBoundingClientRect();
+    const rect = el => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - box.left, r: r.right - box.left, y: (r.top + r.bottom) / 2 - box.top };
+    };
+    const dt = rect(dimCol.closest(".tbl")), ft = rect(factCol.closest(".tbl"));
+    const y1 = rect(dimCol).y, y2 = rect(factCol).y;
+    let x1, x2, s1, s2, d; // s1 and s2: the direction the line leaves each table (1 = to the right)
+    if (dt.r <= ft.l) [x1, s1, x2, s2] = [dt.r, 1, ft.l, -1];
+    else if (dt.l >= ft.r) [x1, s1, x2, s2] = [dt.l, -1, ft.r, 1];
+    else [x1, s1, x2, s2] = [dt.r, 1, ft.r, 1];
+    const a = x1 + s1 * 20, b = x2 + s2 * 20;
+    if (s1 === s2) {
+      const x = Math.max(a, b) + 16 + n * 10;
+      d = `M${x1},${y1} H${a} C${x},${y1} ${x},${y2} ${b},${y2} H${x2}`;
+    } else {
+      const k = Math.max(20, Math.abs(b - a) / 2);
+      d = `M${x1},${y1} H${a} C${a + s1 * k},${y1} ${b + s2 * k},${y2} ${b},${y2} H${x2}`;
+    }
+    return link(svg, cls, d, [x1, y1, s1, 0], [x2, y2, s2, 0]);
+  }
+
+  // Tables above and below each other (question 5): the ends sit on the edges that face each other, at the
+  // columns of the keys
+  function drawColumnLine(svg, dimCol, factCol, cls) {
+    const box = svg.getBoundingClientRect();
+    const x = el => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 - box.left; };
+    const dt = dimCol.closest(".tbl").getBoundingClientRect(), ft = factCol.closest(".tbl").getBoundingClientRect();
+    const above = dt.bottom <= ft.top, s = above ? 1 : -1; // s: the direction the line leaves the dimension (1 = down)
+    const x1 = x(dimCol), y1 = (above ? dt.bottom : dt.top) - box.top;
+    const x2 = x(factCol), y2 = (above ? ft.top : ft.bottom) - box.top;
+    const a = y1 + s * 20, b = y2 - s * 20, k = Math.max(20, Math.abs(b - a) / 2);
+    const d = `M${x1},${y1} V${a} C${x1},${a + s * k} ${x2},${b - s * k} ${x2},${b} V${y2}`;
+    return link(svg, cls, d, [x1, y1, 0, s], [x2, y2, 0, -s]);
+  }
+
+  // Question 4: the student's lines
+  const star = $("#star-schema"), starSvg = $("svg", star), lineHint = $("#line-hint");
+  const lines = new Set(); // "dimension column|fact table column"
+  let picked = null, lineDrag = null, lineDragEnd = -Infinity;
+  const col = name => $(`.col[data-col="${name}"]`, star);
+  const kind = c => c.closest(".tbl").dataset.kind;
+  const otherSide = c => (kind(c) === "dim" ? "fact_sales" : "a dimension");
+
+  function pick(c) {
+    picked?.classList.remove("picked");
+    picked = c;
+    c?.classList.add("picked");
+    star.dataset.picking = c ? kind(c) : "";
+    lineHint.textContent = c ? `${c.dataset.col} is selected: now click the column in ${otherSide(c)} it connects to.` : "";
+  }
+
+  // Draws the line between two columns, or removes it if it is there (toggle) and the line was clicked
+  function setLine(a, b, toggle) {
+    const [dim, fact] = kind(a) === "dim" ? [a, b] : [b, a];
+    const key = dim.dataset.col + "|" + fact.dataset.col;
+    if (toggle && lines.has(key)) lines.delete(key);
+    else lines.add(key);
+    drawStar();
+    changed();
+  }
+
+  function drawStar() {
+    starSvg.replaceChildren();
+    const keys = locked ? new Set([...lines, ...STAR_LINES]) : lines;
+    let n = 0;
+    for (const key of keys) {
+      const [d, f] = key.split("|");
+      const cls = !locked ? "" : !lines.has(key) ? "miss" : STAR_LINES.includes(key) ? "ok" : "bad";
+      const line = drawLine(starSvg, col(d), col(f), cls, n++);
+      if (locked) continue;
+      const hit = svgEl("path", { d: line.d, class: "hit" }, line.g);
+      svgEl("title", {}, hit).textContent = "Click to remove the line";
+      hit.addEventListener("click", () => {
+        lines.delete(key);
+        drawStar();
+        changed();
+      });
+    }
+  }
+
+  star.addEventListener("click", e => {
+    const c = e.target.closest(".col");
+    if (!c || locked || performance.now() - lineDragEnd < 300) return;
+    if (!picked) {
+      pick(c);
+    } else if (picked === c) {
+      pick(null);
+    } else if (kind(picked) === kind(c)) {
+      pick(c);
+      lineHint.textContent = `A line goes between a dimension and the fact table. ${c.dataset.col} is selected: now click a column in ${otherSide(c)}.`;
+    } else {
+      setLine(picked, c, true);
+      pick(null);
+    }
+  });
+
+  // With a mouse or pen a line can also be dragged from one column to the other
+  star.addEventListener("pointerdown", e => {
+    const c = e.target.closest(".col");
+    if (!c || locked || e.pointerType === "touch" || e.button !== 0) return;
+    c.setPointerCapture(e.pointerId);
+    lineDrag = { c, id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+
+  document.addEventListener("pointermove", e => {
+    if (!lineDrag || e.pointerId !== lineDrag.id) return;
+    if (!lineDrag.temp) {
+      if (Math.hypot(e.clientX - lineDrag.x, e.clientY - lineDrag.y) < 6) return;
+      pick(lineDrag.c);
+      lineDrag.temp = svgEl("path", { class: "temp" }, starSvg);
+    }
+    const box = starSvg.getBoundingClientRect(), t = lineDrag.c.closest(".tbl").getBoundingClientRect(), r = lineDrag.c.getBoundingClientRect();
+    const x = e.clientX > (t.left + t.right) / 2 ? t.right : t.left;
+    lineDrag.temp.setAttribute("d", `M${x - box.left},${(r.top + r.bottom) / 2 - box.top} L${e.clientX - box.left},${e.clientY - box.top}`);
+  });
+
+  document.addEventListener("pointerup", e => {
+    if (!lineDrag || e.pointerId !== lineDrag.id) return;
+    const { c, temp } = lineDrag;
+    lineDrag = null;
+    if (!temp) return; // not moved: the click event picks the column
+    temp.remove();
+    lineDragEnd = performance.now();
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(".col");
+    if (target && star.contains(target) && kind(target) !== kind(c)) setLine(c, target, false);
+    pick(null);
+  });
+
+  $("#clear-lines").addEventListener("click", () => {
+    if (locked) return;
+    lines.clear();
+    pick(null);
+    drawStar();
+    changed();
+  });
+
+  // Questions 5 and 9: the fixed lines listed in data-links (in question 9 the inventory in berry, as in the deck)
+  const fixed = $$(".schema[data-links]");
+  function drawFixed() {
+    for (const schema of fixed) {
+      const svg = $("svg", schema), draw = schema.dataset.axis === "columns" ? drawColumnLine : drawLine;
+      svg.replaceChildren();
+      schema.dataset.links.split(" ").forEach((key, n) => {
+        const [d, f] = key.split("|");
+        draw(svg, $(`[data-col="${d}"]`, schema), $(`[data-col="${f}"]`, schema), f.startsWith("fact_inventory") ? "alt" : "", n);
+      });
+    }
+  }
+
+  // The lines follow the tables when the layout changes (window size, fonts, answers shown under dropdowns)
+  const redraw = () => {
+    drawStar();
+    drawFixed();
+  };
+  const resize = new ResizeObserver(redraw);
+  for (const el of [star, ...fixed, ...$$(".tbl")]) resize.observe(el);
+  document.fonts?.ready.then(redraw);
+
+  // Question 9: at most two statements
+  const statements = items(9);
+  for (const box of statements) {
+    box.addEventListener("change", () => {
+      const two = statements.filter(s => s.checked).length >= 2;
+      for (const s of statements) if (!s.checked) s.disabled = two;
+    });
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      hold(null);
+      pick(null);
+    } else if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".slot")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  // ---------- Progress, checking and the score ----------
+  const progress = $("#progress"), status = $("#status"), result = $("#result"), check = $("#check");
+  const norm = s => s.replace(/[\s ]+/g, "").replace(/−/g, "-").toLowerCase();
+
+  function answered(q) {
+    const its = items(q.n);
+    switch (q.kind) {
+      case "selects": return its.every(s => s.value !== "");
+      case "cells": return its.every(i => i.value.trim() !== "");
+      case "slots": return its.every(s => chipIn(s));
+      case "lines": return lines.size > 0;
+      case "options": return its[0].type === "radio" ? its.some(i => i.checked) : its.filter(i => i.checked).length === 2;
+    }
+  }
+
+  function changed() {
+    const done = QUESTIONS.filter(answered);
+    progress.textContent = `Answered: ${done.length} of ${QUESTIONS.length}`;
+    for (const q of done) $("#q" + q.n).classList.remove("missing");
+  }
+  document.addEventListener("change", changed);
+  document.addEventListener("input", changed);
+
+  // Marks the items of question q right or wrong (with the right answer under a wrong one) and returns
+  // whether the whole question is right, and how many items are
+  function grade(q) {
+    const its = items(q.n);
+    let right = 0;
+    const mark = (el, ok, answer) => {
+      el.classList.add(ok ? "ok" : "bad");
+      if (ok) right++;
+      else if (answer) el.insertAdjacentHTML("afterend", `<span class="fix">Answer: ${answer}</span>`);
+    };
+    switch (q.kind) {
+      case "selects":
+        for (const s of its) mark(s, s.value === s.dataset.answer, $(`option[value="${s.dataset.answer}"]`, s).textContent);
+        break;
+      case "cells":
+        for (const i of its) {
+          const v = norm(i.value), a = i.dataset.accept;
+          const ok = "number" in i.dataset ? parseFloat(v.replace(/kr\.?|dkk/g, "").replace(",", ".")) === parseFloat(a) : v === a;
+          mark(i, ok, i.dataset.show || a);
+        }
+        break;
+      case "slots":
+        for (const s of its) mark(s, s.dataset.accept.split("|").includes(chipIn(s)?.dataset.value), s.dataset.show);
+        break;
+      case "lines": {
+        right = STAR_LINES.filter(k => lines.has(k)).length;
+        const extra = lines.size - right;
+        const detail = `${right} of ${STAR_LINES.length} lines right` + (extra ? `, and ${extra} line${extra > 1 ? "s" : ""} that should not be there` : "");
+        return { ok: right === STAR_LINES.length && !extra, detail };
+      }
+      case "options":
+        for (const i of its) {
+          const label = i.closest("label");
+          if ("correct" in i.dataset) label.classList.add(i.checked ? "ok" : "miss");
+          else if (i.checked) label.classList.add("bad");
+        }
+        $$(".why", $("#q" + q.n)).forEach(w => (w.hidden = false));
+        return { ok: its.every(i => i.checked === ("correct" in i.dataset)) };
+    }
+    return { ok: right === its.length, detail: `${right} of ${its.length} right` };
+  }
+
+  check.addEventListener("click", () => {
+    const missing = QUESTIONS.filter(q => !answered(q));
+    for (const q of missing) $("#q" + q.n).classList.add("missing");
+    if (missing.length) {
+      status.innerHTML = "Answer all the questions first. Not answered yet: " + missing.map(q => `<a href="#q${q.n}">${q.n}</a>`).join(", ") + ".";
+      return;
+    }
+    status.textContent = "";
+    hold(null);
+    pick(null);
+    locked = true;
+    document.body.classList.add("checked");
+    for (const el of $$("main :is(select, input)")) el.disabled = true;
+    const results = QUESTIONS.map(q => ({ n: q.n, ...grade(q) }));
+    drawStar();
+    for (const r of results) {
+      const fb = $(`[data-feedback="${r.n}"]`);
+      fb.hidden = false;
+      fb.classList.add(r.ok ? "right" : "wrong");
+      $(".verdict", fb).textContent = r.ok ? "Correct" : r.detail ? `Not quite: ${r.detail}` : "Not quite";
+    }
+    const score = results.filter(r => r.ok).length;
+    $("#score").textContent = score;
+    $("#score-list").innerHTML = results.map(r => `<li class="${r.ok ? "right" : "wrong"}"><a href="#q${r.n}" title="Question ${r.n}: ${r.ok ? "right" : "not quite"}">${r.n}</a></li>`).join("");
+    $("#score-text").textContent = MESSAGES.find(([min]) => score >= min)[1];
+    progress.hidden = true;
+    check.hidden = true;
+    result.hidden = false;
+    $("#score-line").focus({ preventScroll: true });
+    result.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  const startChips = $$("[data-bank]").map(bank => [bank, $$(".chip:not(.source)", bank)]);
+  $("#again").addEventListener("click", () => {
+    locked = false;
+    document.body.classList.remove("checked");
+    for (const el of $$("main :is(select, input)")) {
+      el.disabled = false;
+      if (el.type === "radio" || el.type === "checkbox") el.checked = false;
+      else el.value = "";
+    }
+    $$(".fix").forEach(el => el.remove());
+    $$("main :is(.ok, .bad, .miss)").forEach(el => el.classList.remove("ok", "bad", "miss"));
+    $$(".why").forEach(el => (el.hidden = true));
+    for (const fb of $$("[data-feedback]")) {
+      fb.hidden = true;
+      fb.classList.remove("right", "wrong");
+    }
+    $$(".chip.copy").forEach(el => el.remove());
+    for (const [bank, chips] of startChips) bank.append(...chips);
+    $$(".slot").forEach(fill);
+    lines.clear();
+    drawStar();
+    progress.hidden = false;
+    check.hidden = false;
+    result.hidden = true;
+    changed();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  changed();
+})();
+</script>
+</body>
+</html>

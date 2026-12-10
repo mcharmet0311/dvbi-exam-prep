@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1348" height="666" viewBox="0 0 1348 666">
+  <!-- The dim_mod star schema (schema dim_mod in the dvdrental database), in the style of students-courses-er.svg; columns, types and keys as in the database. The five keys of fact_onlinesales are its composite primary key and each references a dimension. -->
+  <defs>
+    <path id="i-num" d="M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z" fill="#338ECC"/>
+    <path id="i-str" d="M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z" fill="#338ECC"/>
+    <g id="i-pk"><use href="#i-num"/><path d="M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z" fill="#F48400" transform="translate(9 7) scale(0.62)"/></g>
+    <g id="i-table" fill="none" stroke="#338ECC">
+      <rect x="0.5" y="1.5" width="15" height="13" rx="1"/>
+      <path d="M0.5 5.5H15.5 M0.5 10H15.5 M8 5.5V14.5"/>
+      <rect x="0.5" y="1.5" width="15" height="4" fill="#338ECC" stroke="none"/>
+    </g>
+  
+    <g id="i-view">
+      <path d="M14 2H2V4H14V2Z" fill="#3387C5"/>
+      <path d="M10 14C10.8284 14 11.5 13.3284 11.5 12.5C11.5 11.6716 10.8284 11 10 11C9.17157 11 8.5 11.6716 8.5 12.5C8.5 13.3284 9.17157 14 10 14Z" fill="#ED8000"/>
+      <path d="M10 10C11.66 10 13.33 11.49 14.22 12.5C13.33 13.51 11.66 15 10 15C8.34 15 6.67 13.51 5.78 12.5C6.67 11.49 8.34 10 10 10ZM10 9C7 9 4.5 12.5 4.5 12.5C4.5 12.5 7 16 10 16C13 16 15.5 12.5 15.5 12.5C15.5 12.5 13 9 10 9Z" fill="#ED8000"/>
+      <path d="M14 8V9.56C14.37 9.85 14.71 10.14 15 10.43V1H1V12H3.63L3.69 11.92C3.69 11.92 4 11.5 4.45 11H2V8M2 2H14V7H8V3H7V7H2V2Z" fill="#3387C5"/>
+    </g>
+    <g id="i-date" fill="#338ECC">
+      <path d="M8.5 4H7.5V8.32H8.5V4Z"/>
+      <path d="M7.6499 7.65039L3.1499 12.1504L3.8499 12.8504L8.3499 8.35039L7.6499 7.65039Z"/>
+      <path d="M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z"/>
+    </g>
+  </defs>
+  <!-- dimcustomers -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="2" y="2" width="262" height="358" fill="#fff"/>
+    <rect x="2" y="2" width="262" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(14 12)"/>
+    <text x="38" y="26" font-size="18" fill="#000">dimcustomers</text>
+    <path d="M2 38H264" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(12 43) scale(1.1)"/>
+    <text x="44" y="58" font-weight="bold" fill="#000">customerkey_pk</text>
+    <path d="M2 69H264" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(12 77) scale(1.1)"/>
+    <text x="44" y="92" fill="#000">gender</text>
+    <use href="#i-str" transform="translate(12 105) scale(1.1)"/>
+    <text x="44" y="120" fill="#000">title</text>
+    <use href="#i-str" transform="translate(12 133) scale(1.1)"/>
+    <text x="44" y="148" fill="#000">firstname</text>
+    <use href="#i-str" transform="translate(12 161) scale(1.1)"/>
+    <text x="44" y="176" fill="#000">lastname</text>
+    <use href="#i-str" transform="translate(12 189) scale(1.1)"/>
+    <text x="44" y="204" fill="#000">locationcity</text>
+    <use href="#i-str" transform="translate(12 217) scale(1.1)"/>
+    <text x="44" y="232" fill="#000">locationstate</text>
+    <use href="#i-str" transform="translate(12 245) scale(1.1)"/>
+    <text x="44" y="260" fill="#000">locationcountry</text>
+    <use href="#i-str" transform="translate(12 273) scale(1.1)"/>
+    <text x="44" y="288" fill="#000">locationpostcode</text>
+    <use href="#i-num" transform="translate(12 301) scale(1.1)"/>
+    <text x="44" y="316" fill="#000">locationstreetnumber</text>
+    <use href="#i-str" transform="translate(12 329) scale(1.1)"/>
+    <text x="44" y="344" fill="#000">locationstreetname</text>
+    <rect x="2" y="2" width="262" height="358" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- dimproduct -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="2" y="408" width="262" height="246" fill="#fff"/>
+    <rect x="2" y="408" width="262" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(14 418)"/>
+    <text x="38" y="432" font-size="18" fill="#000">dimproduct</text>
+    <path d="M2 444H264" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(12 449) scale(1.1)"/>
+    <text x="44" y="464" font-weight="bold" fill="#000">productkey_pk</text>
+    <path d="M2 475H264" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(12 483) scale(1.1)"/>
+    <text x="44" y="498" fill="#000">name</text>
+    <use href="#i-str" transform="translate(12 511) scale(1.1)"/>
+    <text x="44" y="526" fill="#000">color</text>
+    <use href="#i-num" transform="translate(12 539) scale(1.1)"/>
+    <text x="44" y="554" fill="#000">listprice</text>
+    <use href="#i-str" transform="translate(12 567) scale(1.1)"/>
+    <text x="44" y="582" fill="#000">size</text>
+    <use href="#i-num" transform="translate(12 595) scale(1.1)"/>
+    <text x="44" y="610" fill="#000">weight</text>
+    <use href="#i-num" transform="translate(12 623) scale(1.1)"/>
+    <text x="44" y="638" fill="#000">productcategoryid</text>
+    <rect x="2" y="408" width="262" height="246" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- fact_onlinesales -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="380" y="205" width="236" height="274" fill="#fff"/>
+    <rect x="380" y="205" width="236" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(392 215)"/>
+    <text x="416" y="229" font-size="18" fill="#000">fact_onlinesales</text>
+    <path d="M380 241H616" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(390 246) scale(1.1)"/>
+    <text x="422" y="261" font-weight="bold" fill="#000">datekey_fk</text>
+    <use href="#i-pk" transform="translate(390 274) scale(1.1)"/>
+    <text x="422" y="289" font-weight="bold" fill="#000">storekey_fk</text>
+    <use href="#i-pk" transform="translate(390 302) scale(1.1)"/>
+    <text x="422" y="317" font-weight="bold" fill="#000">productkey_fk</text>
+    <use href="#i-pk" transform="translate(390 330) scale(1.1)"/>
+    <text x="422" y="345" font-weight="bold" fill="#000">customerkey_fk</text>
+    <use href="#i-pk" transform="translate(390 358) scale(1.1)"/>
+    <text x="422" y="373" font-weight="bold" fill="#000">currencykey_fk</text>
+    <path d="M380 384H616" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-num" transform="translate(390 392) scale(1.1)"/>
+    <text x="422" y="407" fill="#000">salesquantity</text>
+    <use href="#i-num" transform="translate(390 420) scale(1.1)"/>
+    <text x="422" y="435" fill="#000">unitprice</text>
+    <use href="#i-num" transform="translate(390 448) scale(1.1)"/>
+    <text x="422" y="463" fill="#000">unitpricelocal</text>
+    <rect x="380" y="205" width="236" height="274" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- dimcurrency -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="740" y="2" width="236" height="162" fill="#fff"/>
+    <rect x="740" y="2" width="236" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(752 12)"/>
+    <text x="776" y="26" font-size="18" fill="#000">dimcurrency</text>
+    <path d="M740 38H976" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(750 43) scale(1.1)"/>
+    <text x="782" y="58" font-weight="bold" fill="#000">currencykey_pk</text>
+    <path d="M740 69H976" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(750 77) scale(1.1)"/>
+    <text x="782" y="92" fill="#000">name</text>
+    <use href="#i-str" transform="translate(750 105) scale(1.1)"/>
+    <text x="782" y="120" fill="#000">abrv</text>
+    <use href="#i-str" transform="translate(750 133) scale(1.1)"/>
+    <text x="782" y="148" fill="#000">country</text>
+    <rect x="740" y="2" width="236" height="162" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- dimstore -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="740" y="390" width="262" height="274" fill="#fff"/>
+    <rect x="740" y="390" width="262" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(752 400)"/>
+    <text x="776" y="414" font-size="18" fill="#000">dimstore</text>
+    <path d="M740 426H1002" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(750 431) scale(1.1)"/>
+    <text x="782" y="446" font-weight="bold" fill="#000">storekey_pk</text>
+    <path d="M740 457H1002" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(750 465) scale(1.1)"/>
+    <text x="782" y="480" fill="#000">name</text>
+    <use href="#i-str" transform="translate(750 493) scale(1.1)"/>
+    <text x="782" y="508" fill="#000">locationcity</text>
+    <use href="#i-str" transform="translate(750 521) scale(1.1)"/>
+    <text x="782" y="536" fill="#000">locationstate</text>
+    <use href="#i-str" transform="translate(750 549) scale(1.1)"/>
+    <text x="782" y="564" fill="#000">locationcountry</text>
+    <use href="#i-str" transform="translate(750 577) scale(1.1)"/>
+    <text x="782" y="592" fill="#000">locationpostcode</text>
+    <use href="#i-num" transform="translate(750 605) scale(1.1)"/>
+    <text x="782" y="620" fill="#000">locationstreetnumber</text>
+    <use href="#i-str" transform="translate(750 633) scale(1.1)"/>
+    <text x="782" y="648" fill="#000">locationstreetname</text>
+    <rect x="740" y="390" width="262" height="274" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- dimdate -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="1110" y="70" width="236" height="498" fill="#fff"/>
+    <rect x="1110" y="70" width="236" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(1122 80)"/>
+    <text x="1146" y="94" font-size="18" fill="#000">dimdate</text>
+    <path d="M1110 106H1346" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(1120 111) scale(1.1)"/>
+    <text x="1152" y="126" font-weight="bold" fill="#000">datenum_pk</text>
+    <path d="M1110 137H1346" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-date" transform="translate(1120 145) scale(1.1)"/>
+    <text x="1152" y="160" fill="#000">date</text>
+    <use href="#i-num" transform="translate(1120 173) scale(1.1)"/>
+    <text x="1152" y="188" fill="#000">yearmonthnum</text>
+    <use href="#i-str" transform="translate(1120 201) scale(1.1)"/>
+    <text x="1152" y="216" fill="#000">calendarquarter</text>
+    <use href="#i-num" transform="translate(1120 229) scale(1.1)"/>
+    <text x="1152" y="244" fill="#000">monthnum</text>
+    <use href="#i-str" transform="translate(1120 257) scale(1.1)"/>
+    <text x="1152" y="272" fill="#000">monthname</text>
+    <use href="#i-str" transform="translate(1120 285) scale(1.1)"/>
+    <text x="1152" y="300" fill="#000">monthshortname</text>
+    <use href="#i-num" transform="translate(1120 313) scale(1.1)"/>
+    <text x="1152" y="328" fill="#000">weeknum</text>
+    <use href="#i-num" transform="translate(1120 341) scale(1.1)"/>
+    <text x="1152" y="356" fill="#000">daynumofyear</text>
+    <use href="#i-num" transform="translate(1120 369) scale(1.1)"/>
+    <text x="1152" y="384" fill="#000">daynumofmonth</text>
+    <use href="#i-num" transform="translate(1120 397) scale(1.1)"/>
+    <text x="1152" y="412" fill="#000">daynumofweek</text>
+    <use href="#i-str" transform="translate(1120 425) scale(1.1)"/>
+    <text x="1152" y="440" fill="#000">dayname</text>
+    <use href="#i-str" transform="translate(1120 453) scale(1.1)"/>
+    <text x="1152" y="468" fill="#000">dayshortname</text>
+    <use href="#i-num" transform="translate(1120 481) scale(1.1)"/>
+    <text x="1152" y="496" fill="#000">quarter</text>
+    <use href="#i-num" transform="translate(1120 509) scale(1.1)"/>
+    <text x="1152" y="524" fill="#000">yearquarternum</text>
+    <use href="#i-num" transform="translate(1120 537) scale(1.1)"/>
+    <text x="1152" y="552" fill="#000">daynumofquarter</text>
+    <rect x="1110" y="70" width="236" height="498" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- fact_onlinesales.customerkey_fk references dimcustomers.customerkey_pk -->
+  <path d="M380.0 265.0L264.0 280.0" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="374.0" cy="265.8" r="5" fill="#000"/>
+  <!-- fact_onlinesales.productkey_fk references dimproduct.productkey_pk -->
+  <path d="M380.0 419.0L264.0 488.0" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="374.8" cy="422.1" r="5" fill="#000"/>
+  <!-- fact_onlinesales.currencykey_fk references dimcurrency.currencykey_pk -->
+  <path d="M566.0 205.0L800.0 164.0" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="571.9" cy="204.0" r="5" fill="#000"/>
+  <!-- fact_onlinesales.datekey_fk references dimdate.datenum_pk -->
+  <path d="M616.0 342.0L1110.0 342.0" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="622.0" cy="342.0" r="5" fill="#000"/>
+  <!-- fact_onlinesales.storekey_fk references dimstore.storekey_pk -->
+  <path d="M616.0 439.0L740.0 460.0" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="621.9" cy="440.0" r="5" fill="#000"/>
+</svg>

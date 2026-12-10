@@ -1,0 +1,162 @@
+--- page 1 ---
+ 
+ 
+   
+ 
+Page 1 of 5 
+MOCK EXAM 
+ 
+This mock exam covers lectures 1–16 of the course. It holds the exam’s Questions 1–3, which make up 70% 
+of the exam. 
+ 
+At the exam, generative AI is not allowed, but all other aids are. 
+
+--- page 2 ---
+ 
+ 
+ 
+Page 2 of 5 
+Question 1: Docker (25%) 
+ 
+1.1 On your DigitalOcean droplet with Docker installed, create a Docker network called 
+“mock_examnet”. Provide the command as the answer to this sub-assignment. 
+ 
+1.2 Run a Docker container named “tinyserver” using the Docker image “nginx:1.27-alpine”, 
+and attach it to the “mock_examnet” network. Create the container such that you can 
+open the start page of the web server through a browser at “droplet_ip:8081” (nginx 
+listens on port 80 inside the container). Provide the run command and a screenshot of the 
+browser window that shows both the page and the URL in the address bar. 
+ 
+1.3 Create the folder “/root/mock_exam” on your droplet, with the subfolder “data”, and 
+save the files “dockerfile_mock_exam” and “fun_mock_exam.py” in “/root/mock_exam”. 
+A colleague wrote “dockerfile_mock_exam” for an image that can run the Python script 
+“fun_mock_exam.py”, but the Dockerfile has errors. Correct the Dockerfile, so that you 
+can build the image and run the script in a container made from it. Build an image called 
+“python_mock” with the tag “1.0.0”. Provide the corrected Dockerfile and the build 
+command as the answer to this sub-assignment. 
+ 
+1.4 In “/root/mock_exam”, write a “compose.yaml” that creates a container named 
+“mock_python” from the image “python_mock:1.0.0”. The container must keep running, 
+be attached to the “mock_examnet” network, and see the folder “/root/mock_exam” of 
+the droplet at the same path inside the container. Start the container with Docker 
+Compose. Then, from the terminal of your droplet, run “fun_mock_exam.py” in the 
+container with “/root/mock_exam” as the working directory. Provide your 
+“compose.yaml”, the commands you used, and the output of the script. 
+
+--- page 3 ---
+ 
+ 
+ 
+Page 3 of 5 
+Question 2: SQL (25%) 
+ 
+2.1 BeanBar is a chain of three coffee bars. The management wants to analyse the sales: how 
+many items of each product the coffee bars sell each day, and the revenue. Table 2.1 
+shows five lines from the receipts of the coffee bars: each line is one product on a receipt. 
+a. Describe the four steps of the dimensional design process for BeanBar’s sales. 
+b. In a database of your own, create a schema called “mock_star” with a star schema 
+for the sales, including primary keys and foreign keys. The dimension of the coffee 
+bars must be created as a slowly changing dimension of type 2, so it can keep the 
+history of where a coffee bar is located (see sub-assignment 2.2). Insert the five 
+receipt lines from Table 2.1 and the rows they need in the dimensions. 
+As your answer to this sub-assignment, provide your answer to a., your SQL script, a 
+screenshot of the rows in your fact table, and a screenshot of the ER diagram. 
+Table 2.1: Five receipt lines 
+Receipt Date Coffee bar City Product Category Quantity Unit price 
+(DKK) 
+1001 2026-12-01 BeanBar Central Aarhus C Latte Coffee 2 45 
+1001 2026-12-01 BeanBar Central Aarhus C Croissant Bakery 1 35 
+1002 2026-12-01 BeanBar Harbour Odense C Espresso Coffee 1 30 
+1003 2026-12-02 BeanBar North Aarhus N Espresso Coffee 3 30 
+1004 2026-12-02 BeanBar Central Aarhus C Latte Coffee 1 45 
+ 
+2.2 On 1 January 2027, the coffee bar “BeanBar North” moves from Aarhus N to Risskov. 
+Record the move in your dimension of the coffee bars from sub-assignment 2.1. Provide 
+your SQL code and a screenshot of the rows in your dimension of the coffee bars. 
+ 
+2.3 Insert this sale: receipt 1005 on 2027-01-04 at BeanBar North, 2 Lattes at 45 DKK each. 
+Then write a query that gives the revenue per city, where each sale counts for the city the 
+coffee bar was located in on the day of the sale. Provide your SQL code and a screenshot 
+of the query result. 
+ 
+2.4 Briefly explain why the query from sub-assignment 2.3 would give a different result if the 
+move in sub-assignment 2.2 had been recorded as a slowly changing dimension of type 1. 
+
+--- page 4 ---
+ 
+ 
+ 
+Page 4 of 5 
+Question 3: API and Git (20%) 
+ 
+You have joined the BI team of an online shop. Every week, the shop draws prize winners among 
+the 9,321 customers in its loyalty club, who have the customer ids 1 to 9321. The draws are made 
+with the course API at “http://165.22.92.178:8080”, which you know from the lectures. Table 3.1 
+describes two of its endpoints. 
+Table 3.1: Two endpoints of the course API 
+ /names /getrand 
+Method POST GET 
+Header authorization: 123#!2_DM_DV authorization: 123#!_DM_DV 
+Query parameter name_seed: a whole number (the seed) which_seed: a whole number (the seed) 
+Body JSON with the key which_name: a list of 
+names 
+(none) 
+Response JSON: a list of the names, each with a random 
+adjective in front 
+JSON with the keys set1 and set2: each a list 
+of two random whole numbers from 1 to 
+9321 
+ 
+3.1 The shop wants to greet the winners with a friendly adjective in front of their names. 
+Send a request to the endpoint “/names” with the seed 2026 and the names “Ada”, 
+“Grace” and “Alan”. Provide your Python code and the response. 
+ 
+A colleague has started a Python project for the weekly draw, and you are now taking over the 
+project. 
+ 
+3.2 The code can be found in the Git repository 
+“https://github.com/dmdvben/Question_3_mock”. Clone the repository into the folder 
+“/root” on your droplet, and set up uv in the folder, so you can work with the project in 
+Positron. Show the terminal commands you used, and explain what it means to clone a 
+Git repository. 
+ 
+3.3 The repository holds the file “example_conflict.py”. Explain what you see in the file. Then 
+correct the file so that it follows the team’s agreement described at the top of the file, 
+and commit the corrected file to your local repository. Provide the corrected file. 
+ 
+
+--- page 5 ---
+ 
+ 
+ 
+Page 5 of 5 
+The colleague also explains that the goal is to test the draw for weeks 47 and 48 and produce a 
+pandas data frame with 8 rows and the columns “week”, “prize”, “customer_id” and “fetch_time”, 
+with one row per winner: the two numbers in “set1” are the winners of prize 1, and the two 
+numbers in “set2” are the winners of prize 2. The data frame must be saved in the file 
+“test_dataframe.csv”. Table 3.2 shows the structure of the file, with “????” in place of the 
+customer ids. 
+Table 3.2: The structure of “test_dataframe.csv” 
+week prize customer_id fetch_time 
+47 1 ???? 2026-12-01 10:15:03 
+47 1 ???? 2026-12-01 10:15:03 
+47 2 ???? 2026-12-01 10:15:03 
+47 2 ???? 2026-12-01 10:15:03 
+48 1 ???? 2026-12-01 10:15:04 
+48 1 ???? 2026-12-01 10:15:04 
+48 2 ???? 2026-12-01 10:15:04 
+48 2 ???? 2026-12-01 10:15:04 
+ 
+3.4 When inspecting the code, you realise that your colleague has left some comments (in 
+capital letters) where the code requires updates before it can produce the test data. 
+Update the code according to the comments, and run it from Positron. As an answer to 
+this sub-assignment, provide: 
+a. Screenshots of your modified Python code, as well as the code attached as an 
+appendix. 
+b. A screenshot of the content of the resulting “test_dataframe.csv” file (containing 
+the specified 8 rows and 4 columns). 
+ 
+ 
+Question 4: Dashboard (30%) 
+ 
+The exam’s dashboard question is not part of this mock exam. 

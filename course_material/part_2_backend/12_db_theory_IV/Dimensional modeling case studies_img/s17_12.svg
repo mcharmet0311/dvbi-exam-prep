@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 989 231" width="989" height="231" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="230" y1="47.5" x2="290" y2="47.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="230" y1="175.5" x2="290" y2="101.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="695" y1="74.5" x2="755" y2="47.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="230" height="92" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="230" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="115" y="24.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="139.2" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<text x="9" y="54.6" font-size="21" textLength="114.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (PK)</text>
+<text x="9" y="81.6" font-size="21" textLength="15.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="0" y="128" width="230" height="92" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="128" width="230" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="115" y="152.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="144.3" lengthAdjust="spacingAndGlyphs" fill="#111">Store Dimension</text>
+<text x="9" y="182.6" font-size="21" textLength="119.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (PK)</text>
+<text x="9" y="209.6" font-size="21" textLength="15.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="290" y="0" width="405" height="227" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="290" y="0" width="405" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="492.5" y="24.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="260.6" lengthAdjust="spacingAndGlyphs" fill="#111">Store Inventory Snapshot Fact</text>
+<text x="299" y="54.6" font-size="21" textLength="113.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (FK)</text>
+<text x="299" y="81.6" font-size="21" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="299" y="108.6" font-size="21" textLength="118.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (FK)</text>
+<text x="299" y="135.6" font-size="21" textLength="151.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity on Hand</text>
+<text x="299" y="162.6" font-size="21" textLength="115.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Sold</text>
+<text x="299" y="189.6" font-size="21" textLength="252.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Inventory Dollar Value at Cost</text>
+<text x="299" y="216.6" font-size="21" textLength="373.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Inventory Dollar Value at Latest Selling Price</text>
+<rect x="755" y="0" width="230" height="92" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="755" y="0" width="230" height="34" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="870" y="24.1" font-size="21" font-weight="bold" text-anchor="middle" textLength="166.4" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<text x="764" y="54.6" font-size="21" textLength="141.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (PK)</text>
+<text x="764" y="81.6" font-size="21" textLength="15.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

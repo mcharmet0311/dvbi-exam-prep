@@ -1,0 +1,368 @@
+--- page 1 ---
+Interactive Apps with Dash
+Data & Visualization in BI — Week 38, session 1
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+From charts to apps
+2
+
+--- page 3 ---
+Where we are
+You can wrangle data (pandas) and draw a chart (plotly). But a chart is static — you choose what it shows.
+An app hands that choice to the user: they pick a region, the chart redraws. Today we build one with Dash.
+1. Read a decorator well enough to use @callback, and explain Dash’s layout + callback model.
+2. Build a layout with html, dcc, and dash-bootstrap-components.
+3. Make that layout responsive.
+4. Wire a @callback — Input and Output.
+Reading: Dash docs, “Layout” + dbc docs, “Layout” (both free, required); The Book of Dash, ch. 4 (free sample)
+— recommended.
+3
+
+--- page 4 ---
+What is Dash?
+Dash is a Python framework for building interactive web apps — no HTML, CSS or JavaScript required. You
+write Python; Dash runs a web server and renders the page.
+A Dash app has just two parts:
+Layout — what the page looks like: a tree of components (headings, dropdowns, graphs).
+Callbacks — how it reacts: Python functions that run when the user interacts, and update the page.
+Dash hosts your plotly figures — it doesn’t replace plotly. You still build the chart with plotly express; Dash
+puts it on a page the user can drive.
+4
+
+--- page 5 ---
+Live demo: watch it react
+Before any code — see the finished app run.
+Open the printed URL. Pick a different region in the dropdown — watch the chart redraw and the KPI
+numbers stay put (they’re not wired up yet, more on that in w38-2).
+Want to run this app on your own machine, outside the course project? It’s also a standalone repo:
+uv run app/app.py1
+git clone git@github.com:MPBagger/a-simple-app.git1
+cd a-simple-app2
+uv run app/app.py3
+5
+
+--- page 6 ---
+Live demo, in pictures
+Region: West
+6
+
+--- page 7 ---
+Dash’s core idea: reactive, not imperative
+One value changed in the dropdown — the chart redrew on its own. Nobody wrote “if dropdown changes,
+redraw chart.” That’s what we mean by reactive. Let’s unpack how.
+Dash is reactive (dataflow) programming: you declare what depends on what; the framework decides when to
+run it.
+Imperative (what you’re used to): “when the button is clicked, run this code.” You control the order of events.
+Reactive (Dash): “this output depends on that input.” You declare the dependency; Dash watches for
+changes and recomputes automatically.
+You’ve seen this idea before — a spreadsheet formula: =A1+B1 recalculates whenever A1 or B1 changes. You
+never say when to recalculate; you just declare the dependency.
+Two pieces make this work in Dash:
+Layout — the nodes: components, each with an id.
+Callbacks — the edges: “Output depends on Input,” wired with @callback.
+Build the nodes first (Part 2), then wire the edges (Part 4).
+7
+
+--- page 8 ---
+Reactivity, explained visually
+Mette is a sales analyst using the app. Click through her story — watch which part of the diagram lights up at
+each step:
+Input Output
+picks again
+region-dd
+(dcc.Dropdown)
+update_graph()
+@callback revenue-graph
+figure
+1. She’s looking at Central’s revenue. Curious about the West coast, she opens the dropdown and picks
+“West.”
+2. That’s a change to region-dd’s value — Dash sees its declared Input fire.
+3. Dash reruns update_graph, this time with region="West" — the whole function, top to bottom.
+4. The function returns a new figure. Dash writes it into the declared Output.
+5. The browser patches revenue-graph’s figure — the chart redraws with West’s data.
+6. Mette sees West’s revenue. She never wrote “when dropdown changes, redraw graph” — she only
+declared the dependency; steps 2–5 happened on their own.
+8
+
+--- page 9 ---
+Note: how Dash actually does it
+Dash’s unit of recomputation is the whole callback — coarser than a spreadsheet’s per-cell tracking, but it’s
+still only the affected callback(s) that run:
+On startup, Dash reads all your @callback declarations and builds a dependency graph once — it’s fixed,
+not discovered dynamically at runtime.
+It’s event-driven: Dash runs every callback once on page load, then again each time its declared Input
+fires. Nothing is memoized; the same inputs firing twice reruns the function twice.
+When an Input changes in the browser, it sends an HTTP request back to the Python server. Your
+callback isn’t running in the browser.
+Dash reruns your whole function, top to bottom — a spreadsheet’s unit is one cell; Dash’s unit is one
+callback. There’s no tracking of which line inside it actually depends on the changed input, so an expensive
+step unrelated to that input still reruns every time the callback fires.
+The return value comes back as JSON; the browser patches just that one property (e.g. figure) into the
+DOM — the rest of the page is untouched.
+So: which callback runs is selective, same idea as a spreadsheet — a callback with an unrelated Input never
+fires. What happens once it runs is coarse — the whole function body recomputes, with no partial re-
+evaluation inside it.
+9
+
+--- page 10 ---
+Part 1 — The decorator,
+lightly
+10
+
+--- page 11 ---
+A decorator is a label on a function
+You’ll write @callback above your functions today. A @something line just above a def is a decorator — it
+hands your function to a framework:
+Read it as: “Dash, here’s a function — you call it for me at the right time.” You define the function but never call it
+yourself; the framework does, when it needs to.
+@callback(...)1
+def update_graph(region):2
+    ...3
+11
+
+--- page 12 ---
+The idea, in one tiny example
+A decorator takes a function and returns a (usually enhanced) function. You don’t need to write them yet —
+just read them:
+@announce wrapped add so it prints first. Same shape as @callback — a framework wrapping your function.
+def announce(func):1
+    def wrapper(*args, **kwargs):2
+        print("calling the function...")3
+        return func(*args, **kwargs)4
+    return wrapper5
+6
+@announce7
+def add(a, b):8
+    return a + b9
+10
+print(add(2, 3))11
+calling the function...
+5
+12
+
+--- page 13 ---
+Why you’ll see this pattern everywhere
+“The framework calls your function” is one of Python’s recurring idioms. Once you know @callback, you’ll
+recognise its cousins across the programme:
+decorator framework “calls your function when…”
+@callback Dash (today) a user changes an input
+@app.get(...) FastAPI a web request arrives
+@asset Dagster a data pipeline runs
+Learn the shape now; the specific frameworks come later.
+13
+
+--- page 14 ---
+Part 2 — The layout
+14
+
+--- page 15 ---
+Components are a tree
+The layout is a tree of components. Three sources:
+html.* — HTML elements as Python objects: html.H2("Title"), html.Div([...]).
+dcc.* — Dash Core Components, the interactive ones: dcc.Dropdown, dcc.Graph, dcc.Slider.
+dbc.* — dash-bootstrap-components, for responsive layout: dbc.Container, dbc.Row, dbc.Col,
+dbc.Card.
+15
+
+--- page 16 ---
+Nesting components, visually
+Every component’s children go in a Python list — that list is the tree’s branches. Put another component
+(with its own list of children) inside that list, and you’ve nested one level deeper:
+dbc.Container
+html.H2
+dbc.Row
+dbc.Col dcc.Dropdown
+dbc.Col dcc.Graph
+dbc.Row([...]) is a child of dbc.Container; dbc.Col(...) is in turn a child of dbc.Row — one list nested
+inside another, one level deeper in the tree each time.
+dbc.Container([1
+    html.H2("Title"),2
+    dbc.Row([3
+        dbc.Col(4
+            dcc.Dropdown(...)5
+        ),6
+        dbc.Col(7
+            dcc.Graph(...)8
+        ),9
+    ]),10
+])11
+16
+
+--- page 17 ---
+A minimal layout
+external_stylesheets=[dbc.themes.BOOTSTRAP] loads Bootstrap so dbc.* looks right.
+id= is the crucial bit: it names a component so a callback can find it.
+dbc.Row + dbc.Col(width=…) split the page into a 12-column grid (3 + 9 here). More on this grid — and on
+dbc.Card and theming — in Part 3.
+from dash import Dash, dcc, html1
+import dash_bootstrap_components as dbc2
+3
+app = Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])4
+5
+app.layout = dbc.Container([6
+    html.H2("Regional Sales Explorer"),7
+    dbc.Row([8
+        dbc.Col(dcc.Dropdown(id="region-dd", options=[...], value="East"), width=3),9
+        dbc.Col(dcc.Graph(id="revenue-graph"), width=9),10
+    ]),11
+], fluid=True)12
+17
+
+--- page 18 ---
+The id is the wiring point
+Every component a callback touches needs an id:
+Think of id as a name tag. The callback will say “read the value of region-dd, write the figure of revenue-
+graph.” No id, no wiring.
+dcc.Dropdown(id="region-dd", ...)     # the input we read from1
+dcc.Graph(id="revenue-graph")         # the output we write to2
+18
+
+--- page 19 ---
+Part 3 — Layout depth:
+grid, cards, theming
+19
+
+--- page 20 ---
+The 12-column grid, properly
+dbc lays every page out on a 12-column grid. A dbc.Row holds dbc.Cols whose widths add up to 12:
+md= sets the width from medium screens up (width= you just saw is the plain, non-responsive form — md=
+is the responsive one you’ll use from here on).
+On narrow screens (phones) the columns automatically stack full-width — one layout, many screen sizes.
+dbc.Row([1
+    dbc.Col(left,  md=7),     # 7/12 of the width2
+    dbc.Col(right, md=5),     # 5/12 -> together they fill the row3
+])4
+20
+
+--- page 21 ---
+Cards, via a helper function
+dbc.Card is a Dash component: a boxed panel, nothing more. To repeat the same kind of card several times,
+write a plain Python function that returns one — no new Dash concept here, just a function. We’ll call ours
+kpi_card, since in our app it happens to display headline numbers (revenue, units) — that name describes
+our data, it’s not a Dash term:
+Today the strip’s numbers are filled in once, when the app starts (plain Python, no callback needed yet).
+Making them reload per-selection needs a callback with several Outputs — that’s next session (w38-2).
+def kpi_card(title, value_id):1
+    return dbc.Card(dbc.CardBody([2
+        html.Div(title, className="text-muted"),3
+        html.H3(id=value_id, className="mb-0"),   # a callback could fill this in later4
+    ]))5
+6
+dbc.Row([7
+    dbc.Col(kpi_card("Total revenue", "kpi-revenue"), md=4),8
+    dbc.Col(kpi_card("Total units",   "kpi-units"),   md=4),9
+    dbc.Col(kpi_card("Avg / day",     "kpi-avg"),      md=4),10
+], className="g-3")11
+21
+
+--- page 22 ---
+Theme it
+Swap the stylesheet to restyle the whole app — no CSS written:
+dbc.themes has many (BOOTSTRAP, FLATLY, DARKLY, CERULEAN, …). One line changes every component’s look
+consistently — that’s the point of a component library.
+className="..." applies Bootstrap utility classes (mb-3 = margin-bottom, g-3 = grid gap, text-muted =
+grey). You can learn them, but you don’t have to today.
+app = Dash(__name__, external_stylesheets=[dbc.themes.FLATLY])1
+22
+
+--- page 23 ---
+Part 4 — The callback
+23
+
+--- page 24 ---
+Inputs and outputs
+A callback connects component properties:
+Input(component_id, property) — a value to read and react to. Change it → the callback runs.
+Output(component_id, property) — where the return value goes.
+from dash import callback, Input, Output1
+2
+@callback(3
+    Output("revenue-graph", "figure"),   # write the RETURN value here4
+    Input("region-dd", "value"),         # run when THIS changes; pass it in5
+)6
+def update_graph(region):7
+    ...8
+    return fig                            # becomes revenue-graph.figure9
+24
+
+--- page 25 ---
+The mental model
+1. User picks a region in region-dd.
+2. Its value changes → Dash sees the Input changed.
+3. Dash calls update_graph(region) for you, passing the new value.
+4. The function returns a figure.
+5. Dash puts it into revenue-graph’s figure property → the chart redraws.
+You wrote a plain function. Dash turned it into interactivity. Inputs in as arguments, Output out as the
+return value.
+25
+
+--- page 26 ---
+The whole callback
+Reusing the pandas + plotly from last week — the function body is just code you already know:
+The Dash part is three lines of wiring. The rest is last week’s skills.
+@callback(1
+    Output("revenue-graph", "figure"),2
+    Input("region-dd", "value"),3
+)4
+def update_graph(region):5
+    d = sales.loc[sales["region"] == region]          # pandas filter (w37-2)6
+    daily = d.groupby("date", as_index=False)["revenue_kdkk"].sum()7
+    fig = px.line(daily, x="date", y="revenue_kdkk",  # plotly express (w37-2)8
+                  title=f"Daily revenue — {region}")9
+    return fig                                         # Dash draws it10
+26
+
+--- page 27 ---
+Run it
+Open the printed URL: http://127.0.0.1:8050.
+debug=True gives hot reload (save the file → the browser refreshes) and an error overlay in the page
+when something breaks. Stop with Ctrl-C.
+if __name__ == "__main__":1
+    app.run(debug=True)2
+uv run app/app.py1
+27
+
+--- page 28 ---
+Wrap-up
+28
+
+--- page 29 ---
+The lab
+Open lab.py — you’ll finish the Regional Sales Explorer:
+1. Add the dcc.Dropdown and dcc.Graph to the layout (with their ids).
+2. Add a KPI stat row — three dbc.Cards built with a kpi_card() helper, filled in once at startup (headline
+totals, not yet reactive).
+3. Write the @callback — one Input (dropdown value), one Output (graph figure).
+4. Run with app.run(debug=True), pick regions, watch the chart redraw and resize the window to see the
+grid stack.
+5. git commit the working app.
+A complete demo is in app/app.py; solution.py is the finished lab. Want to keep poking at it after class,
+without the course project? It’s also a standalone clone: git clone git@github.com:MPBagger/a-simple-
+app.git.
+29
+
+--- page 30 ---
+Recap
+Dash app = layout + callbacks. Layout is a tree of html / dcc / dbc components; every wired component
+needs an id.
+Responsive layout: the dbc 12-column grid (Row/Col with md= widths, stacking on narrow screens), Cards,
+a KPI strip built with a helper function, and a theme via external_stylesheets — one line restyles the
+whole app.
+@callback is a decorator: you write the function, Dash calls it when an Input changes and sends the
+return value to the Output.
+One Input → function argument; one Output ← function return. The body is just the pandas + plotly you
+already know.
+30
+
+--- page 31 ---
+Readings & what’s next
+Dash docs, “Layout” + dbc docs, “Layout” — required, free, and cover
+everything in Parts 2–3.
+The Book of Dash, ch. 4 — the first-app walkthrough (free sample;
+recommended).
+Next (w38-2): Dash applied — the layout arrives ready-made; the whole
+session is callbacks that scale: multiple Outputs, multiple Inputs, and
+sharing state with dcc.Store.
+31

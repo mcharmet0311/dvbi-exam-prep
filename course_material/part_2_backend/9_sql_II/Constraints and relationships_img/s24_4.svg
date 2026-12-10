@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1227" height="200.0" viewBox="0 0 1227 200.0">
+  <!-- ER diagram of exercise 8 (SQL in practice II), drawn in the style of DBeaver 26's ER diagrams: the primary key columns in
+       bold above a line, a black dot at the foreign key, and a diamond at an optional parent. -->
+  <defs>
+    <path id="i-num" d="M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z" fill="#338ECC"/>
+    <path id="i-str" d="M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z" fill="#338ECC"/>
+    <g id="i-pk"><use href="#i-num"/><path d="M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z" fill="#F48400" transform="translate(9 7) scale(0.62)"/></g>
+    <g id="i-table" fill="none" stroke="#338ECC">
+      <rect x="0.5" y="1.5" width="15" height="13" rx="1"/>
+      <path d="M0.5 5.5H15.5 M0.5 10H15.5 M8 5.5V14.5"/>
+      <rect x="0.5" y="1.5" width="15" height="4" fill="#338ECC" stroke="none"/>
+    </g>
+  </defs>
+  <!-- department -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="2" y="64.0" width="262" height="134.0" fill="#fff"/>
+    <rect x="2" y="64.0" width="262" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(14 74.0)"/>
+    <text x="38" y="88.0" font-size="18" fill="#000">department</text>
+    <path d="M2 100.0H264" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(12 105.0) scale(1.1)"/>
+    <text x="44" y="120.0" font-weight="bold" fill="#000">department_code</text>
+    <path d="M2 131.0H264" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(12 139.0) scale(1.1)"/>
+    <text x="44" y="154.0" fill="#000">department_name</text>
+    <use href="#i-str" transform="translate(12 167.0) scale(1.1)"/>
+    <text x="44" y="182.0" fill="#000">department_location</text>
+    <rect x="2" y="64.0" width="262" height="134.0" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="352" y="2" width="245" height="134" fill="#fff"/>
+    <rect x="352" y="2" width="245" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(364 12)"/>
+    <text x="388" y="26" font-size="18" fill="#000">student</text>
+    <path d="M352 38H597" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(362 43.0) scale(1.1)"/>
+    <text x="394" y="58.0" font-weight="bold" fill="#000">student_number</text>
+    <path d="M352 69H597" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(362 77.0) scale(1.1)"/>
+    <text x="394" y="92.0" fill="#000">student_name</text>
+    <use href="#i-num" transform="translate(362 105.0) scale(1.1)"/>
+    <text x="394" y="120.0" fill="#000">department_code</text>
+    <rect x="352" y="2" width="245" height="134" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student_course -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="682" y="2" width="232" height="134" fill="#fff"/>
+    <rect x="682" y="2" width="232" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(694 12)"/>
+    <text x="718" y="26" font-size="18" fill="#000">student_course</text>
+    <path d="M682 38H914" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(692 43.0) scale(1.1)"/>
+    <text x="724" y="58.0" font-weight="bold" fill="#000">student_number</text>
+    <use href="#i-pk" transform="translate(692 71.0) scale(1.1)"/>
+    <text x="724" y="86.0" font-weight="bold" fill="#000">course_id</text>
+    <path d="M682 97H914" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(692 105.0) scale(1.1)"/>
+    <text x="724" y="120.0" fill="#000">accepted</text>
+    <rect x="682" y="2" width="232" height="134" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- course -->
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17">
+    <rect x="1000" y="30.0" width="225" height="134.0" fill="#fff"/>
+    <rect x="1000" y="30.0" width="225" height="36" fill="#FFFFE1"/>
+    <use href="#i-table" transform="translate(1012 40.0)"/>
+    <text x="1036" y="54.0" font-size="18" fill="#000">course</text>
+    <path d="M1000 66.0H1225" stroke="#3C9AD6" stroke-width="1.5"/>
+    <use href="#i-pk" transform="translate(1010 71.0) scale(1.1)"/>
+    <text x="1042" y="86.0" font-weight="bold" fill="#000">course_id</text>
+    <path d="M1000 97.0H1225" stroke="#3C9AD6" stroke-width="1"/>
+    <use href="#i-str" transform="translate(1010 105.0) scale(1.1)"/>
+    <text x="1042" y="120.0" fill="#000">course_name</text>
+    <use href="#i-str" transform="translate(1010 133.0) scale(1.1)"/>
+    <text x="1042" y="148.0" fill="#000">course_major</text>
+    <rect x="1000" y="30.0" width="225" height="134.0" fill="none" stroke="#3C9AD6" stroke-width="2"/>
+  </g>
+  <!-- student.department_code references department.department_code (non-identifying optional) -->
+  <path d="M264 114.0H352" stroke="#3C9AD6" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="346" cy="114.0" r="5" fill="#000"/>
+  <path d="M264 114.0L273 108.0L282 114.0L273 120.0Z" fill="#fff" stroke="#3C9AD6" stroke-width="1.5"/>
+  <!-- student_course.student_number references student.student_number (identifying) -->
+  <path d="M597 52.0H682" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="676" cy="52.0" r="5" fill="#000"/>
+  <!-- student_course.course_id references course.course_id (identifying) -->
+  <path d="M914 80.0H1000" stroke="#3C9AD6" stroke-width="2"/>
+  <circle cx="920" cy="80.0" r="5" fill="#000"/>
+</svg>

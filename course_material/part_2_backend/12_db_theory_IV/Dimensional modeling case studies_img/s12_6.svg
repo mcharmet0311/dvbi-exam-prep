@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 979 389" width="979" height="389" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="166" y1="40.5" x2="241" y2="40.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="166" y1="254.5" x2="241" y2="86.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="463" y1="63.5" x2="538" y2="63.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="463" y1="109.5" x2="538" y2="254.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="732" y1="63.5" x2="807" y2="63.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="166" height="194" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="166" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="83" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="119.3" lengthAdjust="spacingAndGlyphs" fill="#111">Date Dimension</text>
+<text x="8" y="46.6" font-size="18" textLength="98" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (PK)</text>
+<text x="8" y="69.6" font-size="18" textLength="34.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date</text>
+<text x="8" y="92.6" font-size="18" textLength="92.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Day of Week</text>
+<text x="8" y="115.6" font-size="18" textLength="118.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Month</text>
+<text x="8" y="138.6" font-size="18" textLength="126.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Quarter</text>
+<text x="8" y="161.6" font-size="18" textLength="100.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Calendar Year</text>
+<text x="8" y="184.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="0" y="214" width="166" height="171" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="214" width="166" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="83" y="234.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="123.6" lengthAdjust="spacingAndGlyphs" fill="#111">Store Dimension</text>
+<text x="8" y="260.6" font-size="18" textLength="102.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (PK)</text>
+<text x="8" y="283.6" font-size="18" textLength="138.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Number (NK)</text>
+<text x="8" y="306.6" font-size="18" textLength="86.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Name</text>
+<text x="8" y="329.6" font-size="18" textLength="94.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store District</text>
+<text x="8" y="352.6" font-size="18" textLength="92.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Region</text>
+<text x="8" y="375.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="241" y="0" width="222" height="148" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="241" y="0" width="222" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="352" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="194.2" lengthAdjust="spacingAndGlyphs" fill="#111">Promotion Coverage Facts</text>
+<text x="249" y="46.6" font-size="18" textLength="97" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (FK)</text>
+<text x="249" y="69.6" font-size="18" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="249" y="92.6" font-size="18" textLength="101.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (FK)</text>
+<text x="249" y="115.6" font-size="18" textLength="140.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Key (FK)</text>
+<text x="249" y="138.6" font-size="18" textLength="158.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Count (=1)</text>
+<rect x="538" y="23" width="194" height="171" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="538" y="23" width="194" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="635" y="43.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="142.7" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<text x="546" y="69.6" font-size="18" textLength="121.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (PK)</text>
+<text x="546" y="92.6" font-size="18" textLength="129.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">SKU Number (NK)</text>
+<text x="546" y="115.6" font-size="18" textLength="144.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Description</text>
+<text x="546" y="138.6" font-size="18" textLength="130.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Brand Description</text>
+<text x="546" y="161.6" font-size="18" textLength="152.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Category Description</text>
+<text x="546" y="184.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="538" y="214" width="194" height="171" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="538" y="214" width="194" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="635" y="234.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="163.8" lengthAdjust="spacingAndGlyphs" fill="#111">Promotion Dimension</text>
+<text x="546" y="260.6" font-size="18" textLength="141.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Key (PK)</text>
+<text x="546" y="283.6" font-size="18" textLength="155.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Code (NK)</text>
+<text x="546" y="306.6" font-size="18" textLength="125.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Name</text>
+<text x="546" y="329.6" font-size="18" textLength="166.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Media Type</text>
+<text x="546" y="352.6" font-size="18" textLength="160.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Begin Date</text>
+<text x="546" y="375.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="807" y="0" width="168" height="171" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="807" y="0" width="168" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="891" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="119.2" lengthAdjust="spacingAndGlyphs" fill="#111">Retail Sales Fact</text>
+<text x="815" y="46.6" font-size="18" textLength="97" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Key (FK)</text>
+<text x="815" y="69.6" font-size="18" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="815" y="92.6" font-size="18" textLength="101.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Store Key (FK)</text>
+<text x="815" y="115.6" font-size="18" textLength="140.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Promotion Key (FK)</text>
+<text x="815" y="138.6" font-size="18" textLength="104.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Sales Quantity</text>
+<text x="815" y="161.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

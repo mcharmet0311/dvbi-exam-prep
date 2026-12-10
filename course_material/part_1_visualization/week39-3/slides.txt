@@ -1,0 +1,282 @@
+--- page 1 ---
+Review & Mock Exam
+Data & Visualization in BI — Week 39, session 3
+Martin Petri Bagger — Aarhus University
+1
+
+--- page 2 ---
+Everything you’ve built, put
+under pressure
+2
+
+--- page 3 ---
+Today
+Two halves, no new library:
+1. Review — the parts of pandas, plotly, and Dash that came up fast, came up once, or didn’t come up at all
+yet, but that a case brief will lean on.
+2. Mock exam walkthrough — a full dashboard case, exam-shaped: written brief, supplied data, no starter
+app. I won’t live-code it — I’ll talk through the finished solution, decision by decision, the way I’d want you
+to think under time pressure.
+This is the last session before the exam. w39-2’s classes/type hints don’t come up again here — this session
+is entirely Dash/pandas/plotly, the material the exam’s dashboard part actually draws on.
+3
+
+--- page 4 ---
+About the exam
+The dashboard-building part you’ll practise today is 30% of the total exam grade, inside a 4-hour exam
+covering the whole course.
+No AI tools — same policy as the Study Café, now for real.
+Proportionally, that’s ~70 minutes of the 4 hours.
+4
+
+--- page 5 ---
+Part 1 — Review
+5
+
+--- page 6 ---
+pandas: combining conditions, correctly
+The single most common syntax trip-up under time pressure — &/| need parentheses around each
+condition, because of Python’s operator precedence:
+and/or (the plain Python keywords) don’t work here either — they expect a single True/False, not a whole
+column of them. Always &/|, always parenthesised.
+&/| are element-wise — each side is a whole boolean Series (one value per row); & combines them row-by-
+row into a new boolean Series, which is exactly what a filter mask needs.
+and/or only combine one True/False at a time — pandas refuses to collapse a multi-row Series down to a
+single boolean (ValueError: The truth value of a Series is ambiguous), so they crash on a whole
+column.
+Why the parentheses: &/| bind tighter than ==/> in Python, so without them df["status"] == 
+"Warning" & df["power_mw"] > 50 tries to evaluate "Warning" & df["power_mw"] first — a string
+ANDed with a Series, hence the crash. Parenthesising each comparison forces those to run first, then &
+combines the two resulting boolean Series.
+# wrong: raises an error — Python tries to evaluate `df["status"] == "Warning" &`1
+# df[df["status"] == "Warning" & df["power_mw"] > 50]2
+3
+# right:4
+mask = (df["status"] == "Warning") & (df["power_mw"] > 50)5
+df[mask]6
+6
+
+--- page 7 ---
+pandas: named aggregation, for a
+summary table
+A brief asking for “mean, median, and standard deviation of X” is asking for exactly this pattern — the same
+.agg() shape from w37-2, just with one group instead of several. Real output, on the windfarm dataset’s
+power_mwh column:
+statistic value
+0 mean 63.71
+1 median 55.60
+2 std 45.89
+.describe() gets you further statistics (min/max/quartiles) in one call if a brief asks for “a summary”
+without naming specific statistics — know both, pick based on what’s asked.
+import pandas as pd1
+windfarm_df = pd.read_csv("data/windfarm.csv", parse_dates=["date"])2
+3
+summary = (4
+    windfarm_df["power_mwh"]5
+    .agg(["mean", "median", "std"])6
+    .round(2)7
+    .rename("value")8
+    .reset_index()9
+    .rename(columns={"index": "statistic"})10
+)11
+summary12
+7
+
+--- page 8 ---
+pandas: merge has a how=
+w37-2 only showed the default: how="inner" — keep rows with a match in both tables. Two others come up
+constantly once your keys aren’t guaranteed to match:
+how="left" is the one to reach for whenever the left table is “the real data” and the right table is “a lookup
+that might not cover everything.” how="inner" silently drops unmatched rows — fine when you’re sure every
+key matches, dangerous when you’re not.
+region_rev.merge(regions, on="region", how="left")   # keep every row from region_rev,1
+                                                        # even regions with no lookup row2
+                                                        # (their new columns come back NaN)3
+8
+
+--- page 9 ---
+plotly: keeping colours consistent across
+charts — the bug
+Two real subsets of the windfarm data: Baltic Bravo’s January only had Normal/Warning days. Same
+color="status", no map — plotly assigns colours per chart, in the order each status first appears:
+import plotly.express as px1
+2
+jan = windfarm_df[windfarm_df["date"] < "2025-02-01"]3
+bravo_jan = jan[jan["farm"] == "Baltic Bravo"]4
+charlie_jan = jan[jan["farm"] == "Kattegat Charlie"]5
+6
+px.scatter(bravo_jan, x="wind_speed_ms", y="power_mwh", color="status", height=380,7
+           title="Baltic Bravo — no map: Warning comes out ORANGE here").show()8
+8 10 12 14 16 18
+40
+60
+80
+100
+120
+140
+160
+180 status
+Normal
+Warning
+Baltic Bravo — no map: Warning comes out ORANGE here
+wind_speed_ms
+power_mwh
+9
+
+--- page 10 ---
+plotly: keeping colours consistent across
+charts — the bug (cont.)
+Kattegat Charlie’s January also had a Critical day — so plotly’s palette shifts:
+Same status, different colour on each chart — exactly the bug a reader would trip on.
+px.scatter(charlie_jan, x="wind_speed_ms", y="power_mwh", color="status", height=380,1
+           title="Kattegat Charlie — no map: Warning comes out GREEN here").show()2
+10 12 14 16
+60
+80
+100
+120
+140
+160
+180
+200
+status
+Normal
+Critical
+Warning
+Kattegat Charlie — no map: Warning comes out GREEN here
+wind_speed_ms
+power_mwh
+10
+
+--- page 11 ---
+plotly: keeping colours consistent across
+charts — the fix
+Fix it once, use everywhere — same subsets, one shared color_discrete_map:
+STATUS_COLORS = {"Normal": "#2ca02c", "Warning": "#ff7f0e", "Critical": "#d62728"}1
+2
+px.scatter(bravo_jan, x="wind_speed_ms", y="power_mwh", color="status", height=380,3
+           color_discrete_map=STATUS_COLORS, title="Baltic Bravo — mapped").show()4
+8 10 12 14 16 18
+40
+60
+80
+100
+120
+140
+160
+180 status
+Normal
+Warning
+Baltic Bravo — mapped
+wind_speed_ms
+power_mwh
+11
+
+--- page 12 ---
+plotly: keeping colours consistent across
+charts — the fix (cont.)
+Warning is orange on both now, even though Baltic Bravo’s subset never has a Critical point to push it
+there by accident. Worth doing any time a brief has several plots sharing the same categorical column
+(status, sector, region) — a reader shouldn’t have to re-learn the colour key per chart.
+px.scatter(charlie_jan, x="wind_speed_ms", y="power_mwh", color="status", height=380,1
+           color_discrete_map=STATUS_COLORS, title="Kattegat Charlie — mapped").show()2
+10 12 14 16
+60
+80
+100
+120
+140
+160
+180
+200
+status
+Normal
+Critical
+Warning
+Kattegat Charlie — mapped
+wind_speed_ms
+power_mwh
+12
+
+--- page 13 ---
+Dash: Input vs State
+Never taught directly, but real: every control you’ve wired has been an Input — its value fires the callback
+the instant it changes. State reads a control’s current value without triggering the callback:
+Use it when a brief describes an explicit “Apply” or “Submit” button gating several controls — without State,
+every dropdown change would fire early, half-configured.
+@callback(1
+    Output("chart", "figure"),2
+    Input("apply-button", "n_clicks"),      # only THIS triggers the callback3
+    State("region-dropdown", "value"),       # read, but changing it does nothing on its own4
+)5
+def update(n_clicks, region):6
+    ...7
+13
+
+--- page 14 ---
+Dash: the empty-selection guard, again
+w38-2 taught this once; it’s worth over-learning, because an exam grader will click “deselect all” on your
+multi-select to see what happens:
+No selection is not an error case to crash on — it’s a normal state your callback must handle, every single
+time a control can end up empty.
+@callback(Output("chart", "figure"), Input("region-select", "value"))1
+def update(regions):2
+    if not regions:                       # empty list, or None — both falsy3
+        return px.scatter(title="Select at least one region")4
+    filtered = df[df["region"].isin(regions)]5
+    return px.scatter(filtered, x="date", y="revenue")6
+14
+
+--- page 15 ---
+Part 2 — Mock exam
+walkthrough
+15
+
+--- page 16 ---
+The brief
+See CityCykelAssignment.pdf for the full case — read it now if you haven’t attempted it yet; the rest of this
+part assumes you have.
+A themed case, a supplied dataset, three sections each with their own filters and visualizations, no starter
+app.
+16
+
+--- page 17 ---
+Walkthrough
+I’m not live-coding this from scratch — but I’ll build it up on screen in checkpoints rather than open the
+finished file cold.
+We’ll go through it section by section: what each filter’s callback actually does, where the shared state lives,
+and — more usefully — the decisions that separate a working answer from a fast working answer under a real
+time limit.
+17
+
+--- page 18 ---
+The decisions that mattered
+Layout first, wired last. The whole static layout — every card, every control, every empty dcc.Graph —
+gets written before a single callback. It’s faster to check a layout looks right with placeholder charts than
+to debug layout and callbacks at once.
+One dcc.Store, filtered once. Every section reads from the same filtered data, computed by one callback
+— not three sections each re-filtering the raw dataframe.
+Copy the pattern, don’t redesign it. Section 2’s filter callback and Section 3’s are structurally identical to
+Section 1’s — same shape, different columns. Recognizing that is the time saved.
+Guard the empty case once, everywhere it can happen — every multi-select, not just the first one you
+wire.
+18
+
+--- page 19 ---
+Wrap-up
+19
+
+--- page 20 ---
+Before the exam
+Re-read w38-1/w38-2 slides for the dbc grid and callback patterns — that’s most of what today reused.
+Re-read the Dash docs pages already required: Layout, Basic Callbacks, Sharing Data Between Callbacks.
+Attempt mock-exam/assignment.md yourself, before comparing against the solution walkthrough —
+reading someone else’s finished answer teaches less than hitting the same wall it works around.
+20
+
+--- page 21 ---
+Recap
+No new library today — only depth on what you already have.
+The mock exam is the same shape as the real one; the real one’s case and dataset will differ.
+This was it — good luck.
+21

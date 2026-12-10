@@ -1,0 +1,75 @@
+--- page 1 ---
+Column Meaning
+date Calendar date
+farm Farm name (one of the three above)
+turbines_online Number of turbines online that day
+power_mwh Energy produced that day (MWh)
+wind_speed_ms Average wind speed (m/s)
+downtime_hours Hours of turbine downtime that day
+grid_price_dkk Grid electricity price that day (DKK/MWh)
+status Daily status: Normal, Warning, or Critical
+Build Practice: Vindkraft Nord Operations 
+Monitor 
+ 
+A written brief, a supplied dataset, and a blank slate — no starter app this time. You set up your own project 
+and build the dashboard described below, using what you've learned so far (w36-1 through w38-2). 
+ 
+🚁 The case  
+You're a data analyst for Vindkraft Nord A/S, which operates three offshore wind farms: North Sea Alpha, 
+Baltic Bravo, and Kattegat Charlie. Operations wants a dashboard to monitor production, downtime, and 
+how weather and grid price relate to performance.
+ 
+📊 The data  
+data/windfarm.csv — one row per farm per day, for 2025 (1,095 rows). Column reference:
+ 
+🛠 Set up your own project  
+Unlike previous sessions, there is no starter. But you do not need uv init here — you already have one 
+shared environment for the whole course, right at the course root. data/windfarm.csv is already sitting right 
+here in this folder, so there's nothing to copy: create app.py (or main.py — your choice) directly inside w39-
+1-study-cafe/ (or whatever you want to call your folder), and read the data with data/windfarm.csv as a 
+relative path, same as every session so far.
+Run it from this folder:
+
+
+--- page 2 ---
+uv run automatically looks upward for a pyproject.toml — finds the shared one at the course root — while 
+your working directory stays right here, so data/windfarm.csv resolves correctly. See GUIDE-uv-env-and-
+paths.md in the course root for the full explanation.
+ 
+🎯 What to build  
+One Dash app, laid out as a dbc grid (the pattern from w38-1): a compact shared-controls row, a KPI row, then 
+the three sections placed side by side as grid columns (dbc.Row of three dbc.Cols, e.g. md=4 each) rather 
+than stacked one-under-another — the goal is a dashboard a user can read without scrolling. This brief asks 
+for the dbc.Row/dbc.Col grid from w38-1, not literal browser tabs — same pattern, just arranged so all three 
+sections fit one screen. Reuse the KPI-row / controls-card / graph pattern from w38-1 and w38-2 throughout; 
+keep each section's own chart a modest, fixed height (e.g. fig.update_layout(height=300)) so three side-by-
+side charts don't force a taller viewport than necessary.
+Shared controls (affect every section below):
+A checklist to select which farm(s) to include (default: all three).
+A dropdown for the time window: "Last 30 days", "Last 90 days", or "Full year" (relative to the max date 
+in the data — a simple date filter, no date-picker component needed).
+Wire these into one filter callback writing to a dcc.Store (w38-2's pattern) that every section below reads 
+from.
+󾠮 Section 1 — Production Overview  
+A dropdown to choose the plot: "Power Output" or "Turbine Availability".
+A line chart: power_mwh over time, coloured by farm (if "Power Output"), or turbines_online over 
+time, coloured by farm (if "Turbine Availability").
+A KPI row above the chart: total power (MWh), average turbines online, and the top-producing farm — 
+for the current filter selection.
+󾠯 Section 2 — Downtime & Weather  
+A dropdown to select one specific farm (from the currently checked farms).
+A radio button to choose the metric: downtime_hours or wind_speed_ms.
+A histogram of the selected metric for the selected farm.
+A summary table (or a small set of KPI cards) showing the mean, median, and standard deviation of the 
+selected metric for that farm.
+uv run python app.py
+
+
+--- page 3 ---
+󾠰 Section 3 — Price & Performance Correlation  
+A dropdown to choose the X-axis variable: wind_speed_ms or power_mwh.
+A dropdown to choose the Y-axis variable: grid_price_dkk or downtime_hours.
+A scatter plot of the two chosen variables, points coloured by status.
+✨ Stretch goal (only if Sections 1–3 are solid and you have time left): add a checkbox to overlay a simple 
+trend line on the Section 3 scatter plot. Plotly's built-in trendline="ols" needs uv add statsmodels; a 
+manual numpy.polyfit line is an equally valid, dependency-free alternative.

@@ -1,0 +1,77 @@
+--- page 1 ---
+You are a data analyst at FjordFerry A/S, which co-ordinates passenger ferry routes around Aarhus Bay. Three 
+operators sail the routes: FjordFerry itself, Kattegat Lines and Samsoe Sund. Operations wants a dashboard for 
+punctuality, cancellations, and passengers and fuel by route.
+Two CSV files in data/ .
+data/departures.csv  — the fact table: one row per route per day, 2025 (2,555 rows).
+Column Meaning
+date Calendar date
+route_id Route code (R1  ... R7 )
+scheduled Departures scheduled that day
+cancelled Departures cancelled that day
+avg_delay_min Average delay of that day's departures (minutes)
+passengers Passengers carried that day
+fuel_litres Fuel burned that day (litres)
+wind_speed_ms Average wind speed (m/s)
+weather Clear , Rain , Windy  or Storm
+data/routes.csv  — the lookup table: one row per route (7 rows).
+Column Meaning
+route_id Route code (the key)
+route_name Human-readable route name
+operator FjordFerry , Kattegat Lines  or Samsoe Sund
+vessel_class Catamaran , RoPax  or Conventional
+distance_km Crossing distance (km)
+The two files do not describe exactly the same set of routes.
+Mock Exam 1 — FjordFerry A/S Operations 
+Monitor
+ 
+Data  
+
+
+--- page 2 ---
+Use the shared course environment at the course root. Create app.py  in this folder, read the data from 
+data/... , and run from this folder:
+Build one Dash app in app.py .
+A1 — Layout. A compact shared-controls row, a KPI row, then Sections 1 and 2 side by side (one dbc.Col  
+each, md=6 ), with charts of fixed height (e.g. 300 px).
+A2 — Data preparation. Merge the two CSVs on route_id  so every departure row carries route_name , 
+operator  and vessel_class . No departure row may disappear; for a route missing from the lookup table, 
+set its operator to "Unknown"  and its route name to the route code.
+Hint: the how=  argument of merge  decides what happens to rows without a match.
+A3 — Helper function. Write cancellation_rate(data: pd.DataFrame) -> float , with a docstring: 
+cancelled departures as a percentage of scheduled departures. Use it wherever you need that number.
+A4 — Shared controls.
+Hint: a Store holds JSON, not a DataFrame.
+A5 — KPI row (reads the Store): total passengers, cancellation rate, average delay (minutes).
+A6 — Section 1: punctuality over the year. A line chart of average delay (minutes) by month, one line per 
+operator.
+A7 — Section 2: route comparison. A dcc.RadioItems  for total or average passengers per route-day; a 
+sorted bar chart, one bar per route name, coloured by vessel_class .
+A8 — Captions. 1–2 sentences under each chart saying what it shows and how to read it.
+B1 — Dash concepts.
+(a) What is the difference between Input  and State , and when would you choose State ?
+(b) What does a decorator do, and why is @callback(...)  one? Who calls your function, and when?
+(c) Why write the filter result to a dcc.Store  instead of letting each section filter by itself? Give two advantages 
+and one restriction on what a Store can hold.
+ 
+Setup  
+Part A — Build a Dash app  
+A dcc.RangeSlider  for the month window (1 = January ... 12 = December), default the full year.
+A checklist of operators (default: all, including Unknown ).
+One filter callback using both, writing the filtered rows to a dcc.Store . Every other callback reads the 
+Store.
+Part B — Questions  
+uv run python app.py
+
+
+--- page 3 ---
+B2 — Code reading.
+(a) The app shows this error overlay. What is wrong, which line is the likely cause, and how do you fix it?
+(b) Initially route = "R1"  and note = "ok" . What does out  display (i) on page load, then after the user (ii) 
+edits note  to "late" , (iii) changes route  to "R3" , (iv) edits note  to "stormy" ?
+ 
+InvalidCallbackReturnValue: The callback for <Output filtered.data> returned a value
+having type DataFrame which is not JSON serializable.
+@callback(Output("out", "children"), Input("route", "value"), State("note", "value"))
+def show(route, note):
+    return f"{route}: {note}"

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="346" viewBox="0 0 412 346">
+  <!-- Recursive relationship, slide "Types of relationship models II" of "Foundational data
+       modeling.qmd": redrawn from recursive-relationship.jpg at the size it had on the slide, with
+       the dashed relationship line from ManagerKey (FK) back to EmployeeKey (PK). -->
+  <defs>
+    <marker id="rr-arrow" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L12,5 L0,10 z" fill="#000"/>
+    </marker>
+    <filter id="rr-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="3" y="27" font-size="32" font-weight="bold" fill="#000">DimEmployee</text>
+
+    <!-- the entity box, with a soft shadow as in the old picture -->
+    <rect x="9" y="49" width="322" height="293" fill="#000" opacity="0.28" filter="url(#rr-shadow)"/>
+    <rect x="6" y="45.5" width="322" height="293" fill="#fff" stroke="#1F2F66" stroke-width="2"/>
+    <path d="M6,106 L328,106" stroke="#1F2F66" stroke-width="2"/>
+
+    <text x="41" y="86" font-size="29" font-style="italic" fill="#CC0000">EmployeeKey (PK)</text>
+    <text x="41" y="134" font-size="26" font-style="italic" fill="#CC0000">ManagerKey (FK)</text>
+    <g font-size="26" fill="#000">
+      <text x="41" y="167">SalesPersonFlag</text>
+      <text x="41" y="199.5">FirstName</text>
+      <text x="41" y="232">LastName</text>
+      <text x="41" y="263">Title</text>
+      <text x="41" y="295.5">DepartmentName</text>
+      <text x="41" y="329">HireDate</text>
+    </g>
+
+    <!-- the relationship: ManagerKey refers back to EmployeeKey in the same entity -->
+    <path d="M329,124.5 H402 V76 H330" fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="12 8" marker-end="url(#rr-arrow)"/>
+    <circle cx="329" cy="124.5" r="5" fill="#000"/>
+  </g>
+</svg>

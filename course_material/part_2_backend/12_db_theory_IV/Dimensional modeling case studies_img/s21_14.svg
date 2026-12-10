@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="274" y1="28.5" x2="334" y2="63.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="274" y1="68.5" x2="334" y2="86.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="274" y1="108.5" x2="334" y2="109.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="274" y1="148.5" x2="334" y2="132.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="274" y1="188.5" x2="334" y2="155.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="634" y1="178.5" x2="694" y2="176.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="634" y1="201.5" x2="694" y2="216.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="634" y1="224.5" x2="694" y2="256.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="334" y="0" width="300" height="516" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="334" y="0" width="300" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="484" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="272.1" lengthAdjust="spacingAndGlyphs" fill="#111">Inventory Receipt Accumulating Fact</text>
+<text x="342" y="46.6" font-size="18" textLength="244.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Lot Receipt Number (DD)</text>
+<text x="342" y="69.6" font-size="18" textLength="166.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Received Key (FK)</text>
+<text x="342" y="92.6" font-size="18" textLength="172.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Inspected Key (FK)</text>
+<text x="342" y="115.6" font-size="18" textLength="205.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Bin Placement Key (FK)</text>
+<text x="342" y="138.6" font-size="18" textLength="216" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Initial Shipment Key (FK)</text>
+<text x="342" y="161.6" font-size="18" textLength="204.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Date Last Shipment Key (FK)</text>
+<text x="342" y="184.6" font-size="18" textLength="120" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (FK)</text>
+<text x="342" y="207.6" font-size="18" textLength="146.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Warehouse Key (FK)</text>
+<text x="342" y="230.6" font-size="18" textLength="115.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Vendor Key (FK)</text>
+<text x="342" y="253.6" font-size="18" textLength="133.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Received</text>
+<text x="342" y="276.6" font-size="18" textLength="139.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Inspected</text>
+<text x="342" y="299.6" font-size="18" textLength="212.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Returned to Vendor</text>
+<text x="342" y="322.6" font-size="18" textLength="160.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Placed in Bin</text>
+<text x="342" y="345.6" font-size="18" textLength="221.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Shipped to Customer</text>
+<text x="342" y="368.6" font-size="18" textLength="232.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Returned by Customer</text>
+<text x="342" y="391.6" font-size="18" textLength="228.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Returned to Inventory</text>
+<text x="342" y="414.6" font-size="18" textLength="137.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Quantity Damaged</text>
+<text x="342" y="437.6" font-size="18" textLength="178" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Receipt to Inspected Lag</text>
+<text x="342" y="460.6" font-size="18" textLength="211.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Receipt to Bin Placement Lag</text>
+<text x="342" y="483.6" font-size="18" textLength="221.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Receipt to Initial Shipment Lag</text>
+<text x="342" y="506.6" font-size="18" textLength="196.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Initial to Last Shipment Lag</text>
+<rect x="0" y="14" width="274" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="137" y="34.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="190.4" lengthAdjust="spacingAndGlyphs" fill="#111">Date Received Dimension</text>
+<rect x="0" y="54" width="274" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="137" y="74.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="196" lengthAdjust="spacingAndGlyphs" fill="#111">Date Inspected Dimension</text>
+<rect x="0" y="94" width="274" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="137" y="114.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="230.5" lengthAdjust="spacingAndGlyphs" fill="#111">Date Bin Placement Dimension</text>
+<rect x="0" y="134" width="274" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="137" y="154.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="241.8" lengthAdjust="spacingAndGlyphs" fill="#111">Date Initial Shipment Dimension</text>
+<rect x="0" y="174" width="274" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="137" y="194.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="228.8" lengthAdjust="spacingAndGlyphs" fill="#111">Date Last Shipment Dimension</text>
+<rect x="694" y="162" width="202" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="795" y="182.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="142.7" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<rect x="694" y="202" width="202" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="795" y="222.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="169.2" lengthAdjust="spacingAndGlyphs" fill="#111">Warehouse Dimension</text>
+<rect x="694" y="242" width="202" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="795" y="262.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="138.3" lengthAdjust="spacingAndGlyphs" fill="#111">Vendor Dimension</text>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+# Virtual environment: rebuilt with `uv sync` on each machine
+.venv/
+
+# Files that Python creates when it runs the code
+__pycache__/
+*.py[oc]
+
+# Secrets, in case one ever lands here
+.env
+
+# Office lock files and system clutter
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini

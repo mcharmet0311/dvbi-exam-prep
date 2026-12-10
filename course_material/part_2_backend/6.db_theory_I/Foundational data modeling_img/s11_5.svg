@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="252" viewBox="0 0 1160 252">
+  <!-- Foreign key, slide "Keys" of "Foundational data modeling.qmd": the CustomerID values in the
+       child SalesOrderHeader point to the primary key of the parent Customer, and a row with a
+       customer that does not exist is rejected. Drawn at the size it has on the 1600 x 900 slide,
+       in the colours of the deck's tables (theme/dvbi-theme.scss, .data-table). -->
+  <defs>
+    <marker id="fk-arrow" viewBox="0 0 12 10" refX="12" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L12,5 L0,10 z" fill="#903163"/>
+    </marker>
+  </defs>
+  <g font-family="'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova', Calibri, sans-serif">
+    <!-- table names -->
+    <text x="0" y="26" font-size="24"><tspan font-weight="bold" fill="#4D1434">SalesOrderHeader</tspan><tspan dx="8" fill="#6B6B6B" font-size="22">(child)</tspan></text>
+    <text x="780" y="26" font-size="24"><tspan font-weight="bold" fill="#4D1434">Customer</tspan><tspan dx="8" fill="#6B6B6B" font-size="22">(parent)</tspan></text>
+
+    <!-- child table: header (the foreign key column in berry) -->
+    <rect x="1.5" y="39.5" width="217" height="39" fill="#4D1434"/>
+    <rect x="221.5" y="39.5" width="157" height="39" fill="#4D1434"/>
+    <rect x="381.5" y="39.5" width="197" height="39" fill="#903163"/>
+    <g font-size="22" font-weight="bold" fill="#fff">
+      <text x="15" y="66">SalesOrderID (PK)</text>
+      <text x="235" y="66">OrderDate</text>
+      <text x="395" y="66">CustomerID (FK)</text>
+    </g>
+    <!-- child table: rows -->
+    <rect x="1.5" y="81.5" width="217" height="37" fill="#D0CCCD"/>
+    <rect x="221.5" y="81.5" width="157" height="37" fill="#D0CCCD"/>
+    <rect x="381.5" y="81.5" width="197" height="37" fill="#E3CCD8"/>
+    <rect x="1.5" y="121.5" width="217" height="37" fill="#E9E7E8"/>
+    <rect x="221.5" y="121.5" width="157" height="37" fill="#E9E7E8"/>
+    <rect x="381.5" y="121.5" width="197" height="37" fill="#F2E6EC"/>
+    <rect x="1.5" y="161.5" width="217" height="37" fill="#D0CCCD"/>
+    <rect x="221.5" y="161.5" width="157" height="37" fill="#D0CCCD"/>
+    <rect x="381.5" y="161.5" width="197" height="37" fill="#E3CCD8"/>
+    <g font-size="22" fill="#3D3D3D">
+      <text x="15" y="107.5">1001</text>
+      <text x="235" y="107.5">2026-10-01</text>
+      <text x="15" y="147.5">1002</text>
+      <text x="235" y="147.5">2026-10-03</text>
+      <text x="15" y="187.5">1003</text>
+      <text x="235" y="187.5">2026-10-04</text>
+    </g>
+    <g font-size="22" font-weight="bold" fill="#4D1434">
+      <text x="395" y="107.5">1</text>
+      <text x="395" y="147.5">1</text>
+      <text x="395" y="187.5">2</text>
+    </g>
+
+    <!-- parent table: header (the primary key column in berry) -->
+    <rect x="781.5" y="39.5" width="207" height="39" fill="#903163"/>
+    <rect x="991.5" y="39.5" width="167" height="39" fill="#4D1434"/>
+    <g font-size="22" font-weight="bold" fill="#fff">
+      <text x="795" y="66">CustomerID (PK)</text>
+      <text x="1005" y="66">Name</text>
+    </g>
+    <!-- parent table: rows -->
+    <rect x="781.5" y="81.5" width="207" height="37" fill="#E3CCD8"/>
+    <rect x="991.5" y="81.5" width="167" height="37" fill="#D0CCCD"/>
+    <rect x="781.5" y="121.5" width="207" height="37" fill="#F2E6EC"/>
+    <rect x="991.5" y="121.5" width="167" height="37" fill="#E9E7E8"/>
+    <rect x="781.5" y="161.5" width="207" height="37" fill="#E3CCD8"/>
+    <rect x="991.5" y="161.5" width="167" height="37" fill="#D0CCCD"/>
+    <g font-size="22" font-weight="bold" fill="#4D1434">
+      <text x="795" y="107.5">1</text>
+      <text x="795" y="147.5">2</text>
+      <text x="795" y="187.5">3</text>
+    </g>
+    <g font-size="22" fill="#3D3D3D">
+      <text x="1005" y="107.5">Anna</text>
+      <text x="1005" y="147.5">Ben</text>
+      <text x="1005" y="187.5">Clara</text>
+    </g>
+
+    <!-- each foreign key value points to the row with the same primary key value -->
+    <g stroke="#903163" stroke-width="2.5" fill="none" marker-end="url(#fk-arrow)">
+      <path d="M580,100 L781,100"/>
+      <path d="M580,140 L781,100"/>
+      <path d="M580,180 L781,140"/>
+    </g>
+    <g fill="#903163">
+      <circle cx="580" cy="100" r="4.5"/>
+      <circle cx="580" cy="140" r="4.5"/>
+      <circle cx="580" cy="180" r="4.5"/>
+    </g>
+
+    <!-- a new row with a customer that does not exist is rejected -->
+    <rect x="1.5" y="207.5" width="577" height="37" fill="#fff" stroke="#C00000" stroke-width="1.6" stroke-dasharray="7 5"/>
+    <g font-size="22" fill="#C00000">
+      <text x="15" y="233.5">1004</text>
+      <text x="235" y="233.5">2026-10-05</text>
+      <text x="395" y="233.5" font-weight="bold">7</text>
+    </g>
+    <path d="M580,226 L624,226" stroke="#C00000" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>
+    <path d="M632,218 L648,234 M648,218 L632,234" stroke="#C00000" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <text x="662" y="233.5" font-size="22" fill="#C00000">Customer 7 does not exist: the row is rejected</text>
+  </g>
+</svg>

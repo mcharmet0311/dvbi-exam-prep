@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 406" width="910" height="406" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<line x1="220" y1="109.5" x2="280" y2="109.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="220" y1="132.5" x2="280" y2="236.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="220" y1="224.5" x2="280" y2="340.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="438" y1="155.5" x2="480" y2="109.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="660" y1="155.5" x2="702" y2="109.5" stroke="#262626" stroke-width="1.6"/>
+<line x1="489" y1="386.5" x2="531" y2="340.5" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="220" height="332" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="220" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<rect x="0.8" y="98" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="121" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="213" width="218.4" height="23" fill="#F2DCE7"/>
+<text x="110" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="142.7" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<text x="8" y="46.6" font-size="18" textLength="121.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (PK)</text>
+<text x="8" y="69.6" font-size="18" textLength="192.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">SKU Number (Natural Key)</text>
+<text x="8" y="92.6" font-size="18" textLength="144.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Description</text>
+<text x="8" y="115.6" font-size="18" textLength="105.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Brand Key (FK)</text>
+<text x="8" y="138.6" font-size="18" textLength="160.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Package Type Key (FK)</text>
+<text x="8" y="161.6" font-size="18" textLength="84.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fat Content</text>
+<text x="8" y="184.6" font-size="18" textLength="52.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Weight</text>
+<text x="8" y="207.6" font-size="18" textLength="175.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Weight Unit of Measure</text>
+<text x="8" y="230.6" font-size="18" textLength="156.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Storage Type Key (FK)</text>
+<text x="8" y="253.6" font-size="18" textLength="85.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Width</text>
+<text x="8" y="276.6" font-size="18" textLength="88.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Height</text>
+<text x="8" y="299.6" font-size="18" textLength="85.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Depth</text>
+<text x="8" y="322.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+<rect x="280" y="69" width="158" height="102" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="280" y="69" width="158" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="359" y="89.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="128.4" lengthAdjust="spacingAndGlyphs" fill="#111">Brand Dimension</text>
+<text x="288" y="115.6" font-size="18" textLength="107" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Brand Key (PK)</text>
+<text x="288" y="138.6" font-size="18" textLength="130.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Brand Description</text>
+<text x="288" y="161.6" font-size="18" textLength="127.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Category Key (FK)</text>
+<rect x="480" y="69" width="180" height="102" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="480" y="69" width="180" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="570" y="89.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="150.5" lengthAdjust="spacingAndGlyphs" fill="#111">Category Dimension</text>
+<text x="488" y="115.6" font-size="18" textLength="128.9" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Category Key (PK)</text>
+<text x="488" y="138.6" font-size="18" textLength="152.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Category Description</text>
+<text x="488" y="161.6" font-size="18" textLength="151.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Key (FK)</text>
+<rect x="702" y="69" width="204" height="102" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="702" y="69" width="204" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="804" y="89.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="175.2" lengthAdjust="spacingAndGlyphs" fill="#111">Department Dimension</text>
+<text x="710" y="115.6" font-size="18" textLength="152.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Key (PK)</text>
+<text x="710" y="138.6" font-size="18" textLength="153.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Number</text>
+<text x="710" y="161.6" font-size="18" textLength="176.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Description</text>
+<rect x="280" y="196" width="213" height="79" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="280" y="196" width="213" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="386.5" y="216.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="184.2" lengthAdjust="spacingAndGlyphs" fill="#111">Package Type Dimension</text>
+<text x="288" y="242.6" font-size="18" textLength="161.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Package Type Key (PK)</text>
+<text x="288" y="265.6" font-size="18" textLength="185" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Package Type Description</text>
+<rect x="280" y="300" width="209" height="102" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="280" y="300" width="209" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="384.5" y="320.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="180.3" lengthAdjust="spacingAndGlyphs" fill="#111">Storage Type Dimension</text>
+<text x="288" y="346.6" font-size="18" textLength="157.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Storage Type Key (PK)</text>
+<text x="288" y="369.6" font-size="18" textLength="181.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Storage Type Description</text>
+<text x="288" y="392.6" font-size="18" textLength="167.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Life Type Key (FK)</text>
+<rect x="531" y="300" width="220" height="79" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="531" y="300" width="220" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<text x="641" y="320.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="191.7" lengthAdjust="spacingAndGlyphs" fill="#111">Shelf Life Type Dimension</text>
+<text x="539" y="346.6" font-size="18" textLength="168.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Life Type Key (PK)</text>
+<text x="539" y="369.6" font-size="18" textLength="192.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Life Type Description</text>
+</g>
+</svg>

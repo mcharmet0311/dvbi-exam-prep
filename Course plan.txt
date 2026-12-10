@@ -1,0 +1,93 @@
+--- page 1 ---
+ 
+ 
+Data and Visualization in BI 
+Autumn 2026 
+Week Teacher Topic Readings   
+36 MB 
+Introduction to the course;  
+Introduction to perception, 
+attention & visualizing data;  
+Introduction to the tool stack 
+(python, positron, uv, git) 
+C Chapter 3+4; L Chapter 1 
+36 MB Python foundations I – language basics L Chapter 4 
+37 MB Python foundations II – functions   
+37 MB Python applied – pandas & plotly in a uv project  Pa + Pl 
+38 MB Interactive apps with Dash – the model & the layout D Part 1 (Layout); dbc (Layout); BoD Chapter 4 
+38 MB Dash applied – layout & callbacks  D Part 2 (Basic callbacks) + Part 4 (Sharing data between callbacks); BoD Chapter 5+6 (recommended) 
+39 CT Study Café   
+39 MB Advanced Python – classes & type hints  TBA 
+39 MB TBA TBA 
+40 BL 
+Docker I  https://docs.docker.com/guides/python (up until section 
+“Linting, formatting, and type checking for Python”). 
+You are not expected to complete the examples prior to 
+the class, and no need to install Docker Desktop.   
++ 
+Suggested reading: DV 
+40 BL Docker II  
+41 BL 
+Git version control I PR: Chapter 1 
++ 
+https://docs.github.com/en/get-started/quickstart/hello-
+world. You are not expected to do the examples in the 
+text prior to the class.   
+41 BL Git version control II  
+43 BL Database theory I Entity relationship modeling RK Chapter 1 
+43 BL SQL in practice I  
+44 CT Study Café  
+44 BL Databases theory II Dimensional modeling RK Chapter 3 
+44 BL SQL in practice II  
+45 BL Databases theory III RK Chapter 4 
+
+--- page 2 ---
+ 
+ 
+45 BL SQL in practice III  
+46 BL Databases theory IV RK Chapter 5 
+46 BL SQL in practice IV  
+47 BL 
+Extract data from API’s https://docs.python-requests.org/en/latest/user/quickstart 
+You are not expected to do the examples in the text prior 
+to the class.    
+47 BL Scheduling jobs https://www.digitalocean.com/community/tutorials/how- to-use-cron-to-automate-tasks-ubuntu-1804  
+48 BL Data integration I FG 
+48 BL Data integration II  
+49 BL TBA Guest Lecture 
+50 CT Study Café  
+50 BL Wrap up   
+ 
+ 
+ 
+Teachers  
+BL: Benjamin Liengaard 
+MB: Martin Bagger 
+CT: Christina Taran 
+ 
+Readings 
+RK:  Ross, M., & Kimball, R. (2013). The data warehouse toolkit: the definitive guide to dimensional 
+modelling, third edition. John Wiley & Sons. Can be read for free online from AU library. Note: If 
+you get a message like “session expired”, when trying to read the book online, then clear all cookies 
+from that homepage, and try again. 
+PR: https://git-scm.com/book/en/v2  
+C: Cole Nussbaumer Knaflic (2015). Storytelling with Data –a data visualization guide for business 
+professionals, first edition, John Wiley & Sons. Can be read for free online from AU library. 
+D: Plotly Dash documentation. https://dash.plotly.com/ 
+dbc: dash-bootstrap-components documentation – Layout. https://www.dash-bootstrap-
+components.com/docs/components/layout/ 
+DV:  Nüst, D., Sochat, V., Marwick, B., Eglen, S. J., Head, T., Hirst, T., & Evans, B. D. (2020). Ten 
+simple rules for writing Dockerfiles for reproducible data science. PLOS Computational Biology, 
+16(11), e1008316. https://doi.org/10.1371/journal.pcbi.1008316 
+
+--- page 3 ---
+ 
+ 
+Pa: pandas – 10 minutes to pandas. https://pandas.pydata.org/docs/user_guide/10min.html 
+Pl: Plotly Express documentation. https://plotly.com/python/plotly-express/ 
+L: Lutz, M. (2013). Learning Python: Powerful Object-Oriented Programming, 5th edition. O'Reilly. 
+BoD: Schroeder, A., Mayer, C., & Ward, A. M. (2022). The Book of Dash: Build Dashboards with 
+Python and Plotly. No Starch Press. 
+FG: Foidl, H., Golendukhina, V., Ramler, R., & Felderer, M. (2024). Data pipeline quality: Influencing 
+factors, root causes of data-related issues, and processing problem areas for developers. Journal of 
+Systems and Software, 207, 111855. https://doi.org/10.1016/j.jss.2023.111855  

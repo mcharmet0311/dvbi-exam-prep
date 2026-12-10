@@ -1,0 +1,360 @@
+--- page 1 ---
+Dash Applied — Callbacks
+That Scale
+Data & Visualization in BI — Week 38, session 2
+Martin Petri Bagger — Aarhus University
+1 / 29
+
+--- page 2 ---
+From one callback to
+several
+2 / 29
+
+--- page 3 ---
+Today
+Last session (w38-1) gave you the whole model: layout as a component tree, @callback as a decorator, one
+Input → one Output. Today the layout is already built for you — this session is entirely about the callback,
+escalated three times:
+1. Multi-Output — one selection updates several panels at once.
+2. Multi-Input — several controls feed one callback.
+3. dcc.Store — callbacks share state without global variables.
+Plus: reading the error overlay, guarding the empty-selection edge case, and a component-gallery look at
+dbc.Tabs/dbc.Nav (recognition only, no new exercise).
+This is the last new Dash surface in the course — after today you have every technique the Study Café
+capstone needs.
+Reading: Dash docs, “Basic Callbacks” + “Sharing Data Between Callbacks” (both free, required).
+3 / 29
+
+--- page 4 ---
+What we’re building
+The Sales Explorer — layout given complete, starting from app.py:
+Regions (multi-select dropdown), Products (checklist), Metric (radio) — three controls, not one.
+A KPI row (total, avg/day, top region) and two linked charts.
+A dcc.Store sitting in the layout, invisible, holding the filtered data.
+Same dataset as w37-2/w38-1 (data/sales.csv). Nothing about the layout is new — if you need a refresher
+on the grid/cards/theming, that’s w38-1’s material.
+4 / 29
+
+--- page 5 ---
+Which component do I reach for?
+Sales Explorer only needed a dropdown, a checklist, and a radio group — but that’s a handful out of a much
+bigger toolbox. The next few slides put a picture next to the most-used ones from each library, so you
+recognize them on sight later. Two galleries for everything else — you won’t memorize them today, you’ll look
+them up when a case needs them:
+dcc (Dash Core Components) — inputs and app-level plumbing. Full gallery, live examples:
+dbc (dash-bootstrap-components) — layout and visual chrome. Full component list: 
+Rule of thumb: if it holds a value the user changes (a selection, a date, a number), it’s dcc. If it’s structure or
+styling (a card, a row, a button’s look), it’s dbc. Some things overlap on purpose — dbc.Tabs vs dcc.Tabs,
+dbc.Input vs dcc.Input — pick whichever one matches the rest of your layout’s styling.
+https://dash.plotly.com/dash-core-components
+https://www.dash-
+bootstrap-components.com/docs/components/
+5 / 29
+
+--- page 6 ---
+dbc.Row / dbc.Col — the 12-column grid,
+visually
+Every dbc.Row is 12 units wide; each dbc.Col’s md= says how many of those 12 units it claims. This is the
+same grid w38-1 taught — here’s what two common splits actually look like:
+md=4 md=8
+md=4 md=4 md=4
+Widths in a row don’t have to sum to exactly 12 — the Sales Explorer solution uses three md=4 columns, which
+do — but going over 12 wraps to a new line, which is usually a layout bug, not a choice.
+md is a breakpoint, not just a name — it means “this width, from medium screens up.” Bootstrap has several (sm,
+md, lg, xl, …), each setting the width from that screen size upward; below it, a column falls back to full-width
+and stacks. Give a column widths at two breakpoints (dbc.Col(x, sm=12, md=4)) and you get “full-width on
+a phone, a third of the row on a laptop” — one layout, no separate mobile version.
+dbc.Row([dbc.Col(filters, md=4), dbc.Col(chart, md=8)])       # top row above1
+dbc.Row([dbc.Col(a, md=4), dbc.Col(b, md=4), dbc.Col(c, md=4)])  # bottom row: 4+4+4=122
+6 / 29
+
+--- page 7 ---
+className — Bootstrap’s styling hook
+The Python spelling of HTML’s class attribute (class is a reserved word in Python, hence the rename). It
+attaches Bootstrap utility classes — small, single-purpose styling tweaks — to any component:
+A few you’ll actually reach for: text-muted (grey text), mb-3 / mt-3 (margin bottom/top), g-3 (gap between
+items in a Row), align-items-end (vertical alignment). md= decides how wide a column is; className decides
+how it looks or spaces — different job, same component. You don’t need to memorize the catalogue — look
+one up when you want a specific small effect.
+html.Div("Total revenue", className="text-muted small")1
+7 / 29
+
+--- page 8 ---
+dbc.Card — the box everything else sits in
+The container you’ve used for every KPI number and every section — dbc.CardBody holds whatever’s inside:
+Total revenue
+1,284,300
+DKK
+dbc.Card(dbc.CardBody([1
+    html.Div("Total revenue", className="text-muted"),2
+    html.H3("1,284,300 DKK"),3
+]))4
+8 / 29
+
+--- page 9 ---
+dcc.Dropdown — single vs. multi=True
+Same component, one prop flips its whole interaction model — one chosen value vs. a set of chosen values
+(what Sales Explorer’s region filter needs):
+single-select multi=True
+Whichever you pick changes what your callback receives: a single value vs. a list — the empty-selection
+guard (if not value) matters for multi=True in particular, since “nothing selected” is [], not None.
+East
+East
+West
+North
+dcc.Dropdown(id="region-dd", options=REGIONS, value="East")                  # one value1
+dcc.Dropdown(id="region-dd", options=REGIONS, value=["East", "West"], multi=True)  # a list2
+9 / 29
+
+--- page 10 ---
+dcc.Checklist vs dcc.RadioItems — many
+vs. one
+Both render a group of options; the difference is the same single-vs-multi split as the dropdown, just with a
+different widget — Sales Explorer uses one of each:
+Checklist (many)
+ Electronics
+ Apparel
+ Home
+RadioItems (one)
+ Revenue
+ Units
+dcc.Checklist(id="product-check", options=PRODUCTS, value=PRODUCTS)          # list in, list out1
+dcc.RadioItems(id="metric-radio", options=["Revenue", "Units"], value="Revenue")  # one in, one out2
+10 / 29
+
+--- page 11 ---
+dcc.Slider vs dcc.RangeSlider
+Not used in Sales Explorer, but common enough to recognize: one handle picks a value, two handles pick a
+range.
+Slider
+RangeSlider
+RangeSlider’s callback receives a two-item list ([low, high]), not a single number — filter with
+df[(df["price"] >= low) & (df["price"] <= high)].
+dcc.Slider(id="year-slider", min=2020, max=2025, step=1, value=2023)1
+dcc.RangeSlider(id="price-range", min=0, max=1000, value=[250, 750])2
+11 / 29
+
+--- page 12 ---
+dbc.Tabs — switching panels without new
+pages
+A dbc.Tabs holds several dbc.Tabs; clicking one fires a callback with the active tab’s value — same
+Input/Output shape as any other control, just a different widget:
+Overview Details Settings
+This is a real alternative to the dbc-card-sections pattern you’ve been using all session — one section visible
+at a time instead of several side by side. Recognition depth only today: know the shape, reach for it when a
+brief calls for it.
+dbc.Tabs(id="tabs", active_tab="overview", children=[1
+    dbc.Tab(label="Overview", tab_id="overview"),2
+    dbc.Tab(label="Details",  tab_id="details"),3
+])4
+html.Div(id="tab-content")     # the callback below fills this in5
+6
+@callback(Output("tab-content", "children"), Input("tabs", "active_tab"))7
+def render_tab(active_tab):8
+    return overview_layout if active_tab == "overview" else details_layout9
+12 / 29
+
+--- page 13 ---
+dbc.Nav / NavbarSimple — top-level
+navigation
+For linking between whole pages (or, within a single-page app, scrolling to/highlighting a section) rather than
+switching panels in place:
+Sales Explorer
+dbc.Nav is a general-purpose navigation container for links, while dbc.Tabs is a specialized component used
+to toggle between different content panels on the same page.
+Use dbc.Nav when you want standard links, page-to-page navigation, or custom sidebars/navbars.
+Use dbc.Tabs when you want to switch between different views or data panels within the exact same
+page view.
+Overview
+Regions
+Settings
+dbc.NavbarSimple(1
+    brand="Sales Explorer",2
+    children=[3
+        dbc.NavItem(dbc.NavLink("Overview", href="/")),4
+        dbc.NavItem(dbc.NavLink("Regions", href="/regions")),5
+    ],6
+    color="primary", dark=True,7
+)8
+13 / 29
+
+--- page 14 ---
+Part 1 — Multi-Output
+14 / 29
+
+--- page 15 ---
+One Input, many Outputs
+w38-1’s callback wrote to a single Output. The extension is small: list every Output, and return a tuple in the
+same order.
+Rule: the number and order of returned values must match the Output(...) lines. This still holds as we add
+more Inputs and split the callback below — don’t lose it.
+@callback(1
+    Output("kpi-total", "children"),2
+    Output("kpi-avg", "children"),3
+    Output("line-graph", "figure"),4
+    Input("region-dd", "value"),5
+)6
+def update_dashboard(regions):7
+    ...8
+    return kpi_total, kpi_avg, line   # 3 values, SAME order as the Outputs9
+15 / 29
+
+--- page 16 ---
+Part 2 — Multi-Input
+callbacks
+16 / 29
+
+--- page 17 ---
+Several controls, one function
+A callback can also list several Inputs — Dash passes one argument per Input, in the order they’re declared:
+Any of the listed Inputs changing re-runs the callback with the current value of all of them — not just the one
+that changed.
+@callback(1
+    Output("kpi-total", "children"),2
+    Output("line-graph", "figure"),3
+    Input("region-dd", "value"),       # -> 1st argument4
+    Input("product-check", "value"),   # -> 2nd argument5
+)6
+def update_dashboard(sel_regions, sel_products):7
+    d = sales.loc[8
+        sales["region"].isin(sel_regions) & sales["product"].isin(sel_products)9
+    ]10
+    ...11
+17 / 29
+
+--- page 18 ---
+The empty-selection guard
+Multi-select controls can be cleared to nothing. .isin([]) matches zero rows — your DataFrame is empty,
+not broken, but code that assumes rows exist (.mean() on nothing, .idxmax()) will raise.
+Guard it explicitly, before you compute anything:
+Treat “nothing selected” as a normal input your function must handle, not an exception.
+def update_dashboard(sel_regions, sel_products):1
+    sel_regions = sel_regions or []2
+    sel_products = sel_products or []3
+    d = sales.loc[sales["region"].isin(sel_regions) & sales["product"].isin(sel_products)]4
+5
+    if d.empty:6
+        return "–", "–", px.line(title="No data for this selection")   # placeholders, not a crash7
+    ...8
+18 / 29
+
+--- page 19 ---
+Part 3 — Sharing state with
+dcc.Store
+19 / 29
+
+--- page 20 ---
+Why not just… more Outputs?
+Our callback is growing: 2 Inputs, 5 Outputs, one big function computing KPIs and two charts. Real
+dashboards split work into several smaller callbacks — but they all need the same filtered data. Passing it
+through a global variable is a trap (recall w37-1: functions shouldn’t rely on globals — the same reason
+applies to callbacks, doubled, because Dash may run callbacks concurrently).
+dcc.Store is the fix: a hidden component that holds data in the browser. One callback writes it; any number
+of other callbacks read it.
+20 / 29
+
+--- page 21 ---
+The pattern
+One filter callback narrows the data once; several render callbacks each read the result and draw their own
+panel. Change a control → the store updates → every render callback reacts.
+dcc.Store(id="filtered")   # <- lives in the layout, invisible, holds JSON1
+2
+@callback(3
+    Output("filtered", "data"),          # WRITE the store4
+    Input("region-dd", "value"),5
+    Input("product-check", "value"),6
+)7
+def filter_data(sel_regions, sel_products):8
+    d = sales.loc[...]9
+    return d.to_json(orient="split", date_format="iso")   # store holds JSON, not a DataFrame10
+11
+@callback(12
+    Output("kpi-total", "children"),13
+    Input("filtered", "data"),           # READ the store14
+    Input("metric-radio", "value"),      # a second, independent Input15
+)16
+def render_kpis(data, metric):17
+    d = pd.read_json(io.StringIO(data), orient="split")18
+    ...19
+21 / 29
+
+--- page 22 ---
+Read the pattern, then extend it
+You will not write this from a blank page today — you’ll read a worked filter callback, then extend the given
+render callbacks to a new metric or panel. Two things to notice:
+The store holds a string (JSON), not a DataFrame — to_json(...) going in, pd.read_json(...) coming
+out. This serialize/deserialize boundary is the one genuine gotcha; get the round-trip helpers right once
+and reuse them.
+Multiple callbacks can each list Input("filtered", "data") — reading a store doesn’t consume it, any
+number of callbacks can react to the same write.
+22 / 29
+
+--- page 23 ---
+Part 4 — Debugging &
+running
+23 / 29
+
+--- page 24 ---
+When a callback misbehaves
+Symptom Likely cause
+“nonexistent object … ID” an Output/Input id doesn’t match a component in
+the layout
+a component never updates nothing lists it as an Output (or the id is wrong)
+... returned X values, expected Y your return tuple length ≠ number of Outputs
+TypeError: ...() missing N required 
+positional argument
+fewer Inputs than function parameters (or the
+reverse)
+crash only when a filter is cleared missing the empty-selection guard
+Read the error overlay in the browser — it names the id and the mismatch. Fix one, save, it reloads.
+24 / 29
+
+--- page 25 ---
+Run it
+Open http://127.0.0.1:8050; change regions, products, metric — every panel updates.
+Clear all regions or all products — nothing should crash.
+debug=True → save the file, the browser hot-reloads; errors show in an overlay.
+uv run python app.py1
+25 / 29
+
+--- page 26 ---
+Wrap-up
+26 / 29
+
+--- page 27 ---
+The lab
+Open lab.py — the layout (controls, KPI row, two charts, the dcc.Store) is given. You escalate the callback
+in three steps:
+1. Multi-Output: one Input (regions) → KPIs + line chart.
+2. Multi-Input: add the product checklist as a second Input; add the empty-selection guard.
+3. dcc.Store: split into a filter callback (writes the store) and render callbacks (read the store + the metric)
+— the filter callback is worked for you; extend the renders.
+Run, exercise every control (including clearing them), then git commit.
+Complete demo in app.py; solution.py is the finished lab.
+27 / 29
+
+--- page 28 ---
+Recap
+Multi-Output: list every Output, return a tuple in the same order.
+Multi-Input: list every Input; Dash passes one argument per Input, in order — and always guard against
+an empty selection.
+dcc.Store: a hidden component holding JSON; one callback writes it, several read it — this is how
+callbacks share state without globals.
+Debugging is reading the error overlay: bad id, missing Output, tuple-length mismatch, argument-count
+mismatch.
+dbc.Tabs/dbc.Nav: recognize the shape (a Tabs/Tab pair callback-wired like any other control;
+NavbarSimple for top-level links) — not examined at build depth.
+28 / 29
+
+--- page 29 ---
+Readings & what’s next
+Dash docs, “Basic Callbacks” — multi-Output and multi-Input, both
+covered.
+Dash docs, “Sharing Data Between Callbacks” — the dcc.Store pattern
+in full.
+The Book of Dash, ch. 5–6 — recommended only; nothing here depends on
+the book.
+Next (w39-1): Study Café. No new Dash surface — you already have
+everything. The session is pure practice, focused on making the charts you
+already know how to wire actually communicate.
+29 / 29

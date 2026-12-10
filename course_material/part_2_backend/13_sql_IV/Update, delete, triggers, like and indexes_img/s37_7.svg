@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="583" height="458" viewBox="0 0 583 458">
+  <!-- DBeaver's Database Navigator: the schema bi_five of the dvdrental database, with its Indexes folder open: the primary keys of the four tables and the four extra indexes of training_indexes and turkers_indexes. -->
+  <defs>
+    <g id="n-db"><ellipse cx="8" cy="3.5" rx="6" ry="2.5" fill="#338ECC"/><path d="M2 3.5V12.5C2 13.9 4.7 15 8 15C11.3 15 14 13.9 14 12.5V3.5C14 4.9 11.3 6 8 6C4.7 6 2 4.9 2 3.5Z" fill="#338ECC"/><path d="M2 8C2 9.4 4.7 10.5 8 10.5C11.3 10.5 14 9.4 14 8" fill="none" stroke="#fff" stroke-width="0.9"/></g>
+    <g id="n-schemas"><path d="M1 3H6L7.5 4.5H15V14H1Z" fill="#F0A30A"/><path d="M3 7H13V12.5H3Z" fill="#fff"/><path d="M3 9.2H13M3 11H13M6.3 7V12.5M9.7 7V12.5" stroke="#F0A30A" stroke-width="0.8"/></g>
+    <g id="n-schema"><rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#338ECC"/><path d="M5 5H11M5 8H11M5 11H11" stroke="#338ECC" stroke-width="1.2"/><rect x="3.5" y="4.2" width="1" height="1.6" fill="#338ECC"/><rect x="3.5" y="7.2" width="1" height="1.6" fill="#338ECC"/><rect x="3.5" y="10.2" width="1" height="1.6" fill="#338ECC"/></g>
+    <g id="n-folder"><path d="M1 3H6L7.5 4.5H15V14H1Z" fill="#F0A30A"/></g>
+    <g id="n-tables"><path d="M1 3H6L7.5 4.5H15V14H1Z" fill="#F0A30A"/><path d="M3.5 7H12.5V12.5H3.5Z" fill="#fff"/><path d="M3.5 9H12.5M8 9V12.5" stroke="#F0A30A" stroke-width="0.9"/></g>
+    <g id="n-views"><path d="M1 3H6L7.5 4.5H15V14H1Z" fill="#F0A30A"/><ellipse cx="8" cy="9.5" rx="4.6" ry="2.6" fill="#fff"/><circle cx="8" cy="9.5" r="1.5" fill="#F0A30A"/></g>
+    <g id="n-index"><path d="M7.5 1V5" stroke="#338ECC" stroke-width="1.4"/><path d="M5.5 3.8L7.5 6L9.5 3.8" fill="none" stroke="#338ECC" stroke-width="1.3"/><rect x="1" y="7" width="14" height="2" fill="#338ECC"/><path d="M2.5 9V14M7.5 9V14M12.5 9V14" stroke="#338ECC" stroke-width="1.4"/><rect x="1" y="12.5" width="4" height="2" fill="#338ECC"/><rect x="6" y="12.5" width="4" height="2" fill="#338ECC"/><rect x="11" y="12.5" width="4" height="2" fill="#338ECC"/></g>
+  </defs>
+  <rect x="0.5" y="0.5" width="582" height="457" fill="#fff" stroke="#D0D0D0"/>
+  <g font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="18" fill="#000">
+    <path d="M10 16L15 21L20 16" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-db" transform="translate(26 10) scale(1.15)"/>
+    <text x="50" y="25">dvdrental</text>
+    <path d="M34 46L39 51L44 46" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-schemas" transform="translate(50 40) scale(1.15)"/>
+    <text x="74" y="55">Schemas</text>
+    <path d="M58 76L63 81L68 76" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-schema" transform="translate(74 70) scale(1.15)"/>
+    <text x="98" y="85">bi_five</text>
+    <path d="M84 103L89 108L84 113" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-tables" transform="translate(98 100) scale(1.15)"/>
+    <text x="122" y="115">Tables</text>
+    <use href="#n-views" transform="translate(98 130) scale(1.15)"/>
+    <text x="122" y="145">Views</text>
+    <path d="M84 163L89 168L84 173" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-views" transform="translate(98 160) scale(1.15)"/>
+    <text x="122" y="175">Materialized Views</text>
+    <path d="M82 196L87 201L92 196" fill="none" stroke="#555" stroke-width="1.5"/>
+    <use href="#n-folder" transform="translate(98 190) scale(1.15)"/>
+    <text x="122" y="205">Indexes</text>
+    <use href="#n-index" transform="translate(122 220) scale(1.15)"/>
+    <text x="146" y="235">training_indexes.idx_id_training_indexes</text>
+    <use href="#n-index" transform="translate(122 250) scale(1.15)"/>
+    <text x="146" y="265">training_indexes.idx_line_chapter_training_indexes</text>
+    <use href="#n-index" transform="translate(122 280) scale(1.15)"/>
+    <text x="146" y="295">training_indexes.idx_text_training_indexes</text>
+    <use href="#n-index" transform="translate(122 310) scale(1.15)"/>
+    <text x="146" y="325">training_indexes.training_indexes_pkey</text>
+    <use href="#n-index" transform="translate(122 340) scale(1.15)"/>
+    <text x="146" y="355">turkers_indexes.idx_phone_turkers_indexes</text>
+    <use href="#n-index" transform="translate(122 370) scale(1.15)"/>
+    <text x="146" y="385">turkers_indexes.turkers_indexes_pkey</text>
+    <use href="#n-index" transform="translate(122 400) scale(1.15)"/>
+    <text x="146" y="415">training.training_pkey</text>
+    <use href="#n-index" transform="translate(122 430) scale(1.15)"/>
+    <text x="146" y="445">turkers.turkers_pkey</text>
+  </g>
+</svg>

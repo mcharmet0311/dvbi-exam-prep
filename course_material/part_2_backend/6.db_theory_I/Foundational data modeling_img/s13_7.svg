@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1484" height="224" viewBox="0 0 1484 224">
+  <!-- The four cardinality types, slide "Relationship cardinality" of "Foundational data
+       modeling.qmd", with the examples of the slide text: instances of two entities and the lines
+       between the instances that correspond to each other. One panel per type, 350 px wide with
+       28 px between them, drawn at the size they have on the 1600 x 900 slide. -->
+  <g font-family="'Gill Sans MT', 'Gill Sans', 'Gill Sans Nova', Calibri, sans-serif">
+
+    <!-- cards and titles -->
+    <g fill="#fff" stroke="#E4D6DD" stroke-width="2">
+      <rect x="1" y="1" width="348" height="222" rx="14"/>
+      <rect x="379" y="1" width="348" height="222" rx="14"/>
+      <rect x="757" y="1" width="348" height="222" rx="14"/>
+      <rect x="1135" y="1" width="348" height="222" rx="14"/>
+    </g>
+    <g font-size="26" fill="#903163" text-anchor="middle">
+      <text x="175" y="38">One-to-one</text>
+      <text x="553" y="38">One-to-many</text>
+      <text x="931" y="38">Many-to-one</text>
+      <text x="1309" y="38">Many-to-many</text>
+    </g>
+
+    <!-- entity names over the two columns of instances -->
+    <g font-size="19" font-weight="bold" fill="#3D3D3D" text-anchor="middle">
+      <text x="85" y="72">Employee</text>
+      <text x="265" y="72">Employee ID</text>
+      <text x="463" y="72">Customer</text>
+      <text x="643" y="72">Sales order</text>
+      <text x="841" y="72">Survey response</text>
+      <text x="1021" y="72">Question</text>
+      <text x="1219" y="72">Diagnosis</text>
+      <text x="1399" y="72">Procedure</text>
+    </g>
+
+    <!-- instances: three in a column at y = 86, 130, 174; two at y = 108, 152 -->
+    <g fill="#F3EDF0" stroke="#4D1434" stroke-width="1.5">
+      <!-- one-to-one -->
+      <rect x="30" y="86" width="110" height="34" rx="17"/>
+      <rect x="30" y="130" width="110" height="34" rx="17"/>
+      <rect x="30" y="174" width="110" height="34" rx="17"/>
+      <rect x="210" y="86" width="110" height="34" rx="17"/>
+      <rect x="210" y="130" width="110" height="34" rx="17"/>
+      <rect x="210" y="174" width="110" height="34" rx="17"/>
+      <!-- one-to-many -->
+      <rect x="408" y="108" width="110" height="34" rx="17"/>
+      <rect x="408" y="152" width="110" height="34" rx="17"/>
+      <rect x="588" y="86" width="110" height="34" rx="17"/>
+      <rect x="588" y="130" width="110" height="34" rx="17"/>
+      <rect x="588" y="174" width="110" height="34" rx="17"/>
+      <!-- many-to-one -->
+      <rect x="786" y="86" width="110" height="34" rx="17"/>
+      <rect x="786" y="130" width="110" height="34" rx="17"/>
+      <rect x="786" y="174" width="110" height="34" rx="17"/>
+      <rect x="966" y="108" width="110" height="34" rx="17"/>
+      <rect x="966" y="152" width="110" height="34" rx="17"/>
+      <!-- many-to-many -->
+      <rect x="1164" y="108" width="110" height="34" rx="17"/>
+      <rect x="1164" y="152" width="110" height="34" rx="17"/>
+      <rect x="1344" y="86" width="110" height="34" rx="17"/>
+      <rect x="1344" y="130" width="110" height="34" rx="17"/>
+      <rect x="1344" y="174" width="110" height="34" rx="17"/>
+    </g>
+    <g font-size="19" fill="#3D3D3D" text-anchor="middle">
+      <text x="85" y="110">Eva</text>
+      <text x="85" y="154">Jon</text>
+      <text x="85" y="198">Mia</text>
+      <text x="265" y="110">E01</text>
+      <text x="265" y="154">E02</text>
+      <text x="265" y="198">E03</text>
+
+      <text x="463" y="132">Anna</text>
+      <text x="463" y="176">Ben</text>
+      <text x="643" y="110">1001</text>
+      <text x="643" y="154">1002</text>
+      <text x="643" y="198">1003</text>
+
+      <text x="841" y="110">R1</text>
+      <text x="841" y="154">R2</text>
+      <text x="841" y="198">R3</text>
+      <text x="1021" y="132">Q1</text>
+      <text x="1021" y="176">Q2</text>
+
+      <text x="1219" y="132">Fracture</text>
+      <text x="1219" y="176">Sprain</text>
+      <text x="1399" y="110">Cast</text>
+      <text x="1399" y="154">X-ray</text>
+      <text x="1399" y="198">Bandage</text>
+    </g>
+
+    <!-- the instances that correspond to each other -->
+    <g stroke="#903163" stroke-width="2.5" stroke-linecap="round" fill="none">
+      <path d="M140,103 L210,103"/>
+      <path d="M140,147 L210,147"/>
+      <path d="M140,191 L210,191"/>
+
+      <path d="M518,125 L588,103"/>
+      <path d="M518,125 L588,147"/>
+      <path d="M518,169 L588,191"/>
+
+      <path d="M896,103 L966,125"/>
+      <path d="M896,147 L966,125"/>
+      <path d="M896,191 L966,169"/>
+
+      <path d="M1274,125 L1344,103"/>
+      <path d="M1274,125 L1344,147"/>
+      <path d="M1274,169 L1344,147"/>
+      <path d="M1274,169 L1344,191"/>
+    </g>
+    <g fill="#903163">
+      <circle cx="140" cy="103" r="3.5"/><circle cx="210" cy="103" r="3.5"/>
+      <circle cx="140" cy="147" r="3.5"/><circle cx="210" cy="147" r="3.5"/>
+      <circle cx="140" cy="191" r="3.5"/><circle cx="210" cy="191" r="3.5"/>
+
+      <circle cx="518" cy="125" r="3.5"/><circle cx="518" cy="169" r="3.5"/>
+      <circle cx="588" cy="103" r="3.5"/><circle cx="588" cy="147" r="3.5"/><circle cx="588" cy="191" r="3.5"/>
+
+      <circle cx="896" cy="103" r="3.5"/><circle cx="896" cy="147" r="3.5"/><circle cx="896" cy="191" r="3.5"/>
+      <circle cx="966" cy="125" r="3.5"/><circle cx="966" cy="169" r="3.5"/>
+
+      <circle cx="1274" cy="125" r="3.5"/><circle cx="1274" cy="169" r="3.5"/>
+      <circle cx="1344" cy="103" r="3.5"/><circle cx="1344" cy="147" r="3.5"/><circle cx="1344" cy="191" r="3.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study plan: Data and Visualization in BI (exam 17 Dec 2026)</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 14mm 13mm; }
+  :root {
+    --ink: #1d232b; --muted: #5b6672; --line: #d9dee4; --soft: #f4f6f8;
+    --q1: #2f6db5; --q2: #2e8b57; --q3: #b5652f; --q4: #8a4fb5; --mix: #5b6672;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2px; letter-spacing: -0.3px; }
+  h2 { font-size: 13pt; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 0 0 4px; }
+  p { margin: 4px 0 6px; }
+  ul { margin: 3px 0 6px; padding-left: 16px; }
+  li { margin: 1px 0; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0 3px; border-radius: 3px; }
+  .sub { color: var(--muted); font-size: 10.5pt; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  th { font-size: 8.4pt; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); border-bottom: 1.5px solid var(--ink); }
+  .tag { display: inline-block; font-size: 7.6pt; font-weight: 700; color: #fff; padding: 1px 6px; border-radius: 9px; white-space: nowrap; }
+  .q1 { background: var(--q1); } .q2 { background: var(--q2); } .q3 { background: var(--q3); } .q4 { background: var(--q4); } .mix { background: var(--mix); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fff; break-inside: avoid; }
+  .box.soft { background: var(--soft); border-color: var(--soft); }
+  .done { display: inline-block; font-size: 7.6pt; font-weight: 700; color: #fff; background: #2e7d32; padding: 1px 6px; border-radius: 9px; }
+  .day.isdone { opacity: .75; }
+  .day { border: 1px solid var(--line); border-left: 5px solid var(--mix); border-radius: 6px; padding: 8px 11px 6px; margin: 0 0 9px; break-inside: avoid; }
+  .day.c1 { border-left-color: var(--q1); } .day.c2 { border-left-color: var(--q2); } .day.c3 { border-left-color: var(--q3); } .day.c4 { border-left-color: var(--q4); }
+  .dayhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+  .dayhead .date { color: var(--muted); font-size: 8.8pt; white-space: nowrap; }
+  .cols { display: grid; grid-template-columns: 1.05fr 1.25fr 1fr; gap: 12px; }
+  .lbl { font-size: 7.8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 1px; }
+  .check li { list-style: none; margin-left: -14px; }
+  .check li::before { content: "\2610  "; color: var(--muted); }
+  .bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; margin: 6px 0 2px; font-size: 6.6pt; white-space: nowrap; font-weight: 700; color: #fff; }
+  .bar div { display: flex; align-items: center; justify-content: center; }
+  .note { color: var(--muted); font-size: 8.4pt; }
+  .pb { break-before: page; }
+  .warn { border-left: 4px solid #c0392b; background: #fbf0ef; padding: 6px 10px; border-radius: 4px; margin: 6px 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>11-day study plan: Data and Visualization in BI</h1>
+<div class="sub">Sun 6 Dec to Wed 16 Dec 2026 &nbsp;·&nbsp; Exam: <b>Thursday 17 December</b> &nbsp;·&nbsp; Built from the course plan, both mock exams and all 19 lectures plus 9 handouts</div>
+
+<h2>1. What the exam looks like</h2>
+<div class="grid2">
+  <div class="box">
+    <h3>Format (documented)</h3>
+    <ul>
+      <li><b>4 hours</b>, covering the whole course <span class="note">(w39-3 review slides)</span>.</li>
+      <li><b>Generative AI is not allowed</b>; all other aids are, including notes, slides and your own code. This is why the cheatsheets and ready-made templates are worth so much.</li>
+      <li>It is <b>practical</b>: you work on your DigitalOcean droplet, in DBeaver and in Positron, and hand in commands, code, outputs and screenshots.</li>
+      <li>Questions 1–3 cover lectures 1–16 (backend). Question 4 is the dashboard.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Weights and a time budget (budget is a suggestion)</h3>
+    <div class="bar">
+      <div class="q1" style="width:25%">Q1 Docker 25%</div>
+      <div class="q2" style="width:25%">Q2 SQL 25%</div>
+      <div class="q3" style="width:20%">Q3 API+Git 20%</div>
+      <div class="q4" style="width:30%">Q4 Dashboard 30%</div>
+    </div>
+    <table>
+      <tr><th>Question</th><th>What is asked (from the mocks)</th><th>Budget</th></tr>
+      <tr><td><span class="tag q1">Q1</span></td><td>network, <code>docker run</code> with ports, fixing a Dockerfile, build/tag, <code>compose.yaml</code>, <code>docker exec</code></td><td>55 min</td></tr>
+      <tr><td><span class="tag q2">Q2</span></td><td>four-step design, a star schema with PK/FK, SCD type 2, a query with a join on the date, SCD1 vs SCD2</td><td>55 min</td></tr>
+      <tr><td><span class="tag q3">Q3</span></td><td><code>requests</code> POST/GET with headers, params and a body; clone + uv; a merge conflict; filling in TODOs to make a CSV</td><td>45 min</td></tr>
+      <tr><td><span class="tag q4">Q4</span></td><td>Part A: a Dash app (merge, Store, KPIs, 2 sections, captions). Part B: concept and code-reading questions</td><td>70 min</td></tr>
+      <tr><td></td><td>Buffer, screenshots, assembling the hand-in</td><td>15 min</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>2. Strategy</h2>
+<div class="grid2">
+  <div class="box soft">
+    <h3>Four principles</h3>
+    <ul>
+      <li><b>Hands on keyboard.</b> Every exam question is executed, not explained. Every day ends with something you <i>typed and ran</i> yourself on the droplet, in DBeaver or in Positron.</li>
+      <li><b>One cheatsheet per question.</b> Each topic block produces a 1–2 page cheatsheet plus copy-paste templates. On 17 Dec you shouldn't need to remember any syntax, only where to look.</li>
+      <li><b>Learn the lectures, practise with the mocks.</b> The mocks show the format, not the full content: the exam can ask about anything in the lectures, so the cheatsheets cover every lecture in the topic. </li><li><b>Mocks before solutions.</b> Try each mock cold, then compare. The review slides say the same: hitting the wall yourself teaches more than reading the answer.</li>
+      <li><b>Practise under the clock.</b> Two timed rounds, a full 4-hour simulation on Day 9 and drills on Day 11, so the time budget feels normal.</li>
+    </ul>
+  </div>
+  <div class="box soft">
+    <h3>Assumptions (adjust freely)</h3>
+    <ul>
+      <li>About <b>3–4 focused hours on weekdays</b> and <b>6–8 hours on weekends</b>, next to work and chores. The long blocks (both dashboard mocks, the 4-hour simulation) are on the weekend.</li><li><b>Exercises fit the day:</b> from Day 3 on, each exercise document marks a <b>core</b> set (about 2 hours, do these) and <b>extra</b> exercises (only if time is left, or on Day 10).</li><li><b>Two computers:</b> you study on the Windows PC and take the exam on the <b>Mac laptop</b>. Day 9 is done on the laptop, and Day 11 includes a full laptop test.</li>
+      <li>The order follows the exam: backend first (70%, more new material and more setup risk), then the dashboard, whose patterns are fresher and very regular.</li>
+      <li><b>Week 50 is still teaching:</b> the course plan lists a <i>Study Café</i> (CT) and a <i>Wrap up</i> (BL). Their exact days aren't in the material, so check the timetable. Go, and bring the questions you collected that day; then shift that day's block by a few hours.</li>
+      <li>Day 10 (Mon + Tue evenings) is the buffer. If you fall behind, skip <b>extra</b> exercises first and catch up on Day 10; don't cut the timed mocks or the simulation.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>3. Overview</h2>
+<table>
+  <tr><th style="width:15%">Day</th><th style="width:7%">Q</th><th style="width:35%">Focus</th><th>Deliverable at the end of the day</th></tr>
+  <tr><td><b>1</b> · Sun 6 Dec</td><td><span class="tag mix">all</span></td><td>Setup check <span class="done">✓ done</span></td><td>Working droplet, Positron, DBeaver, GitHub and API</td></tr>
+  <tr><td><b>2</b> · Sun 6 + Mon 7 Dec</td><td><span class="tag q1">Q1</span></td><td>Docker: run, network, volumes, Dockerfile, Compose <span class="done">✓ done</span></td><td>Docker cheatsheet + mock Q1 solved</td></tr>
+  <tr><td><b>3</b> · Tue 8 Dec</td><td><span class="tag q2">Q2</span></td><td>Data modeling theory: ER, normalization, dimensional modeling, SCD <span class="done">✓ done</span></td><td>Dimensional modeling cheatsheet</td></tr>
+  <tr><td><b>4</b> · Wed 9 Dec</td><td><span class="tag q2">Q2</span></td><td>SQL I–IV hands-on: DDL, joins, CASE WHEN, views, update, triggers <span class="done">✓ done</span></td><td>SQL cheatsheet + SCD2 template script</td></tr>
+  <tr><td><b>5</b> · Thu 10 Dec</td><td><span class="tag q2">Q2</span></td><td>Mock Q2 under the clock + star schema exercises <span class="done">✓ done</span></td><td>Mock Q2 solved; Q2 cheatsheets finalised</td></tr>
+  <tr><td><b>6</b> · Fri 11 Dec</td><td><span class="tag q3">Q3</span></td><td>APIs, Git, uv (+ cron, ETL)</td><td>API/Git cheatsheet + mock Q3 solved</td></tr>
+  <tr><td><b>7</b> · Sat 12 Dec (morning)</td><td><span class="tag q4">Q4</span></td><td>pandas, plotly, Dash patterns; mock exam 1 cold</td><td>Your own FjordFerry app; first pass of the Dash cheatsheet</td></tr>
+  <tr><td><b>8</b> · Sat 12 Dec (afternoon)</td><td><span class="tag q4">Q4</span></td><td>Mock exam 2 timed; Part B concepts; your app template</td><td>Dash cheatsheet + <code>app_template.py</code></td></tr>
+  <tr><td><b>9</b> · Sun 13 Dec</td><td><span class="tag mix">all</span></td><td><b>Full 4-hour simulation</b> (on the laptop)</td><td>A log of where time was lost</td></tr>
+  <tr><td><b>10</b> · Mon 14 + Tue 15 Dec</td><td><span class="tag mix">all</span></td><td>Repair the gaps + secondary theory + finish the Dash template; buffer</td><td>Final exam pack with an index</td></tr>
+  <tr><td><b>11</b> · Wed 16 Dec</td><td><span class="tag mix">all</span></td><td>Laptop test, light drills, early night</td><td>The checker gives 0 FAIL on the Mac; everything laid out</td></tr>
+</table>
+
+<!-- ============================ DAYS ============================ -->
+<h2 class="pb">4. Day by day</h2>
+
+<div class="day isdone">
+  <div class="dayhead"><h3>Day 1 · Setup check <span class="done">✓ done 6 Dec</span></h3><span class="date">Sun 6 Dec · half day</span></div>
+  <div class="cols">
+    <div><div class="lbl">Done on the PC</div><ul>
+      <li>SSH key, config and passwordless login to the droplet (<code>ssh dvbi</code>)</li>
+      <li>The checker: 27 passed, 0 failed; the containers run</li>
+      <li>Positron Remote-SSH, DBeaver (own Postgres + dvdrental), Dash on <code>:8050</code></li>
+      <li>GitHub from the droplet, the course API answers</li>
+    </ul></div>
+    <div><div class="lbl">Tools</div><code>uv run "cheatsheets_and_exam_prep/0 Setup/check_env.py"</code> and <code>Environment guide.docx</code> (Windows + macOS; problems point to "guide N §M").</div>
+    <div><div class="lbl">Still to do</div>The same test on the <b>Mac laptop</b>: Day 9 (simulation) and Day 11 (laptop test).</div>
+  </div>
+</div>
+
+<div class="day c1 isdone">
+  <div class="dayhead"><h3>Day 2 · Docker <span class="tag q1">Q1 · 25%</span> <span class="done">✓ done 7 Dec</span></h3><span class="date">Sun 6 + Mon 7 Dec · all 14 exercises + mock Q1 + cleanup</span></div>
+  <div class="cols">
+    <div><div class="lbl">Read</div><code>2_docker_I/Docker I.md</code>, <code>3_docker_II/Docker II.md</code>, the course plan reading (Docker Python guide; the "Ten simple rules for Dockerfiles" paper, skim).
+    <div class="lbl" style="margin-top:5px">Core concepts</div>image vs container, container states, <code>-p host:container</code>, named volume vs bind mount, networks (container names resolve as host names inside a network), build cache layers, <code>.env</code> secrets, <code>external: true</code>.</div>
+    <div><div class="lbl">Do on the droplet</div><ul class="check">
+      <li><code>docker network create</code>, <code>run -d --name --network -p -v</code>, <code>exec -it</code>, <code>-w</code>, <code>logs</code>, <code>inspect</code>, <code>rm</code>, <code>image prune</code></li>
+      <li>Mock Q1.1–1.4 in full. Find every error in <code>dockerfile_mock_exam</code> yourself (hint: compare it with what <code>fun_mock_exam.py</code> imports and how it's run)</li>
+      <li>A <code>compose.yaml</code> with an existing network, a bind mount on the same path and a container that keeps running</li>
+      <li>Guest lecture exercises 1–7 (Docker terms, Dockerfile, cache, compose mistakes, hosts and ports, <code>.env</code>, error messages)</li>
+    </ul></div>
+    <div><div class="lbl">Output</div><b>Docker cheatsheet</b>: command templates, a Dockerfile template, a <code>compose.yaml</code> template, and a table of error messages with their causes.
+    <div class="lbl" style="margin-top:5px">Can you...</div><ul><li>explain why the build cache re-runs a step?</li><li>explain why <code>localhost</code> inside a container is not the droplet?</li></ul></div>
+  </div>
+</div>
+
+<div class="day c2 isdone">
+  <div class="dayhead"><h3>Day 3 · Data modeling theory <span class="tag q2">Q2 · 25%</span> <span class="done">✓ done 9 Dec</span></h3><span class="date">Tue 8 + Wed 9 Dec · light by choice: rely on the cheatsheet (ch. 6 has the full Q2 script); exercises optional</span></div>
+  <div class="cols">
+    <div><div class="lbl">Read</div><code>6.db_theory_I</code> (ER, keys, cardinality, 1NF–3NF), <code>8_db_theory_II</code> (dimensional modeling + the quiz), <code>10_db_theory_III</code> (hierarchies, SCD 1–7, junk and multivalued dimensions), <code>12_db_theory_IV</code> (four-step process, retail, inventory, procurement). Kimball chapters 1, 3, 4 and 5 as backup.</div>
+    <div><div class="lbl">Master</div><ul>
+      <li><b>Four steps:</b> business process → grain → dimensions → facts (mock 2.1a)</li>
+      <li>Fact tables: transaction, periodic snapshot, accumulating snapshot, factless; additive, semi-additive and non-additive measures</li>
+      <li>Keys: surrogate, natural, composite, compound; degenerate dimension (the receipt number!)</li>
+      <li><b>SCD types 1–7</b>, each with a one-line definition and an example; star vs snowflake; role-playing and date dimensions</li>
+    </ul></div>
+    <div><div class="lbl">Do</div><ul class="check"><li>The 10-question quiz (<code>Dimensional modeling quiz.md</code>) without notes</li><li>Draw BeanBar's star schema on paper</li></ul>
+    <div class="lbl" style="margin-top:5px">Output</div><b>Dimensional modeling cheatsheet</b> with an SCD table (type, what happens, history kept?, example).</div>
+  </div>
+</div>
+
+<div class="day c2 isdone">
+  <div class="dayhead"><h3>Day 4 · SQL hands-on <span class="tag q2">Q2</span> <span class="done">✓ done 9 Dec</span></h3><span class="date">Wed 9 Dec · SQL exercises 1–13 + 16 (triggers and indexes left to the cheatsheet)</span></div>
+  <div class="cols">
+    <div><div class="lbl">Read</div><code>7_sql_I</code> (select, group by, having, CASE WHEN, types), <code>9_sql_II</code> (constraints, PK/FK, serial, relationships), <code>11_sql_III</code> (joins, views), <code>13_sql_IV</code> (update/delete, triggers, LIKE, indexes, the SCD7 exercise).</div>
+    <div><div class="lbl">Do in DBeaver</div><ul class="check">
+      <li>Redo the exercises; check against the <code>*_suggested_solution(s).sql</code> files</li>
+      <li>Run the full Q2 script from the dimensional modeling cheatsheet (ch. 6) once in DBeaver, so you know it works on your setup</li>
+      <li>SCD2 by hand: <code>effective_date</code>, <code>ineffective_date</code>, <code>current_indicator</code>; <code>UPDATE</code> the old row, <code>INSERT</code> the new row</li>
+      <li>A join on "the version that was valid on the sale date" (the date range), plus <code>group by</code></li>
+      <li>Read the ER diagram in DBeaver (needed for screenshots)</li>
+    </ul></div>
+    <div><div class="lbl">Output</div><b>SQL cheatsheet</b> + <code>scd2_template.sql</code> that you can adapt in 5 minutes.
+    <div class="lbl" style="margin-top:5px">Can you...</div><ul><li>explain the evaluation order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY?</li><li>say what an FK does on a DELETE?</li></ul></div>
+  </div>
+</div>
+
+<div class="day c2 isdone">
+  <div class="dayhead"><h3>Day 5 · Q2 under the clock <span class="tag q2">Q2</span> <span class="done">✓ done 9 Dec</span></h3><span class="date">Wed 9 Dec · mock Q2 in 58 min; lessons: add dim_date, start from the ch. 6 script, read values twice</span></div>
+  <div class="cols">
+    <div><div class="lbl">Do (timed)</div><ul class="check"><li>Mock Q2 (BeanBar), 2.1–2.4 in <b>55 min</b>, in a new schema, with screenshots as at the exam</li></ul>
+    <div class="lbl" style="margin-top:5px">Then</div>Check it yourself: does 2.3 give Aarhus N for the old sales and Risskov for receipt 1005? Then write the 2.4 explanation of SCD1 vs SCD2 in 3–4 sentences.</div>
+    <div><div class="lbl">More practice</div><ul class="check"><li>Guest lecture exercise 11 (table → star schema) and 12 (inner join + CASE WHEN on the date dimension)</li><li>Make up a variant yourself: new process, new grain, an accumulating snapshot</li></ul></div>
+    <div><div class="lbl">Output</div>Q2 cheatsheets finished. "More practice" is extra: do it only if time is left, otherwise on Day 10.</div>
+  </div>
+</div>
+
+<div class="day c3">
+  <div class="dayhead"><h3>Day 6 · API, Git, uv (+ cron, ETL) <span class="tag q3">Q3 · 20%</span></h3><span class="date">Fri 11 Dec · ~3.5 h (cron + ETL are extra)</span></div>
+  <div class="cols">
+    <div><div class="lbl">Read</div><code>14_API-s</code> (HTTP, GET/POST, headers, params, JSON body, <code>.env</code>), <code>4_git</code> (stage/commit/push/pull, branches, conflicts, clone, <code>.gitignore</code>), <code>15_scheduling</code> (cron), <code>16</code>+<code>17_data_integration</code> (ETL in Python → Postgres, containerised).</div>
+    <div><div class="lbl">Do</div><ul class="check">
+      <li><b>API and Git exercises</b>: core 1–9 (~2 h), extra 10–12 (cron, ETL) only if time is left; then mock Q3</li>
+      <li><code>requests.post(url, headers=, params=, json=)</code> and <code>.get(...)</code>; <code>r.status_code</code>, <code>r.json()</code></li>
+      <li>JSON → DataFrame with a loop/list of dicts → <code>to_csv(index=False)</code>; <code>datetime.now().strftime(...)</code></li>
+      <li>Mock Q3 in full (repo <code>dmdvben/Question_3_mock</code>): clone, <code>uv init/add/sync</code>, resolve the conflict, commit, fill in the TODOs</li>
+      <li>Guest lecture exercises 9–10 (what goes in Git, a refused push)</li>
+      <li>Five cron expressions both ways (expression ↔ plain language)</li>
+    </ul></div>
+    <div><div class="lbl">Watch out (mock trap)</div>The two endpoints have <b>different header values and query-parameter names</b> (<code>name_seed</code> vs <code>which_seed</code>). Read the table character by character.
+    <div class="lbl" style="margin-top:5px">Output</div><b>API/Git cheatsheet</b> + a <code>requests</code> template.</div>
+  </div>
+</div>
+
+<div class="day c4">
+  <div class="dayhead"><h3>Day 7 · Dashboard I: patterns + mock exam 1 <span class="tag q4">Q4 · 30%</span></h3><span class="date">Sat 12 Dec morning · ~4 h</span></div>
+  <div class="cols">
+    <div><div class="lbl">Read (morning)</div>The w37-2 handout (pandas: masks, <code>groupby</code>, <code>merge</code>, <code>resample</code>; plotly express), w38-1 (layout, decorator, callback), w38-2 (dbc grid, multi-input/output, Store, empty-selection guard), w39-3 review slides. Dash docs: Layout, Basic Callbacks, Sharing Data.</div>
+    <div><div class="lbl">Do (afternoon)</div><ul class="check">
+      <li>Mock exam 1 (FjordFerry) <b>from a blank file</b>, 90 min on the first attempt</li>
+      <li>Compare your KPIs: 2,650,824 passengers, 2.8% cancellations, 4.9 min average delay</li>
+      <li>Only then open <code>06_complete.py</code> / <code>07_polished.py</code></li>
+      <li>Part B from <code>part-b-guide.md</code>, answered in your own words</li>
+    </ul></div>
+    <div><div class="lbl">The 3 classic mistakes</div><ul><li><code>how="inner"</code> drops the unknown key, so use <code>left</code> + <code>fillna</code></li><li>Returning a DataFrame to the Store, so use <code>to_json</code> / <code>read_json(StringIO)</code></li><li>A mask without brackets: <code>(a) &amp; (b)</code></li></ul></div>
+  </div>
+</div>
+
+<div class="day c4">
+  <div class="dayhead"><h3>Day 8 · Dashboard II: mock exam 2 timed + template <span class="tag q4">Q4</span></h3><span class="date">Sat 12 Dec afternoon · ~3.5 h (template can be finished on Day 10)</span></div>
+  <div class="cols">
+    <div><div class="lbl">Do (timed)</div><ul class="check"><li>Mock exam 2 (GreenGrid) in <b>70 min</b>: weekly resample, histogram, DataTable with named aggregation</li><li>Part B: Input vs State, decorator, why a Store, type hints don't enforce anything, reading a traceback</li></ul></div>
+    <div><div class="lbl">Build</div><b><code>app_template.py</code></b>: imports, loading + a <code>left</code> merge, a helper with type hints and a docstring, a controls row, a KPI row, two <code>md=6</code> columns, the filter callback → Store, KPI/section callbacks, captions. It should run with an empty <code>TODO</code> per task.
+    <div class="lbl" style="margin-top:5px">Theory to repeat</div>Pre-attentive attributes, Gestalt, declutter/focus (Knaflic ch. 3–4); classes and type hints (w39-2). Useful in captions and in B questions.</div>
+    <div><div class="lbl">Output</div><b>Dash cheatsheet</b>: component table (Dropdown, Checklist, RadioItems, RangeSlider, DataTable), plotly express one-liners, pandas idioms, Part B answers.<div class="lbl" style="margin-top:5px">Extra practice</div>Study Café: <code>assignment_vindkraft_nord.pdf</code>.</div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="dayhead"><h3>Day 9 · Full exam simulation (4 hours) <span class="tag mix">all</span></h3><span class="date">Sun 13 Dec · 4 h + 1.5 h review</span></div>
+  <div class="cols">
+    <div><div class="lbl">Setup</div><b>On the Mac laptop</b>, so environment problems show up with 3 days left to fix them. Run the checker first. As close to the real thing as possible: one sitting, the clock on, no AI, only your cheatsheets and the course material. Hand in to one document with screenshots.</div>
+    <div><div class="lbl">Content</div><ul>
+      <li>Q1–Q3: the backend mock <b>again with new names</b> (new network, image, schema and data values), so it isn't memory</li>
+      <li>Q4: a dashboard you <b>haven't built yet</b>: the vindkraft nord assignment, or the citybike data from w39-3</li>
+      <li>Keep strictly to the budget: 55 / 55 / 45 / 70 / 15 min</li>
+    </ul></div>
+    <div><div class="lbl">Afterwards</div>A log: where did you get stuck, what did you look up, what took too long? This list is <b>the agenda for Day 10</b>.</div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="dayhead"><h3>Day 10 · Repair the gaps + secondary theory <span class="tag mix">all</span></h3><span class="date">Mon 14 + Tue 15 Dec · 2 × ~3.5 h</span></div>
+  <div class="cols">
+    <div><div class="lbl">First</div>Work through the Day 9 log: redo exactly the sub-tasks that went wrong, until they go smoothly.</div>
+    <div><div class="lbl">Then the less-tested theory</div><ul><li>Relational vs NoSQL, ETL vs ELT (lecture 1)</li><li>Data pipeline quality (the Foidl et al. paper, lecture 16)</li><li>Normalization 1NF–3NF, indexes, triggers, LIKE wildcards</li><li>Bridge tables, outriggers, junk dimensions, the bus matrix</li></ul></div>
+    <div><div class="lbl">Output</div>The final <b>exam pack</b>: all cheatsheets + templates in one folder, with an index page that says what is where (Q1→..., Q2→...).</div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="dayhead"><h3>Day 11 · Light drills and logistics <span class="tag mix">all</span></h3><span class="date">Wed 16 Dec · ~3 h, max</span></div>
+  <div class="cols">
+    <div><div class="lbl">Drills (15 min each)</div><ul class="check"><li>A container on a network with a port and a mount</li><li>A star schema + SCD2 update</li><li>A POST with headers → DataFrame → CSV</li><li><code>app_template.py</code> → a running app with a Store</li></ul></div>
+    <div><div class="lbl">Laptop test (~1 h)</div><ul class="check"><li><code>check_env.py</code> on the Mac: 0 FAIL</li><li>Positron Remote-SSH, DBeaver (both connections), a browser on <code>:8050</code></li><li>The project folder synced to the laptop, <code>uv sync</code>, <code>app_template.py</code> runs</li><li>Read <code>Environment guide.docx</code>, guide 0 §3 (what to do if something breaks)</li></ul><div class="lbl" style="margin-top:5px">Logistics</div><ul class="check"><li>The droplet is running and has enough disk (<code>df -h</code>, <code>docker system df</code>)</li><li>Credentials available (not in your notes in plain text)</li><li>A screenshot tool and the hand-in document ready</li><li>The exam pack open in tabs/printed</li></ul></div>
+    <div><div class="lbl">And then</div>Stop by the afternoon. Sleep beats one more hour of revision.</div>
+  </div>
+</div>
+
+<!-- ============================ COVERAGE ============================ -->
+<h2 class="pb">5. Lecture index: which lecture feeds which exam question</h2>
+<p class="note">Every lecture, the exam question it belongs to, and the day it is studied. Use it to check that nothing is skipped. Priority: <b>A</b> = core skill for that question, <b>B</b> = needed to solve the A tasks, <b>C</b> = theory for explanations. The mocks only show the format: any row can be asked.</p>
+<table>
+  <tr><th>Material (folder)</th><th>Core content</th><th>Q</th><th>Pri.</th><th>Day</th></tr>
+  <tr><td>w36-1 Perception</td><td>pre-attentive attributes, Gestalt, declutter/focus (Knaflic 3–4)</td><td><span class="tag q4">Q4</span></td><td>C</td><td>8</td></tr>
+  <tr><td>w36-2, w37-1 Python I–II</td><td>types, control flow, functions, scope, modules, debugging</td><td><span class="tag q4">Q4</span> <span class="tag q3">Q3</span></td><td>B</td><td>7</td></tr>
+  <tr><td>w37-2 pandas &amp; plotly</td><td>masks, <code>loc</code>, <code>groupby</code>/agg, <code>merge how=</code>, <code>resample</code>, px channels/facets</td><td><span class="tag q4">Q4</span></td><td>A</td><td>7</td></tr>
+  <tr><td>w38-1, w38-2 Dash</td><td>layout tree, dbc grid, decorator, callbacks, multi I/O, Store, guard</td><td><span class="tag q4">Q4</span></td><td>A</td><td>7–8</td></tr>
+  <tr><td>w39-2 Advanced Python</td><td>classes, type hints (hints aren't enforced)</td><td><span class="tag q4">Q4</span></td><td>B</td><td>8</td></tr>
+  <tr><td>w39-3 + w40 mock exams</td><td>review, colours, Input vs State, the exam shape</td><td><span class="tag q4">Q4</span></td><td>A</td><td>7–8</td></tr>
+  <tr><td>1 Introduction</td><td>Linux basics, relational vs NoSQL, ETL vs ELT</td><td><span class="tag mix">all</span></td><td>C</td><td>10</td></tr>
+  <tr><td>2–3 Docker I–II</td><td>run, ports, volumes, networks, Dockerfile, build, Compose, <code>.env</code></td><td><span class="tag q1">Q1</span></td><td>A</td><td>2</td></tr>
+  <tr><td>4 Git</td><td>stage/commit/push/pull, branches, PRs, conflicts, SSH key, clone</td><td><span class="tag q3">Q3</span></td><td>A</td><td>6</td></tr>
+  <tr><td>5 DBeaver</td><td>connections, ER diagram, screenshots</td><td><span class="tag q2">Q2</span></td><td>B</td><td>1, 4</td></tr>
+  <tr><td>6 DB theory I</td><td>ER, keys, cardinality, referential integrity, 1NF–3NF</td><td><span class="tag q2">Q2</span></td><td>B</td><td>3</td></tr>
+  <tr><td>7 SQL I</td><td>select, where, group by, having, CASE WHEN, data types</td><td><span class="tag q2">Q2</span></td><td>A</td><td>4</td></tr>
+  <tr><td>8 DB theory II + quiz</td><td>facts/dimensions, fact types, surrogate keys, star/snowflake, date dimension, role-playing</td><td><span class="tag q2">Q2</span></td><td>A</td><td>3</td></tr>
+  <tr><td>9 SQL II</td><td>PK, FK, serial, check, unique, not null, relationships in SQL</td><td><span class="tag q2">Q2</span></td><td>A</td><td>4</td></tr>
+  <tr><td>10 DB theory III</td><td><b>SCD 1–7</b>, hierarchies, bridge tables, outriggers, junk dimensions</td><td><span class="tag q2">Q2</span></td><td>A</td><td>3</td></tr>
+  <tr><td>11 SQL III</td><td>inner/left/right/full join, views</td><td><span class="tag q2">Q2</span></td><td>A</td><td>4</td></tr>
+  <tr><td>12 DB theory IV</td><td><b>four-step process</b>, retail/inventory/procurement, bus matrix</td><td><span class="tag q2">Q2</span></td><td>A</td><td>3</td></tr>
+  <tr><td>13 SQL IV</td><td>update/delete, defaults, triggers, LIKE, indexes, SCD7</td><td><span class="tag q2">Q2</span></td><td>B</td><td>4</td></tr>
+  <tr><td>14 APIs</td><td>HTTP, GET/POST, headers, params, JSON body, <code>.env</code>, uv on the droplet</td><td><span class="tag q3">Q3</span></td><td>A</td><td>6</td></tr>
+  <tr><td>15 Scheduling</td><td>cron syntax, crontab, logging, failing jobs</td><td><span class="tag q3">Q3</span> <span class="tag q1">Q1</span></td><td>B</td><td>6</td></tr>
+  <tr><td>16–17 Data integration</td><td>Python → Postgres, ETL in a container, scheduling + Dash</td><td><span class="tag q1">Q1</span> <span class="tag q3">Q3</span></td><td>B</td><td>6</td></tr>
+  <tr><td>18 Guest lecture exercises</td><td>12 exam-like exercises across Docker, Git and SQL</td><td><span class="tag mix">all</span></td><td>A</td><td>2, 5, 6</td></tr>
+</table>
+
+<h2>6. Traps already visible in the mocks</h2>
+<div class="grid2">
+  <div class="box">
+    <h3><span class="tag q1">Q1</span> <span class="tag q3">Q3</span> Backend</h3>
+    <ul>
+      <li><code>-p 8081:80</code>: the host port comes first, then the port inside the container.</li>
+      <li>A network created with the CLI must be declared <code>external: true</code> in Compose.</li>
+      <li>A container with nothing to run exits at once. It needs a command that keeps running.</li>
+      <li>"The same path inside the container": a bind mount <code>/root/mock_exam:/root/mock_exam</code> + <code style="white-space:nowrap">-w</code> or <code>working_dir</code>.</li>
+      <li>Q3: the header values and parameter names differ between the two endpoints.</li>
+      <li>Explain the conflict markers <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> / <code>=======</code> / <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, then remove them all before committing.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3><span class="tag q2">Q2</span> <span class="tag q4">Q4</span> SQL and dashboard</h3>
+    <ul>
+      <li>SCD2: the fact table points to the <b>surrogate key</b> of the version that was valid on the sale date, so a move doesn't change old sales.</li>
+      <li>The receipt number is a degenerate dimension: it stays in the fact table and gets no dimension of its own.</li>
+      <li>Grain first: "one row per product per receipt line".</li>
+      <li>"Not every key is in the lookup": <code>how="left"</code> + a label (Unknown/Unregistered).</li>
+      <li>Store ↔ DataFrame: <code>to_json(orient="split", date_format="iso")</code> / <code>pd.read_json(io.StringIO(s), orient="split")</code>.</li>
+      <li>An empty selection in a checklist: guard against it, or the charts crash or show nothing.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="warn"><b>Not known from the material, so check yourself:</b> the exam's exact time and place, whether it's on campus or at home, how the hand-in works, and the dates of the Study Café and Wrap up in week 50. The plan assumes the exam environment is the same as in the mocks (your own droplet, DBeaver, Positron).</div>
+
+<p class="note" style="margin-top:10px">Sources: Course plan.pdf; 19_mock_exam/Mock exam.pdf; week40_mock_exams/exam_1 and exam_2; w39-3 review slides (format, 4 hours, 30% dashboard); the slide titles of all lectures. Made 6 Dec 2026, replanned 6 Dec for 3–4 h weekdays and 6–8 h weekends.</p>
+
+</body>
+</html>

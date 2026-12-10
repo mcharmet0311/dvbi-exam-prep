@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="256" viewBox="0 0 440 256">
+  <!-- Venn diagram of a left join (SQL in practice III), colours as in the old deck: the filled area is what the join keeps -->
+  <defs><clipPath id="left-circle"><circle cx="155" cy="128" r="112"/></clipPath></defs>
+  <circle cx="155" cy="128" r="112" fill="#00B0F0"/>
+  <circle cx="285" cy="128" r="112" fill="#fff"/>
+  <circle cx="285" cy="128" r="112" fill="#00B0F0" clip-path="url(#left-circle)"/>
+  <circle cx="155" cy="128" r="112" fill="none" stroke="#41719C" stroke-width="2"/>
+  <circle cx="285" cy="128" r="112" fill="none" stroke="#41719C" stroke-width="2"/>
+  <g font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif" font-size="25" fill="#000" text-anchor="middle">
+    <text x="103" y="137">Left table</text>
+    <text x="337" y="137">Right table</text>
+  </g>
+</svg>

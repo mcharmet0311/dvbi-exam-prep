@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron schedules: quiz</title>
+<!-- The quiz after the slide "Cron schedule examples II" of "Scheduling jobs.qmd" (lecture 14). The slide shows this
+     page in an iframe, and the iframe's name says which exercise to show:
+       schedules  drag each cron schedule onto when it runs (seven schedules, six descriptions: one is left over)
+     Opened on its own, the page shows the exercise named after # in the address (exercises.html#schedules).
+     Everything is checked in the browser, so the page works without a server or internet, also when the deck is
+     packed into one file (make-single-file.ps1 turns the iframe into a data: address; the name stays).
+     The schedules come in near-miss pairs: */20 and 20 in the minute field, 8,16 and 8-16 in the hour field, 1-5 and
+     1,5 in the day-of-week field; the one left over has 1-5 in the day-of-month field. On 2026-11-19 crontab (cron
+     3.0pl1, Ubuntu 24.04) accepted all seven, and croniter gave the run times that the descriptions and the
+     feedback state (e.g. 0 8-16 * * *: 9 runs a day, 08:00 to 16:00; 45 7 1-5 * *: also on a Saturday the 5th).
+     Built on the exercises of SQL in practice III and IV (widgets/exercises.html there): the same look, chips, slots
+     and buttons (drag with a mouse or a finger, or click a chip and then the place where it goes). -->
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --ink: #3D3D3D;
+    --rose: #F3EDF0;
+    --rose-line: #E4D6DD;
+    --line: #B9C0C6;
+    --muted: #6B737A;
+    --ok: #2E7D4F;
+    --ok-bg: #E5F2EA;
+    --no: #C0392B;
+    --no-bg: #FBEAE8;
+    --mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    padding: 2px 4px 10px;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  code { padding: 0 0.2em; border-radius: 3px; background: var(--rose); color: var(--plum); font-family: var(--mono); font-size: 0.82em; white-space: pre; }
+  .intro { max-width: 1300px; margin: 0 0 14px; }
+
+  /* Buttons, the status line and the feedback */
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 5px 20px; border: 2px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff; font: inherit; font-size: 19px; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--plum); }
+  .btn:hover { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .btn:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  /* The status line and the feedback take the width of their area and wrap in it, but never make it wider */
+  .status, .feedback { width: 0; min-width: 100%; }
+  .status { min-height: 0; margin: 6px 0 0; color: var(--no); font-size: 18px; }
+  .status:empty { display: none; }
+  .feedback { margin-top: 8px; padding: 7px 12px; border-radius: 8px; font-size: 18px; line-height: 1.28; }
+  .feedback.right { background: var(--ok-bg); }
+  .feedback.wrong { background: var(--no-bg); }
+  .feedback p { margin: 3px 0; }
+  .feedback ul { margin: 3px 0; padding-left: 1.2em; }
+  .feedback li { margin: 2px 0; }
+  .verdict { font-weight: bold; }
+  .right .verdict { color: var(--ok); }
+  .wrong .verdict { color: var(--no); }
+  .right .verdict::before { content: "✓ "; }
+  .wrong .verdict::before { content: "✗ "; }
+
+  /* Chips that are dragged into slots */
+  .bank { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 10px; min-height: 62px; padding: 10px; border: 2px dashed var(--rose-line); border-radius: 12px; background: #FCFAFB; }
+  .bank:not(:has(.chip))::before { content: "All placed. Drag a chip back here to take it out again."; color: var(--muted); font-size: 16px; }
+  .bank.over { border-color: var(--berry); }
+  .chip { display: inline-flex; align-items: center; min-height: 38px; margin: 0; padding: 3px 16px; border: 2px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry); font: inherit; line-height: 1.2; white-space: pre; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .chip:hover { background: var(--rose); }
+  .chip:focus-visible, .slot:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .chip.selected { background: var(--berry); color: #fff; }
+  .chip.lifted { opacity: 0.35; }
+  .chip.ghost { position: fixed; z-index: 10; pointer-events: none; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .chip.schedule { font-family: var(--mono); font-size: 19px; font-weight: bold; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 215px; min-height: 46px; padding: 2px; border: 2px dashed var(--line); border-radius: 999px; background: #fff; vertical-align: middle; cursor: pointer; }
+  .slot:empty::before { content: "Drop here"; color: #8F969C; font-size: 15px; }
+  .slot.filled { border-color: transparent; background: none; }
+  .slot.over { border-color: var(--berry); background: var(--rose); }
+  .slot.ok .chip { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .slot.bad .chip { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+
+  /* The descriptions, two columns with a slot in front of each */
+  .defs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; margin: 18px 0 0; }
+  .def { display: flex; align-items: center; gap: 16px; margin: 0; font-size: 22px; line-height: 1.25; }
+  .def .slot { flex: none; }
+  .area-side { max-width: 1000px; margin-top: 20px; }
+
+  /* Opened on its own: links to the exercises */
+  .pages { margin: 18px 0 0; padding-top: 8px; border-top: 1px solid var(--rose-line); color: var(--muted); font-size: 15px; }
+  .pages a { margin-right: 12px; color: var(--berry); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+
+  // The buttons, the status line and the feedback of one exercise
+  function controls(box, { check, answer, reset }) {
+    box.innerHTML = `
+      <div class="buttons">
+        <button type="button" class="btn" data-act="check">Check</button>
+        <button type="button" class="btn light" data-act="answer">Show answer</button>
+        <button type="button" class="btn light" data-act="reset">Start again</button>
+      </div>
+      <p class="status" role="status"></p>
+      <div class="feedback" aria-live="polite" hidden></div>`;
+    const status = $(".status", box), fb = $(".feedback", box);
+    box.addEventListener("click", e => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act) ({ check, answer, reset })[act]();
+    });
+    return {
+      status: msg => { status.textContent = msg; },
+      hide: () => { fb.hidden = true; status.textContent = ""; },
+      // notes: a list of remarks; explain: HTML shown when everything is right
+      show(ok, verdict, notes = [], explain = "") {
+        status.textContent = "";
+        fb.className = `feedback ${ok ? "right" : "wrong"}`;
+        fb.innerHTML = `<p class="verdict">${verdict}</p>` +
+          (notes.length ? `<ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul>` : "") + (ok ? explain : "");
+        fb.hidden = false;
+      },
+    };
+  }
+  const wireControls = (box, api) => controls(box, { check: () => api().check(), answer: () => api().answer(), reset: () => api().reset() });
+
+  // Chips that are dragged (or clicked, then their place clicked) from the bank into slots. A chip dropped on a
+  // full slot swaps with the chip there; a chip dragged out of its slot goes back to the bank. changed() is called
+  // after every move.
+  function placer(root, changed) {
+    const bank = $(".bank", root);
+    const chips = $$(".chip", root);
+    const slots = $$(".slot", root);
+    chips.forEach((c, k) => {
+      c.dataset.k = k;
+      c.tabIndex = 0;
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-pressed", "false");
+    });
+    slots.forEach(s => { s.tabIndex = 0; s.setAttribute("role", "button"); });
+    let selected = null, drag = null, dragEnd = -Infinity;
+    const slotOf = chip => chip.parentElement.closest(".slot");
+    function select(chip) {
+      selected = chip;
+      chips.forEach(c => {
+        c.classList.toggle("selected", c === chip);
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+    }
+    // back into the bank, in its first order
+    const toBank = chip => bank.insertBefore(chip, $$(".chip", bank).find(c => Number(c.dataset.k) > Number(chip.dataset.k)) ?? null);
+    const refresh = () => slots.forEach(s => s.classList.toggle("filled", !!$(".chip", s)));
+    function place(chip, target) {
+      const from = slotOf(chip);
+      if (target === bank) {
+        if (from) toBank(chip);
+      } else if (target !== from) {
+        const old = $(".chip", target);
+        if (old) (from ? from.append(old) : toBank(old));
+        target.append(chip);
+      }
+      select(null);
+      refresh();
+      changed();
+    }
+    function activate(el) {
+      const chip = el.closest(".chip"), slot = el.closest(".slot");
+      if (chip) {
+        if (selected && selected !== chip && slotOf(chip)) return place(selected, slotOf(chip));
+        return select(selected === chip ? null : chip);
+      }
+      if (slot && selected) return place(selected, slot);
+      if (el.closest(".bank") && selected && slotOf(selected)) return place(selected, bank);
+    }
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return; // the click that ends a drag
+      if (e.target.closest(".chip, .slot, .bank")) activate(e.target);
+      else if (!e.target.closest("button")) select(null);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return select(null);
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".chip, .slot")) {
+        e.preventDefault();
+        activate(e.target);
+      }
+    });
+    // Drag and drop with a mouse, a finger or a pen (only onto this root's slots and bank)
+    const targetAt = (x, y) => {
+      const t = document.elementFromPoint(x, y)?.closest(".slot, .bank");
+      return t && root.contains(t) ? t : null;
+    };
+    root.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      try { chip.setPointerCapture(e.pointerId); } catch { /* not an active pointer: the drag works without */ }
+      drag = { chip, id: e.pointerId, x: e.clientX, y: e.clientY, over: null };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        select(null);
+        drag.ghost = drag.chip.cloneNode(true);
+        drag.ghost.classList.add("ghost");
+        drag.ghost.style.width = `${drag.chip.getBoundingClientRect().width}px`;
+        document.body.append(drag.ghost);
+        drag.chip.classList.add("lifted");
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const over = targetAt(e.clientX, e.clientY);
+      if (over !== drag.over) {
+        drag.over?.classList.remove("over");
+        over?.classList.add("over");
+        drag.over = over;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { chip, ghost, over } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event picks the chip up
+      ghost.remove();
+      chip.classList.remove("lifted");
+      over?.classList.remove("over");
+      dragEnd = performance.now();
+      if (cancelled) return;
+      if (over) place(chip, over);
+      else if (slotOf(chip)) place(chip, bank); // dragged out of its slot: back to the bank
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+    return {
+      chipIn: slot => $(".chip", slot),
+      putAll(pairs) { // [[chip, slot], ...]: the answer
+        chips.forEach(toBank);
+        pairs.forEach(([chip, slot]) => slot.append(chip));
+        select(null);
+        refresh();
+      },
+      reset() { chips.forEach(toBank); select(null); refresh(); },
+    };
+  }
+
+  // ---------- schedules: drag each cron schedule onto when it runs ----------
+  function schedules(root) {
+    // the schedules in the order of the bank, and when each runs (the remark when it is put in a wrong place)
+    const RUNS = {
+      "0 8-16 * * *": "runs every hour from 08:00 to 16:00: the dash gives a range of hours",
+      "45 7 * * 1,5": "runs at 07:45 on Mondays and Fridays only: the comma lists two days of the week",
+      "*/20 * * * *": "runs every 20 minutes: <code>*/20</code> in the minute field is 0, 20 and 40",
+      "45 7 1-5 * *": "runs at 07:45 on the 1st to the 5th of each month: <code>1-5</code> is in the third field, the day of month",
+      "0 8,16 * * *": "runs at 08:00 and at 16:00 only: the comma lists two hours",
+      "20 * * * *": "runs once an hour, at 20 minutes past: the minute is 20, and every other field is <code>*</code>",
+      "45 7 * * 1-5": "runs at 07:45 from Monday to Friday: <code>1-5</code> in the last field is a range of days of the week",
+    };
+    const DEFS = [
+      ["45 7 * * 1-5", "At 07:45, Monday to Friday"],
+      ["*/20 * * * *", "Every 20 minutes: at 0, 20 and 40 minutes past each hour"],
+      ["0 8-16 * * *", "Every hour, on the hour, from 08:00 to 16:00"],
+      ["45 7 * * 1,5", "At 07:45 on Mondays and Fridays"],
+      ["20 * * * *", "Once an hour, at 20 minutes past"],
+      ["0 8,16 * * *", "At 08:00 and at 16:00, every day"],
+    ];
+    root.innerHTML = `
+      <p class="intro">Drag each schedule onto when it runs. One schedule is left over. You can also click a schedule, and then its place.</p>
+      <div class="bank">${Object.keys(RUNS).map(s => `<span class="chip schedule" data-id="${esc(s)}">${esc(s)}</span>`).join("")}</div>
+      <div class="defs">${DEFS.map(([answer, d]) => `
+        <p class="def"><span class="slot" data-answer="${esc(answer)}" aria-label="Schedule for: ${esc(d)}"></span><span>${d}</span></p>`).join("")}
+      </div>
+      <div class="area-side"></div>`;
+    const slots = $$(".slot", root);
+    const unmark = () => { slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      slots.forEach(s => {
+        const id = drag.chipIn(s)?.dataset.id;
+        if (!id) return;
+        const ok = id === s.dataset.answer;
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<code>${esc(id)}</code> ${RUNS[id]}.`);
+      });
+      const all = right === slots.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${slots.length} right`) :
+        `${right} of ${slots.length} right. Move the red ones and check again, or show the answer.`, notes,
+        "<p><code>45 7 1-5 * *</code> is left over: <code>1-5</code> is in the third field, the day of month. So it runs at 07:45 on the 1st to the 5th of each month, whatever the day of the week.</p>");
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const empty = slots.filter(s => !drag.chipIn(s)).length;
+        if (empty) return ui.status(`Drag a schedule onto every description first (${empty} left).`);
+        grade(false);
+      },
+      answer() {
+        drag.putAll(slots.map(s => [$$(".chip", root).find(c => c.dataset.id === s.dataset.answer), s]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- Which exercise ----------
+  const EXERCISES = { schedules };
+  const embedded = window.parent !== window;
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const name = EXERCISES[window.name] ? window.name : EXERCISES[fromHash] ? fromHash : "schedules";
+  const app = $("#app");
+  EXERCISES[name](app);
+
+  if (embedded) {
+    // In a reveal.js slide: pass the navigation keys on to the deck, so the arrow keys still move between slides
+    // after a click in here
+    const NEXT = ["ArrowRight", "ArrowDown", "PageDown"], PREV = ["ArrowLeft", "ArrowUp", "PageUp"];
+    window.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.target.closest?.("input, select, textarea")) return;
+      const method = NEXT.includes(e.key) ? "next" : PREV.includes(e.key) ? "prev" : null;
+      if (!method) return;
+      e.preventDefault();
+      window.parent.postMessage(JSON.stringify({ method, args: [] }), "*");
+    });
+  } else {
+    app.insertAdjacentHTML("beforeend", `<p class="pages">Exercises: ${Object.keys(EXERCISES).map(n => `<a href="#${n}">${n}</a>`).join("")}</p>`);
+    window.addEventListener("hashchange", () => location.reload());
+  }
+})();
+</script>
+</body>
+</html>

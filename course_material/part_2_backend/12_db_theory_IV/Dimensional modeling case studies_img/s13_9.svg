@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 428" width="224" height="428" font-family="Calibri, Carlito, 'Segoe UI', Arial, sans-serif">
+<!-- Redrawn in the style of the figure in The Data Warehouse Toolkit (Kimball and Ross), for the DVBI deck "Dimensional modeling case studies". -->
+<defs><linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#D3D3D3"/></linearGradient></defs>
+<g transform="translate(2 2)">
+<rect x="0" y="0" width="220" height="424" fill="#fff" stroke="#262626" stroke-width="1.6"/>
+<rect x="0" y="0" width="220" height="29" fill="url(#bar)" stroke="#262626" stroke-width="1.6"/>
+<rect x="0.8" y="98" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="121" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="144" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="167" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="190" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="282" width="218.4" height="23" fill="#F2DCE7"/>
+<rect x="0.8" y="305" width="218.4" height="23" fill="#F2DCE7"/>
+<text x="110" y="20.6" font-size="18" font-weight="bold" text-anchor="middle" textLength="142.7" lengthAdjust="spacingAndGlyphs" fill="#111">Product Dimension</text>
+<text x="8" y="46.6" font-size="18" textLength="121.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Key (PK)</text>
+<text x="8" y="69.6" font-size="18" textLength="192.4" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">SKU Number (Natural Key)</text>
+<text x="8" y="92.6" font-size="18" textLength="144.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Product Description</text>
+<text x="8" y="115.6" font-size="18" textLength="130.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Brand Description</text>
+<text x="8" y="138.6" font-size="18" textLength="152.7" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Category Description</text>
+<text x="8" y="161.6" font-size="18" textLength="153.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Number</text>
+<text x="8" y="184.6" font-size="18" textLength="176.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Department Description</text>
+<text x="8" y="207.6" font-size="18" textLength="185" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Package Type Description</text>
+<text x="8" y="230.6" font-size="18" textLength="84.8" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Fat Content</text>
+<text x="8" y="253.6" font-size="18" textLength="52.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Weight</text>
+<text x="8" y="276.6" font-size="18" textLength="175.1" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Weight Unit of Measure</text>
+<text x="8" y="299.6" font-size="18" textLength="181.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Storage Type Description</text>
+<text x="8" y="322.6" font-size="18" textLength="192.2" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Life Type Description</text>
+<text x="8" y="345.6" font-size="18" textLength="85.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Width</text>
+<text x="8" y="368.6" font-size="18" textLength="88.5" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Height</text>
+<text x="8" y="391.6" font-size="18" textLength="85.3" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">Shelf Depth</text>
+<text x="8" y="414.6" font-size="18" textLength="13.6" lengthAdjust="spacingAndGlyphs" fill="#1A1A1A">...</text>
+</g>
+</svg>

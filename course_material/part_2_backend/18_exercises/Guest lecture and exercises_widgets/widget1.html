@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker, Compose, networks, .env files, Git, a star schema and a join: exercises</title>
+<!-- The exercises of lecture 17 ("Guest lecture and exercises.qmd"), after the guest lecture: 45 minutes on the Docker and
+     data integration lectures, then a star schema and a query on it. Each slide shows this page in an iframe, and the
+     iframe's name says which exercise to show:
+       terms      drag Docker terms onto what they are (nine terms, eight descriptions: one is left over)
+       dockerfile fill in the blanks of python/Dockerfile and of the commands that build python:1.1.0
+       cache      after two different changes, which build steps are CACHED and which run again (dropdowns)
+       compose    fill in the blanks of a new service dash_test: the same image as dash, port 8051 on the droplet. A box
+                  under the file recalls volume versus bind mount (Docker II), and that the test app has no volume (the
+                  user's request, 2026-12-01)
+       mistakes   click the four wrong lines in the course's compose.yaml (added on 2026-11-30, the user's request)
+       compose and mistakes show the project folder as the decks do (the folder-tree cards of the theme, the user's
+       request, 2026-12-01): mistakes shows the part that compose.yaml points to
+       hosts      the host and the port for five connections: on the droplet, and from the laptop (dropdowns)
+       env        a new key in .env: tick the commands after which etl.py in the python container gets it
+       errors     drag the cause onto each of six real error messages (one cause is left over)
+       gitignore  drag the files of /root/dvbi into "Commit to Git" or "Ignore"
+       conflict   a refused push: drag five steps into an order that gets both commits onto GitHub (one is not needed).
+                  A box recalls the five Git commands of the steps, one sentence each in the words of the Git lecture,
+                  with the button in Positron that the students used for it; in alphabetical order, so that it does
+                  not give the order away (the user's request, 2026-12-01)
+       star       a table of four insurance claims and a given star schema for it: drag the keys of the dimensions into
+                  the fact table, and choose the missing values of the dimensions (added on 2026-11-30, the user's
+                  request: practice for Question 2 of the ordinary exam, with other data than NordShop's orders; the
+                  exercise does not name the type of the fact table, it only says that the star schema is one way to
+                  structure the table). The keys of dim_claim_type may be given to the claim types in any order: the
+                  check only asks that each type has one row and that the fact table points to the right one.
+       casewhen   the star schema's fact_claim and dim_date, a query with seven blanks (an inner join and case when),
+                  and its result: fill in the blanks from the tables and the result (added on 2026-11-30, the user's
+                  request: practice for 2.3 b of the ordinary exam, a status with case when on an inner join with the
+                  date dimension). The texts in quotes are checked with their case, as SQL copies them as they are.
+     Opened on its own, the page shows the exercise named after # in the address (exercises.html#cache).
+     Everything is checked in the browser, so the page works without a server or internet, also when the deck is
+     packed into one file (make-single-file.ps1 turns the iframes into data: addresses; the name stays).
+     Every result, error message and claim in the exercises and the feedback was run on 2026-11-30 on the WSL stand-in
+     of a droplet (Ubuntu 24.04, Docker 29.9.3, Compose v5.7.1, git 2.43.0, uv 0.13.7) with the course's
+     /root/dvbi: compose.yaml as at the end of the data integration lectures, python:1.1.0, dash:1.1.0, postgres.
+       - cache: python:1.1.0's Dockerfile built, then (A) uv add plotly + uv export + build: CACHED apt-get, COPY and
+         uv pip run (8.1 s); (B) curl added to the apt-get line: all three steps run (35.3 s). A comment added at the
+         top of the Dockerfile left every step CACHED.
+       - compose: dash_test with "8051:8050" answered 200 on the droplet's port 8051 while dash kept running; only
+         dash_test was created. The wrong answers gave the messages quoted in the hints ("8050:8050": port is already
+         allocated; "8051:8051": Connection reset by peer; dash_test without ./: undefined volume; a second
+         environment key: mapping key already defined; bridge: undefined network; dash:1.0.0 and dash: pull access
+         denied; python:1.1.0: ModuleNotFoundError). ./dash_test/ and /root/dvbi/dash_test work as well.
+       - mistakes: the file of the end of lecture 16, each mistake alone, with lecture 16's dash image (with
+         dash-bootstrap-components) and app.py. env_file ./.env in dash: "Started", then Exited (1), and
+         docker compose logs dash ends with KeyError: 'POSTGRES_USER'. "5432:5433": Python on the droplet (host localhost) gets "server closed the
+         connection unexpectedly", the python container still reads the database. shared_volumes: instead of
+         volumes: (on 2026-12-01 it replaced the mistake external: true not indented under dvbi_network, the user's
+         request; tested that day in WSL with Compose v5.7.0, docker compose up -d --dry-run): "validating
+         /root/dvbi/compose.yaml: additional properties 'shared_volumes' not allowed" (the path there was the test's),
+         and the same file with volumes: validates.
+         HOST: localhost (on 2026-12-01 it replaced the mistake command: python app.py, the user's request; tested that
+         day in WSL with a throwaway Compose service named dash from dash:1.1.0, Dash 4.5.0, which passes HOST to the
+         server): the container stays Up, a request from outside to the published port cannot connect (curl from
+         Windows: Could not connect to server), another container on the network gets Connection refused at dash:8050.
+         127.0.0.1 behaves the same. The user also suggested HOST: dash, but that works: inside the container dash
+         resolves to the container's own address on the network, where the published port and the other containers
+         connect (200 from outside and from another container; only localhost:8050 inside the dash container is
+         refused). The command line stays, right as in lecture 16: without it the container runs the image's CMD, uv,
+         which prints its help and exits (Exited (2)).
+       - hosts: from the python container dash_test:8050 -> 200, dash_test:8051 and localhost:8050 -> Connection
+         refused; the droplet's localhost:5432 reaches the database, the name postgres does not resolve there
+         ([Errno -3] also through systemd-resolved, as on a droplet). The droplet's own IP address would also reach
+         the published ports from the droplet and from the containers, so the laptop rows ask for the port only.
+       - env: docker restart python, docker compose restart python and a new docker exec kept the old key;
+         docker compose up -d (in /root/dvbi, and also in /root/dvbi/python, as Compose looks in the parent folders)
+         and down + up -d gave the new key; in /root: "no configuration file provided: not found".
+       - errors: the six messages as printed (the long container id in the first is shortened; "…" marks the lines
+         left out). The KeyError is etl.py's own, with docker exec, after the python service was created without
+         ./.env. The Connection refused of host="localhost" in the python container, and the failed name postgres on
+         the droplet, come from etl.py's load code alone (the engine and a query), as the key on the stand-in is a
+         placeholder and etl.py itself stops earlier at the API's answer: the error lines are those of the load.
+       - gitignore: git check-ignore -v with the course's .gitignore (.env, __pycache__/, .venv, *.log).
+       - conflict: a bare repository played GitHub (its path in the push message is replaced by GitHub's address).
+         git add before the edit committed the markers, and Python then stops with a SyntaxError; git commit before
+         git add: "Committing is not possible because you have unmerged files".
+       - star: the star schema with the answer's rows, primary and foreign keys, built in PostgreSQL 12 (a throwaway
+         server): the foreign keys accept the rows, to_char gives Monday to Thursday for 23-26 November 2026, and
+         inner joins with dim_date in its four roles give back the four claims of the first table, with an empty date
+         for each step that has not happened.
+       - casewhen: the query, and every wrong answer that a remark describes, run on the same tables in PostgreSQL 12:
+         joins on approved_date_key, inspected_date_key and reported_date_key give the dates in the remarks, on
+         claim_type_key no rows; d.day_name gives Thursday and Not yet; the errors quoted (column d.paid_date_key does
+         not exist, column f.full_date / f.date_key does not exist, operator does not exist: integer = date); with
+         NULL instead of -1 in paid_date_key, the inner join keeps only claim 501.
+     Built on the exercises of SQL in practice III and IV (widgets/exercises.html there): the same look, blanks,
+     dropdowns, tick boxes and chips (drag with a mouse or a finger, or click a chip and then the place where it goes). -->
+<style>
+  :root {
+    --plum: #4D1434;
+    --berry: #903163;
+    --slate: #969FA7;
+    --ink: #3D3D3D;
+    --rose: #F3EDF0;
+    --rose-line: #E4D6DD;
+    --line: #B9C0C6;
+    --muted: #6B737A;
+    --ok: #2E7D4F;
+    --ok-bg: #E5F2EA;
+    --no: #C0392B;
+    --no-bg: #FBEAE8;
+    --term: #1E1E1E;
+    --mono: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --dbeaver: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --cs: 17px; /* code */
+    --gs: 15px; /* text in the tables as DBeaver shows them */
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    padding: 2px 4px 10px;
+    color: var(--ink);
+    font-family: "Gill Sans MT", "Gill Sans", "Gill Sans Nova", Calibri, sans-serif;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  code { padding: 0 0.2em; border-radius: 3px; background: var(--rose); color: var(--plum); font-family: var(--mono); font-size: 0.82em; white-space: nowrap; }
+  .intro { max-width: 1440px; margin: 0 0 12px; }
+  .intro p { margin: 0; }
+  .intro p + p { margin-top: 6px; }
+  /* an intro with a list: the square berry bullets of the slides */
+  .intro ul { margin: 2px 0 4px; padding-left: 1.3em; list-style: square; }
+  .intro li { margin: 1px 0; }
+  .intro li::marker { color: var(--berry); }
+  .note { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+  .label { margin: 0 0 4px; color: var(--plum); font-size: 17px; }
+
+  /* Files as on the slides: a light block, highlighted as Quarto does it */
+  pre.code { margin: 0; padding: 9px 16px; border: 1px solid var(--rose-line); border-radius: 4px; background: var(--rose); color: var(--ink); font-family: var(--mono); font-size: var(--cs); line-height: 1.42; white-space: pre; overflow-x: auto; }
+  pre.code code { padding: 0; background: none; color: inherit; font-size: 1em; white-space: pre; }
+  pre.code .line { display: block; min-height: 1.42em; }
+  .kw { color: #003b4f; font-weight: bold; }
+  .fu { color: #4758ab; }
+  .at { color: #657422; }
+  .st, .ch { color: #20794d; }
+  .dt, .fl, .dv { color: #ad0000; }
+  .co, .op { color: #5e5e5e; }
+  /* Output as in Positron's terminal: a dark block */
+  pre.term { margin: 0; padding: 7px 12px; border-radius: 4px; background: var(--term); color: #F0F0F0; font-family: var(--mono); font-size: 13px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre.term .prompt { color: #9CDCFE; }
+
+  /* Blanks to type in */
+  input.blank { width: calc(var(--w, 8) * 1ch + 14px); margin: 0 2px; padding: 0 6px; border: 0; border-bottom: 2px solid var(--berry); border-radius: 4px 4px 0 0; background: #fff; color: var(--plum); font: inherit; font-weight: bold; line-height: 1.25; }
+  input.blank:focus { outline: 2px solid rgba(144, 49, 99, 0.45); outline-offset: 1px; }
+  input.blank.ok { border-bottom-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  input.blank.bad { border-bottom-color: var(--no); background: var(--no-bg); color: var(--no); }
+  .missing { box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.45); }
+
+  /* Dropdowns */
+  select.pick { max-width: 100%; padding: 2px 4px; border: 1px dashed var(--berry); border-radius: 4px; background: #fff; color: #000; font: inherit; font-size: 17px; cursor: pointer; }
+  select.pick.ok { border: 1px solid var(--ok); background: var(--ok-bg); }
+  select.pick.bad { border: 1px solid var(--no); background: var(--no-bg); }
+
+  /* A table of questions: a grey header row, a line under each row */
+  table.qt { border-collapse: collapse; font-size: 18px; line-height: 1.25; }
+  .qt th { padding: 6px 10px; background: #F4F1F3; color: var(--plum); font-weight: normal; text-align: left; vertical-align: bottom; border-bottom: 2px solid var(--rose-line); }
+  .qt td { padding: 7px 10px; border-bottom: 1px solid var(--rose-line); vertical-align: middle; }
+  .qt-title { margin: 0 0 4px; color: var(--plum); font-size: 18px; font-weight: bold; }
+
+  /* Buttons, the status line and the feedback */
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { padding: 4px 18px; border: 2px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff; font: inherit; font-size: 18px; cursor: pointer; }
+  .btn.light { background: #fff; color: var(--plum); }
+  .btn:hover { background: var(--berry); border-color: var(--berry); color: #fff; }
+  .btn:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  /* The status line and the feedback take the width of their area and wrap in it, but never make it wider */
+  .status, .feedback { width: 0; min-width: 100%; }
+  .status { min-height: 0; margin: 6px 0 0; color: var(--no); font-size: 17px; }
+  .status:empty { display: none; }
+  .feedback { margin-top: 8px; padding: 7px 12px; border-radius: 8px; font-size: 16px; line-height: 1.28; }
+  .feedback.right { background: var(--ok-bg); }
+  .feedback.wrong { background: var(--no-bg); }
+  .feedback p { margin: 3px 0; }
+  .feedback ul { margin: 3px 0; padding-left: 1.2em; }
+  .feedback li { margin: 2px 0; }
+  .feedback pre.term { margin: 4px 0 6px; font-size: 12px; }
+  .l-cache .feedback pre.term { padding: 4px 10px; font-size: 11.5px; line-height: 1.25; }
+  .l-cache .qt td { padding-top: 5px; padding-bottom: 5px; }
+  .l-cache .intro { margin-bottom: 8px; }
+  .l-cache .side > * + * { margin-top: 10px; }
+  .verdict { font-weight: bold; }
+  .right .verdict { color: var(--ok); }
+  .wrong .verdict { color: var(--no); }
+  .right .verdict::before { content: "✓ "; }
+  .wrong .verdict::before { content: "✗ "; }
+
+  /* Tick boxes on commands */
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+  .choice { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 8px; border: 2px solid var(--rose-line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .choice:hover { border-color: var(--berry); }
+  .choice:has(input:checked) { border-color: var(--berry); box-shadow: 0 0 0 1px var(--berry); }
+  .choice:has(input:focus-visible) { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .choice-head { display: flex; align-items: center; gap: 8px; color: var(--plum); font-size: 17px; }
+  .choice-head input { width: 19px; height: 19px; margin: 0; accent-color: var(--berry); cursor: pointer; }
+  .choice pre.code { --cs: 15px; padding: 5px 10px; line-height: 1.35; overflow: hidden; }
+  .choice pre.code .line { min-height: 1.35em; }
+  .choice .why { font-size: 15px; line-height: 1.25; }
+  .choices .choice.ok { border-color: var(--ok); box-shadow: none; background: var(--ok-bg); }
+  .choice.ok .why { color: var(--ok); }
+  .choices .choice.bad { border-color: var(--no); box-shadow: none; background: var(--no-bg); }
+  .choice.bad .why, .choice.no .why { color: var(--no); }
+  .choice.no { border-style: dashed; }
+
+  /* Chips that are dragged into slots */
+  .bank { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px; min-height: 56px; padding: 9px; border: 2px dashed var(--rose-line); border-radius: 12px; background: #FCFAFB; }
+  .bank:not(:has(.chip))::before { content: "All placed. Drag a chip back here to take it out again."; color: var(--muted); font-size: 15px; }
+  .bank.over { border-color: var(--berry); }
+  .chip { display: inline-flex; align-items: center; min-height: 34px; margin: 0; padding: 3px 14px; border: 2px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry); font: inherit; font-size: 17px; line-height: 1.2; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .chip:hover { background: var(--rose); }
+  .chip:focus-visible, .slot:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 2px; }
+  .chip.selected { background: var(--berry); color: #fff; }
+  .chip.lifted { opacity: 0.35; }
+  .chip.ghost { position: fixed; z-index: 10; pointer-events: none; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .chip.term { font-family: var(--mono); font-size: 16px; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 210px; min-height: 42px; padding: 2px; border: 2px dashed var(--line); border-radius: 999px; background: #fff; vertical-align: middle; cursor: pointer; }
+  .slot:empty::before { content: "Drop here"; color: #8F969C; font-size: 14px; }
+  .slot.filled { border-color: transparent; background: none; }
+  .slot.over { border-color: var(--berry); background: var(--rose); }
+  .slot.ok .chip { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .slot.bad .chip { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+
+  /* terms: two columns of descriptions with a slot in front of each */
+  .defs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; margin: 14px 0 0; }
+  .def { display: flex; align-items: center; gap: 14px; margin: 0; font-size: 18px; line-height: 1.22; }
+  .def .slot { flex: none; }
+  .l-terms .area-side { max-width: 1000px; margin-top: 14px; }
+
+  /* Two columns: the file (or the tables) and the side with more code, the buttons and the feedback */
+  .two { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 30px; align-items: start; }
+  .side > * + * { margin-top: 12px; }
+
+  /* Folders and files as a tree in a card, as on the slides: the folder-tree of theme/dvbi-theme.scss (the same icons,
+     tree lines, tag, notes and frame), at the size of the page. The markup is the deck's: a card with the path and a
+     tag, then a nested list of .ft-dir and .ft-file, each with an optional .ft-note; .ft-hl frames the file the
+     exercise is about */
+  .folder-tree { color: var(--ink); font-size: 18px; line-height: 1.3; }
+  .ft-card { padding: 11px 20px 12px; border: 2px solid var(--plum); border-radius: 12px; background: #fff; }
+  .ft-card > p { margin: 0 0 4px; }
+  .folder-tree ul { margin: 0 0 0 11px; padding: 0; list-style: none; }
+  /* tree lines: a vertical line down the list and a short line to each item */
+  .folder-tree li { position: relative; margin: 0; padding: 4px 0 4px 28px; white-space: nowrap; }
+  .folder-tree li::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; border-left: 2px solid var(--slate); }
+  .folder-tree li:last-child::before { bottom: auto; height: calc(4px + 0.65em); }
+  .folder-tree li::after { content: ""; position: absolute; top: calc(4px + 0.65em); left: 0; width: 20px; border-top: 2px solid var(--slate); }
+  .folder-tree :is(.ft-dir, .ft-file) { font-family: var(--mono); font-size: 0.92em; white-space: nowrap; }
+  .folder-tree :is(.ft-dir, .ft-file)::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.2em; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  .folder-tree .ft-dir { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); color: var(--plum); font-weight: bold; }
+  .folder-tree .ft-dir::before { background: var(--berry); }
+  .folder-tree .ft-file { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5h9l5 5V21.5H5zM14 2.5v5h5' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .folder-tree .ft-file::before { background: var(--slate); }
+  .folder-tree .ft-note { margin-left: 0.4em; color: #6B6B6B; font-size: 0.85em; }
+  .folder-tree .ft-tag { margin-left: 0.5em; padding: 2px 10px; border-radius: 999px; background: var(--plum); color: #fff; font-size: 0.75em; vertical-align: 0.1em; }
+  .folder-tree .ft-hl { padding: 1px 8px 2px 4px; border: 2px solid var(--berry); border-radius: 6px; background: var(--rose); color: var(--plum); font-weight: bold; }
+
+  /* compose: the service (with its label above it), the project folder next to it, the box on volumes and bind mounts
+     under both, and the buttons and the feedback on the right */
+  .l-tree { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 0 26px; align-items: start; }
+  .l-tree > .label { grid-column: 1; grid-row: 1; }
+  .l-tree > pre.code { grid-column: 1; grid-row: 2; }
+  .l-tree > .folder-tree { grid-column: 2; grid-row: 2; }
+  .l-tree > .rule { grid-column: 1 / span 2; grid-row: 3; width: 0; min-width: 100%; margin-top: 12px; }
+  .l-tree > .area-side { grid-column: 3; grid-row: 2 / span 2; }
+  /* A box that recalls a rule of the lectures */
+  .rule { padding: 8px 14px 9px; border: 2px solid var(--rose-line); border-radius: 10px; background: #FCFAFB; font-size: 17px; line-height: 1.3; }
+  .rule p { margin: 0; }
+  .rule p + p, .rule ul + p { margin-top: 5px; }
+  .rule-title { color: var(--plum); font-weight: bold; }
+  .rule ul { margin: 3px 0 0; padding-left: 1.3em; list-style: square; }
+  .rule li { margin: 2px 0; }
+  .rule li::marker { color: var(--berry); }
+  /* conflict: the Git commands of the steps, one sentence each, with their button in Positron (the Git lecture) */
+  .git-cmds { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 4px 0 0; }
+  .git-cmds dt, .git-cmds dd { margin: 0; }
+  .rule .pos { color: var(--muted); font-size: 15px; white-space: nowrap; }
+
+  /* errors: messages in a grid, each with a slot for its cause */
+  /* the buttons and the verdict on the row of the intro, so the messages keep their room */
+  .err-top { display: grid; grid-template-columns: 540px minmax(0, 1fr); gap: 0 24px; align-items: start; margin-bottom: 8px; }
+  .err-top .intro { margin: 2px 0 0; }
+  .err-top .area-side { display: flex; gap: 8px 16px; align-items: flex-start; }
+  .err-top .buttons { flex: none; flex-wrap: nowrap; }
+  .err-top .status, .err-top .feedback { flex: 1; width: auto; min-width: 0; margin: 0; }
+  .err-top .status { margin-top: 6px; }
+  .err-top .feedback { padding: 4px 10px; font-size: 15px; }
+  .err-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-top: 8px; }
+  .err { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px; border: 2px solid var(--rose-line); border-radius: 8px; }
+  .err-cmd { margin: 0; color: var(--plum); font-size: 14px; line-height: 1.22; }
+  .err-cmd code { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .err pre.term { padding: 5px 10px; font-size: 12px; line-height: 1.28; }
+  .err .slot { display: flex; width: 100%; min-height: 36px; border-radius: 10px; }
+  .err .slot .chip { width: 100%; min-height: 30px; border-radius: 10px; }
+  .err .why { margin: 0; font-size: 13px; line-height: 1.2; }
+  .err.ok { border-color: var(--ok); }
+  .err.bad { border-color: var(--no); }
+  .err.ok .why { color: var(--ok); }
+  .err.bad .why { color: var(--no); }
+  .chip.cause { min-height: 30px; padding: 2px 12px; font-size: 16px; border-radius: 10px; }
+  .l-errors .bank { gap: 6px 8px; min-height: 48px; padding: 7px; }
+
+  /* gitignore: two bins that take any number of chips */
+  .l-sort { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 400px; gap: 0 20px; align-items: start; }
+  .slot.bin { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 250px; padding: 10px; border-radius: 12px; }
+  .slot.bin:empty::before { content: "Drop files here"; }
+  .slot.bin.filled { border-color: var(--line); background: #fff; }
+  .slot.bin.over { border-color: var(--berry); background: var(--rose); }
+  .bin-head { margin: 0 0 4px; color: var(--plum); font-size: 18px; font-weight: bold; }
+  .bin-head small { color: var(--muted); font-size: 15px; font-weight: normal; }
+  .chip.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .chip.bad { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+
+  /* conflict: steps as cards in an order */
+  .chip.card { display: block; width: 100%; padding: 0; border-radius: 8px; background: var(--rose); color: var(--ink); }
+  .chip.card pre.code { --cs: 15px; padding: 6px 12px; border: 0; background: none; overflow: hidden; }
+  .chip.card .card-text { display: block; padding: 6px 12px; font-size: 16px; line-height: 1.3; }
+  .chip.card:hover { background: #EADDE4; }
+  .chip.card.selected { background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--berry); }
+  .slot.card-slot { display: block; width: 100%; min-height: 44px; border-radius: 8px; }
+  .slot.card-slot:empty { display: flex; }
+  .slot.card-slot:empty::before { content: "Drop a step here"; }
+  .slot.ok .chip.card { background: var(--ok-bg); color: var(--ink); }
+  .slot.bad .chip.card { background: var(--no-bg); color: var(--ink); }
+  .bank.cards { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+  .steps { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--plum); color: #fff; font-size: 16px; line-height: 28px; text-align: center; }
+  .l-order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 380px; gap: 0 24px; align-items: start; }
+
+  /* mistakes: the lines of compose.yaml can be clicked (marked), and Check colours them. The file in two columns, then
+     the part of the project folder that it points to, then the buttons and the feedback */
+  .l-mist { display: grid; grid-template-columns: max-content max-content max-content minmax(0, 1fr); gap: 0 18px; align-items: start; }
+  .l-mist pre.code { --cs: 14px; padding: 8px 14px; line-height: 1.3; }
+  .l-mist pre.code .line { min-height: 1.3em; }
+  .l-mist .pick { margin: 0 -10px; padding: 0 10px; cursor: pointer; }
+  .l-mist .pick:hover { background: rgba(144, 49, 99, 0.10); }
+  .l-mist .pick:focus-visible { outline: 2px solid rgba(144, 49, 99, 0.45); outline-offset: -1px; }
+  .l-mist .pick.on { background: rgba(144, 49, 99, 0.18); box-shadow: inset 3px 0 0 var(--berry); }
+  .l-mist .pick.ok { background: var(--ok-bg); box-shadow: inset 3px 0 0 var(--ok); }
+  .l-mist .pick.bad { background: var(--no-bg); box-shadow: inset 3px 0 0 var(--no); }
+  .l-mist .feedback li.found::marker { content: "✓ "; color: var(--ok); }
+  .l-mist .feedback li.fine::marker { content: "✗ "; color: var(--no); }
+
+  /* Tables as DBeaver shows them, as on the slides (from the exercises of SQL in practice IV): grey header with the
+     data-type icons, row numbers, every other row light blue */
+  .grid-title { margin: 0 0 4px; color: var(--plum); font-family: var(--mono); font-size: 16px; }
+  table.grid { border-collapse: separate; border-spacing: 0; background: #fff; color: #000; font-family: var(--dbeaver); font-size: var(--gs); line-height: 1.3; }
+  .grid :is(th, td) { padding: 0.12em 0.6em; border: 0 solid #F0F0F0; border-width: 0 1px 1px 0; text-align: left; vertical-align: middle; white-space: nowrap; }
+  .grid tr.cols th { padding-top: 0.22em; padding-bottom: 0.22em; border-color: #C9C9C9; border-top-width: 1px; background: #FBFBFB; font-weight: normal; }
+  .grid tbody tr:nth-child(odd) td { background: #EBF5FF; }
+  .grid tbody tr:last-child td { border-bottom-color: #C9C9C9; }
+  .grid :is(th, td):last-child { border-right-color: #C9C9C9; }
+  .grid :is(th, td):first-child { min-width: 1.7em; border-left: 1px solid #C9C9C9; border-right-color: #C9C9C9; background: #FBFBFB !important; color: #000; }
+  .grid th span::before { content: ""; display: inline-block; width: 1.3em; height: 1.3em; margin: 0 0.25em 0 -0.1em; background: #338ECC; vertical-align: -0.3em; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+  .grid th .t-num { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3C/svg%3E"); }
+  .grid th .t-str { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.93 9.68H3.04L2.19 12H1L3.96 4H5.05L8 12H6.76L5.93 9.68ZM3.47 8.53H5.53L4.51 5.59L3.47 8.53Z M15 10.87V12H10V10.83L13.5 5.14H10V4H15V5.03L11.5 10.86H15V10.87Z M10 7.51H8V8.57H10V7.51Z'/%3E%3C/svg%3E"); }
+  .grid th .t-date { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.5 4H7.5V8.32H8.5V4Z M7.65 7.65L3.15 12.15L3.85 12.85L8.35 8.35L7.65 7.65Z M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1Z'/%3E%3C/svg%3E"); }
+  .grid th .t-pk::before { width: 2.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath fill='%23338ECC' d='M2 4V11H3V12H0V11H1V5H0V4H2Z M4 12V11L6.6 8.44C7.27 7.8 7.91 6.8 7.91 6.37C7.91 5.49 7.36 5.01 6.49 5.01C5.62 5.01 5.03 5.97 5.03 7.01H3.99V6.97C3.99 6.22 4.2 5.21 4.63 4.73C5.06 4.25 5.74 4.01 6.49 4.01C7.24 4.01 7.98 4.22 8.39 4.64C8.8 5.06 8.99 5.62 8.99 6.33C8.99 7.04 8.32 8.15 7.6 8.82L5.37 11H8.98V12H3.98H4Z M10 10H11.1C11.15 11 11.67 10.97 12.51 10.97C12.93 10.97 13.26 10.85 13.51 10.6C13.76 10.35 13.89 10.02 13.89 9.6C13.89 8.46 13.4 7.88 12.42 7.88C12.31 7.88 12.07 7.89 11.71 7.99L11.29 7.37L14.01 4.99H10.43V4H14.99L15.01 5L13.02 6.97C14.35 7.16 15.01 8.02 15.01 9.54C15.01 10.21 14.77 10.79 14.29 11.28C13.81 11.77 13.23 12.01 12.56 12.01C11.84 12.01 11.01 12.06 10.56 11.54C10.14 11.05 10.01 10.75 10.01 10.01L10 10Z'/%3E%3Cpath fill='%23F48400' transform='translate(16 1.5) scale(0.62)' d='M4.5 6C5.88 6 7 7.12 7 8.5C7 9.88 5.88 11 4.5 11C3.12 11 2 9.88 2 8.5C2 7.12 3.12 6 4.5 6ZM4.5 5C2.57 5 1 6.57 1 8.5C1 10.43 2.57 12 4.5 12C6.43 12 8 10.43 8 8.5C8 6.57 6.43 5 4.5 5Z M15 8H7.5V9H15V8Z M13 9H12V11H13V9Z M11 9H10V11H11V9Z'/%3E%3C/svg%3E") center / contain no-repeat; -webkit-mask: none; mask: none; }
+  .grid .null { color: #A6A6A6; }
+  .grid select { max-width: 100%; padding: 1px 2px; border: 1px dashed var(--berry); border-radius: 3px; background: #fff; color: #000; font: inherit; cursor: pointer; }
+  .grid select.ok { border: 1px solid var(--ok); background: var(--ok-bg); }
+  .grid select.bad { border: 1px solid var(--no); background: var(--no-bg); }
+
+  /* star: the first table at the top, then the star schema: the dimensions above the fact table, with lines from
+     their keys to the foreign keys, and the buttons and the feedback on the right */
+  .star-top { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0 30px; align-items: start; margin-bottom: 16px; }
+  .star-top .intro { margin: 0; font-size: 19px; }
+  .star-top .intro p + p { margin-top: 8px; }
+  table.qt.flat { font-size: 16px; }
+  .qt.flat :is(th, td) { padding: 3px 10px; }
+  .qt.flat td:empty { background: #FAFAFA; }
+  /* a tall feedback makes the second row taller (1fr), so the fact table and the lines stay where they are */
+  .l-star { position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 58px 26px; align-items: start; }
+  .l-star .dims { grid-column: 1; grid-row: 1; display: flex; gap: 26px; align-items: flex-start; }
+  .l-star .fact { grid-column: 1; grid-row: 2; position: relative; }
+  .l-star .fact .grid-title { position: absolute; bottom: 100%; left: 0; margin-bottom: 4px; }
+  .l-star .area-side { grid-column: 2; grid-row: 1 / span 2; }
+  .l-star .feedback ul { padding-left: 1.1em; }
+  svg.links { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  svg.links path { fill: none; stroke: var(--slate); stroke-width: 1.6; }
+  svg.links circle { fill: var(--slate); }
+  /* The keys: in the dimensions they stay where they are (a drag or a click puts a copy into the fact table) */
+  .key { display: inline-block; min-width: 2.1em; padding: 0 0.5em; border: 1.5px solid var(--berry); border-radius: 999px; background: #fff; color: var(--berry); font: inherit; line-height: 1.3; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .key.src, .kslot .key { cursor: grab; }
+  .key.src:hover { background: var(--rose); }
+  .key.src.selected { background: var(--berry); color: #fff; }
+  .key.lifted { opacity: 0.35; }
+  .key.ghost { position: fixed; z-index: 10; pointer-events: none; font-family: var(--dbeaver); font-size: var(--gs); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); transform: translate(-50%, -60%) rotate(-2deg); }
+  .key.src:focus-visible, .kslot:focus-visible { outline: 3px solid rgba(144, 49, 99, 0.45); outline-offset: 1px; }
+  .kslot { display: inline-flex; align-items: center; justify-content: center; min-width: 6.4em; min-height: 1.45em; border: 1.5px dashed var(--line); border-radius: 999px; background: #fff; vertical-align: middle; cursor: pointer; }
+  .kslot.narrow { min-width: 3em; }
+  .kslot.filled { border-color: transparent; background: none; }
+  .kslot.over { border-color: var(--berry); background: var(--rose); }
+  .kslot.ok .key { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .kslot.bad .key { border-color: var(--no); background: var(--no-bg); color: var(--no); }
+  .kslot.missing { border-color: var(--no); }
+
+  /* casewhen: the two tables at the top; below them the query, its result, and the buttons and the feedback */
+  .join-tables { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 14px; }
+  .l-join { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 0 28px; align-items: start; }
+  .l-join pre.code { --cs: 16px; }
+
+  /* Opened on its own: links to the other exercises */
+  .pages { margin: 18px 0 0; padding-top: 8px; border-top: 1px solid var(--rose-line); color: var(--muted); font-size: 15px; }
+  .pages a { margin-right: 12px; color: var(--berry); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+
+  // ---------- Code, highlighted as Quarto does it on the slides ----------
+  // A line may hold blanks, written [[name]]: they become boxes to type in (blanks[name] = { w, label }). The
+  // line is highlighted with a marker in place of each blank, and the boxes go in afterwards.
+  const MARK = name => `\u0001${name}\u0002`;
+  const HL = {
+    dockerfile(s) {
+      if (/^\s*#/.test(s)) return `<span class="co">${esc(s)}</span>`;
+      return esc(s)
+        .replace(/^(FROM|RUN|COPY|CMD)\b/, '<span class="kw">$1</span>')
+        .replace(/&amp;&amp;/g, '<span class="kw">&amp;&amp;</span>')
+        .replace(/(^|\s)(--?[a-z][\w-]*)/g, '$1<span class="at">$2</span>')
+        .replace(/\\$/, '<span class="dt">\\</span>');
+    },
+    yaml(s) {
+      if (/^\s*#/.test(s)) return `<span class="co">${esc(s)}</span>`;
+      const value = v => {
+        const t = v.trim();
+        if (!t) return esc(v);
+        const lead = v.slice(0, v.length - v.trimStart().length);
+        if (/^".*"$/.test(t)) return `${esc(lead)}<span class="st">${esc(t)}</span>`;
+        if (t === "true" || t === "false") return `${esc(lead)}<span class="ch">${t}</span>`;
+        if (/^[\d.]+$/.test(t)) return `${esc(lead)}<span class="fl">${esc(t)}</span>`;
+        return `<span class="at">${esc(v)}</span>`;
+      };
+      let m = s.match(/^(\s*)- (.*)$/);
+      if (m) return `<span class="at">${m[1]}</span><span class="kw">-</span>${value(" " + m[2])}`;
+      m = s.match(/^(\s*)([^\s:#][^:#]*?):(.*)$/);
+      if (m) return `${m[1] ? `<span class="at">${m[1]}</span>` : ""}<span class="fu">${esc(m[2])}</span><span class="kw">:</span>${value(m[3])}`;
+      return esc(s);
+    },
+    bash(s) {
+      return esc(s)
+        .replace(/(^|\s)(--?[a-z][\w-]*)/g, '$1<span class="at">$2</span>')
+        .replace(/(&quot;[^&]*&quot;)/g, '<span class="st">$1</span>');
+    },
+    // SQL as in the exercises of SQL in practice IV: keywords, texts in quotes, operators and numbers
+    sql(s) {
+      const TOKEN = /(--.*$)|('(?:[^']|'')*')|\b(select|from|as|where|and|or|not|case|when|then|else|end|inner|left|join|on|order|by|null|is)\b|([=*<>])|\b(\d+)\b/gi;
+      let out = "", last = 0;
+      for (const m of s.matchAll(TOKEN)) {
+        const [all, co, st, kw, op] = m;
+        out += `${esc(s.slice(last, m.index))}<span class="${co ? "co" : st ? "st" : kw ? "kw" : op ? "op" : "dv"}">${esc(all)}</span>`;
+        last = m.index + all.length;
+      }
+      return out + esc(s.slice(last));
+    },
+  };
+  function codeHtml(lang, lines, blanks = {}) {
+    const html = lines.map(t => {
+      const marked = t.replace(/\[\[(\w+)\]\]/g, (all, name) => MARK(name));
+      const inner = HL[lang](marked).replace(/\u0001(\w+)\u0002/g, (all, p) =>
+        `<input class="blank" data-blank="${p}" style="--w: ${blanks[p].w}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(blanks[p].label)}">`);
+      return `<span class="line">${inner}</span>`;
+    }).join("");
+    return `<pre class="code"><code>${html}</code></pre>`;
+  }
+  // Terminal output: lines that start with the prompt get the prompt coloured
+  const PROMPT = "root@dvbi2026:~/dvbi#";
+  const termHtml = lines => `<pre class="term">${lines.map(l => (l.startsWith(PROMPT)
+    ? `<span class="prompt">${esc(PROMPT)}</span>${esc(l.slice(PROMPT.length))}` : esc(l))).join("\n")}</pre>`;
+
+  // ---------- The buttons, the status line and the feedback of one exercise ----------
+  function controls(box, { check, answer, reset }) {
+    box.innerHTML = `
+      <div class="buttons">
+        <button type="button" class="btn" data-act="check">Check</button>
+        <button type="button" class="btn light" data-act="answer">Show answer</button>
+        <button type="button" class="btn light" data-act="reset">Start again</button>
+      </div>
+      <p class="status" role="status"></p>
+      <div class="feedback" aria-live="polite" hidden></div>`;
+    const status = $(".status", box), fb = $(".feedback", box);
+    box.addEventListener("click", e => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act) ({ check, answer, reset })[act]();
+    });
+    return {
+      status: msg => { status.textContent = msg; },
+      hide: () => { fb.hidden = true; status.textContent = ""; },
+      // notes: a list of remarks; explain: HTML shown when everything is right
+      show(ok, verdict, notes = [], explain = "") {
+        status.textContent = "";
+        fb.className = `feedback ${ok ? "right" : "wrong"}`;
+        fb.innerHTML = `<p class="verdict">${verdict}</p>` +
+          (notes.length ? `<ul>${notes.map(n => (n.startsWith("<li") ? n : `<li>${n}</li>`)).join("")}</ul>` : "") + (ok ? explain : "");
+        fb.hidden = false;
+      },
+    };
+  }
+  const wireControls = (box, api) => controls(box, { check: () => api().check(), answer: () => api().answer(), reset: () => api().reset() });
+  const firstNotes = (notes, n = 4) => (notes.length > n ? [...notes.slice(0, n), `… and ${notes.length - n} more.`] : notes);
+
+  // ---------- Dropdowns: Check marks them green or red; a change takes the marks away again ----------
+  // Each select has data-answer, and a note for a wrong choice: notes[select.dataset.q][value] ?? notes[q].other
+  const selectHtml = (q, answer, options, label) =>
+    `<select class="pick" data-q="${q}" data-answer="${esc(answer)}" aria-label="${esc(label)}"><option value="">Choose…</option>` +
+    options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("") + "</select>";
+  function dropdowns(scope, ui, notes, explain, rightText) {
+    const sels = $$("select.pick", scope);
+    const unmark = () => { sels.forEach(s => s.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      let right = 0;
+      const wrong = [];
+      for (const s of sels) {
+        const ok = s.value === s.dataset.answer;
+        s.classList.remove("missing");
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else {
+          const n = notes[s.dataset.q] ?? {};
+          const note = n[s.value] ?? n.other;
+          if (note) wrong.push(n.label ? `<b>${n.label}:</b> ${note}` : note);
+        }
+      }
+      const all = right === sels.length;
+      ui.show(all, all ? (showing ? "The answer" : rightText ?? `All ${sels.length} right`) :
+        `${right} of ${sels.length} right. Change the red ones and check again, or show the answer.`,
+        firstNotes(wrong.filter(Boolean)), explain);
+    }
+    scope.addEventListener("change", e => { if (e.target.matches("select.pick")) unmark(); });
+    return {
+      check() {
+        const empty = sels.filter(s => !s.value);
+        if (empty.length) {
+          sels.forEach(s => s.classList.toggle("missing", !s.value));
+          ui.status(`Choose a value in every dropdown first (${empty.length} left).`);
+          return;
+        }
+        grade(false);
+      },
+      answer() { sels.forEach(s => { s.value = s.dataset.answer; }); unmark(); grade(true); },
+      reset() { sels.forEach(s => { s.value = ""; }); unmark(); },
+    };
+  }
+
+  // ---------- Blanks to type in ----------
+  // blanks[name] = { accept: [...], show, label, why, hints: { wrong answer: remark }, cs }. The answers are compared
+  // without case and without spaces at the ends; with cs (a text in quotes in SQL), the case counts. maxNotes: show
+  // only the first remarks.
+  const norm = s => s.trim().replace(/\s+/g, " ").toLowerCase();
+  function typedBlanks(scope, ui, blanks, explain, rightText, maxNotes = Infinity) {
+    const inputs = $$("input.blank", scope);
+    const unmark = () => { inputs.forEach(i => i.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      for (const i of inputs) {
+        const b = blanks[i.dataset.blank], raw = i.value.trim().replace(/\s+/g, " "), v = b.cs ? raw : norm(raw);
+        const ok = b.accept.includes(v);
+        i.classList.remove("missing");
+        i.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<b>${esc(raw)}</b> (${b.label}): ${b.hints?.[v] ?? b.hints?.[norm(raw)] ?? b.why}`);
+      }
+      const all = right === inputs.length;
+      ui.show(all, all ? (showing ? "The answer" : rightText) :
+        `${right} of ${inputs.length} right. Change the red ones and check again, or show the answer.`,
+        maxNotes === Infinity ? notes : firstNotes(notes, maxNotes), explain);
+    }
+    scope.addEventListener("input", e => { if (e.target.matches("input.blank")) unmark(); });
+    const api = {
+      check() {
+        const empty = inputs.filter(i => !i.value.trim());
+        if (empty.length) {
+          inputs.forEach(i => i.classList.toggle("missing", !i.value.trim()));
+          ui.status(`Fill in every blank first (${empty.length} left).`);
+          empty[0].focus();
+          return;
+        }
+        grade(false);
+      },
+      answer() { inputs.forEach(i => { const b = blanks[i.dataset.blank]; i.value = b.show ?? b.accept[0]; }); unmark(); grade(true); },
+      reset() { inputs.forEach(i => { i.value = ""; }); unmark(); },
+    };
+    scope.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.blank")) { e.preventDefault(); api.check(); } });
+    return api;
+  }
+
+  // ---------- Chips that are dragged (or clicked, then their place clicked) from the bank into slots ----------
+  // A chip dropped on a full slot swaps with the chip there; a slot with the class bin takes any number of chips. A
+  // chip dragged out of its slot goes back to the bank. changed() is called after every move.
+  function placer(root, changed) {
+    const bank = $(".bank", root);
+    const chips = $$(".chip", root);
+    const slots = $$(".slot", root);
+    chips.forEach((c, k) => {
+      c.dataset.k = k;
+      c.tabIndex = 0;
+      c.setAttribute("role", "button");
+      c.setAttribute("aria-pressed", "false");
+    });
+    slots.forEach(s => { s.tabIndex = 0; s.setAttribute("role", "button"); });
+    let selected = null, drag = null, dragEnd = -Infinity;
+    const slotOf = chip => chip.parentElement.closest(".slot");
+    function select(chip) {
+      selected = chip;
+      chips.forEach(c => {
+        c.classList.toggle("selected", c === chip);
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+    }
+    // back into the bank, in its first order
+    const toBank = chip => bank.insertBefore(chip, $$(".chip", bank).find(c => Number(c.dataset.k) > Number(chip.dataset.k)) ?? null);
+    const refresh = () => slots.forEach(s => s.classList.toggle("filled", !!$(".chip", s)));
+    function place(chip, target) {
+      const from = slotOf(chip);
+      if (target === bank) {
+        if (from) toBank(chip);
+      } else if (target !== from) {
+        if (!target.classList.contains("bin")) {
+          const old = $(".chip", target);
+          if (old) (from && !from.classList.contains("bin") ? from.append(old) : toBank(old));
+        }
+        target.append(chip);
+      }
+      select(null);
+      refresh();
+      changed();
+    }
+    function activate(el) {
+      const chip = el.closest(".chip"), slot = el.closest(".slot");
+      if (chip) {
+        if (selected && selected !== chip && slotOf(chip)) return place(selected, slotOf(chip));
+        return select(selected === chip ? null : chip);
+      }
+      if (slot && selected) return place(selected, slot);
+      if (el.closest(".bank") && selected && slotOf(selected)) return place(selected, bank);
+    }
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return; // the click that ends a drag
+      if (e.target.closest(".chip, .slot, .bank")) activate(e.target);
+      else if (!e.target.closest("button")) select(null);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return select(null);
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".chip, .slot")) {
+        e.preventDefault();
+        activate(e.target);
+      }
+    });
+    // Drag and drop with a mouse, a finger or a pen (only onto this root's slots and bank)
+    const targetAt = (x, y) => {
+      const t = document.elementFromPoint(x, y)?.closest(".slot, .bank");
+      return t && root.contains(t) ? t : null;
+    };
+    root.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      try { chip.setPointerCapture(e.pointerId); } catch { /* not an active pointer: the drag works without */ }
+      drag = { chip, id: e.pointerId, x: e.clientX, y: e.clientY, over: null };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        select(null);
+        drag.ghost = drag.chip.cloneNode(true);
+        drag.ghost.classList.add("ghost");
+        drag.ghost.classList.remove("ok", "bad");
+        drag.ghost.style.width = `${drag.chip.getBoundingClientRect().width}px`;
+        document.body.append(drag.ghost);
+        drag.chip.classList.add("lifted");
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const over = targetAt(e.clientX, e.clientY);
+      if (over !== drag.over) {
+        drag.over?.classList.remove("over");
+        over?.classList.add("over");
+        drag.over = over;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { chip, ghost, over } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event picks the chip up
+      ghost.remove();
+      chip.classList.remove("lifted");
+      over?.classList.remove("over");
+      dragEnd = performance.now();
+      if (cancelled) return;
+      if (over) place(chip, over);
+      else if (slotOf(chip)) place(chip, bank); // dragged out of its slot: back to the bank
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+    return {
+      chipIn: slot => $(".chip", slot),
+      chipsIn: slot => $$(".chip", slot),
+      putAll(pairs) { // [[chip, slot], ...]: the answer
+        chips.forEach(toBank);
+        pairs.forEach(([chip, slot]) => slot.append(chip));
+        select(null);
+        refresh();
+      },
+      reset() { chips.forEach(toBank); select(null); refresh(); },
+    };
+  }
+
+  // ---------- Tables as DBeaver shows them (as in the exercises of SQL in practice IV) ----------
+  // A column is [name, type]: pk (primary key), num, str or date. cell(value, row, k) gives the HTML of a cell instead.
+  const NULL_HTML = '<span class="null">[NULL]</span>';
+  function gridHtml({ title, cols, rows, cell }) {
+    const icon = type => (type === "pk" ? "t-pk" : type === "str" ? "t-str" : type === "date" ? "t-date" : "t-num");
+    const header = cols.map(c => `<th><span class="${icon(c[1])}">${esc(c[0])}</span></th>`).join("");
+    const body = rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map((v, k) =>
+      `<td>${cell ? cell(v, i, k) : v === null ? NULL_HTML : esc(v)}</td>`).join("")}</tr>`).join("");
+    return `${title ? `<p class="grid-title">${title}</p>` : ""}` +
+      `<table class="grid"><thead><tr class="cols"><th></th>${header}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  // ---------- Keys that are dragged from a dimension into the cells of a fact table ----------
+  // A key in a dimension (.key.src) stays where it is: a drag puts a copy of it into a cell (.kslot), and a cell holds
+  // one key (a new one replaces the old). A clicked key stays chosen, so that a click on each cell puts it there; a
+  // click on a key in a cell, with no key chosen, takes it out. A key in a cell is moved by dragging it to another
+  // cell, and taken out by dragging it away. changed() is called after every change.
+  function keyPlacer(root, changed) {
+    const srcs = $$(".key.src", root), slots = $$(".kslot", root);
+    [...srcs, ...slots].forEach(el => { el.tabIndex = 0; el.setAttribute("role", "button"); });
+    srcs.forEach(s => s.setAttribute("aria-pressed", "false"));
+    let selected = null, drag = null, dragEnd = -Infinity;
+    function select(src) {
+      selected = src;
+      srcs.forEach(s => { s.classList.toggle("selected", s === src); s.setAttribute("aria-pressed", String(s === src)); });
+    }
+    function put(slot, key) {
+      if (key === null) delete slot.dataset.key;
+      else slot.dataset.key = key;
+      slot.innerHTML = key === null ? "" : `<span class="key">${esc(key)}</span>`;
+      slot.classList.toggle("filled", key !== null);
+      slot.setAttribute("aria-label", `${slot.dataset.label}: ${key ?? "empty"}`);
+    }
+    slots.forEach(s => put(s, null));
+    function activate(el) {
+      const src = el.closest(".key.src"), slot = el.closest(".kslot");
+      if (src) return select(selected === src ? null : src);
+      if (!slot) return;
+      if (selected) put(slot, selected.dataset.key);
+      else if (slot.dataset.key) put(slot, null);
+      else return;
+      changed();
+    }
+    root.addEventListener("click", e => {
+      if (performance.now() - dragEnd < 300) return; // the click that ends a drag
+      if (e.target.closest(".key.src, .kslot")) activate(e.target);
+      else if (!e.target.closest("button, select")) select(null);
+    });
+    root.addEventListener("keydown", e => {
+      if (e.key === "Escape") return select(null);
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".key.src, .kslot")) {
+        e.preventDefault();
+        activate(e.target);
+      }
+    });
+    const slotAt = (x, y) => {
+      const t = document.elementFromPoint(x, y)?.closest(".kslot");
+      return t && root.contains(t) ? t : null;
+    };
+    root.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      const src = e.target.closest(".key.src");
+      const from = src ? null : e.target.closest(".kslot.filled");
+      if (!src && !from) return;
+      const el = src ?? $(".key", from);
+      try { el.setPointerCapture(e.pointerId); } catch { /* not an active pointer: the drag works without */ }
+      drag = { el, key: src ? src.dataset.key : from.dataset.key, from, id: e.pointerId, x: e.clientX, y: e.clientY, over: null };
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        select(null);
+        drag.ghost = document.createElement("span");
+        drag.ghost.className = "key ghost";
+        drag.ghost.textContent = drag.key;
+        document.body.append(drag.ghost);
+        drag.el.classList.add("lifted");
+      }
+      drag.ghost.style.left = `${e.clientX}px`;
+      drag.ghost.style.top = `${e.clientY}px`;
+      const over = slotAt(e.clientX, e.clientY);
+      if (over !== drag.over) {
+        drag.over?.classList.remove("over");
+        over?.classList.add("over");
+        drag.over = over;
+      }
+    });
+    function endDrag(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { el, key, from, ghost, over } = drag;
+      drag = null;
+      if (!ghost) return; // not moved: the click event does the rest
+      ghost.remove();
+      el.classList.remove("lifted");
+      over?.classList.remove("over");
+      dragEnd = performance.now();
+      if (cancelled || over === from) return;
+      if (over) put(over, key);
+      if (from) put(from, null); // moved to another cell, or dragged away: out of its old cell
+      if (over || from) changed();
+    }
+    root.addEventListener("pointerup", e => endDrag(e, false));
+    root.addEventListener("pointercancel", e => endDrag(e, true));
+    return {
+      value: slot => slot.dataset.key ?? null,
+      set: put,
+      reset() { slots.forEach(s => put(s, null)); select(null); },
+    };
+  }
+
+  // ======================================================================================== the exercises
+
+  // ---------- terms: drag each term onto what it is ----------
+  function terms(root) {
+    // the terms in the order of the bank, and what each is (the remark when it is put in a wrong place)
+    const TERMS = {
+      volume: "is storage that Docker creates and keeps for us",
+      tag: "is the version part of an image's name, after the colon",
+      network: "lets containers reach each other by name",
+      image: "is the bundle of files that containers are created from",
+      "compose.yaml": "describes all the containers of a project",
+      "dangling image": "is an image without a name and tag",
+      container: "is created from an image and runs a program",
+      "bind mount": "is a folder on the droplet that we choose",
+      Dockerfile: "holds the instructions that build an image",
+    };
+    const DEFS = [
+      ["image", "A bundle of files, built from a Dockerfile or downloaded from Docker Hub. Many containers can be created from it"],
+      ["container", "Created from an image. It runs a program, e.g. bash or the Dash app, with files of its own"],
+      ["tag", "The part after the colon in <code>python:1.1.0</code>: it tells versions of an image apart"],
+      ["Dockerfile", "A text file with the instructions that build an image"],
+      ["volume", "Storage that Docker creates in <code>/var/lib/docker/volumes</code>. Its files stay when the container is removed"],
+      ["bind mount", "A folder on the droplet that we choose, e.g. <code>./dash</code>, which the container sees as a folder of its own"],
+      ["network", "Connects containers, so that they reach each other by name, e.g. <code>postgres</code>"],
+      ["compose.yaml", "Describes all the containers of a project, so that one command creates and starts them"],
+    ];
+    root.innerHTML = `
+      <p class="intro">Drag each term onto what it is. One term is left over. You can also click a term, and then its place.</p>
+      <div class="bank">${Object.keys(TERMS).map(t => `<span class="chip term" data-id="${esc(t)}">${esc(t)}</span>`).join("")}</div>
+      <div class="defs">${DEFS.map(([answer, d]) => `
+        <p class="def"><span class="slot" data-answer="${esc(answer)}" aria-label="Term for: ${esc(d.replace(/<[^>]+>/g, ""))}"></span><span>${d}</span></p>`).join("")}
+      </div>
+      <div class="l-terms"><div class="area-side"></div></div>`;
+    const slots = $$(".slot", root);
+    const unmark = () => { slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      slots.forEach(s => {
+        const id = drag.chipIn(s)?.dataset.id;
+        if (!id) return;
+        const ok = id === s.dataset.answer;
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<code>${esc(id)}</code> ${TERMS[id]}.`);
+      });
+      const all = right === slots.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${slots.length} right`) :
+        `${right} of ${slots.length} right. Move the red ones and check again, or show the answer.`, firstNotes(notes),
+        "<p><code>dangling image</code> is left over: an image without a name and tag, e.g. from <code>docker image build .</code> without <code>--tag</code>. <code>docker image prune</code> removes it.</p>");
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const empty = slots.filter(s => !drag.chipIn(s)).length;
+        if (empty) return ui.status(`Drag a term onto every description first (${empty} left).`);
+        grade(false);
+      },
+      answer() {
+        drag.putAll(slots.map(s => [$(`.chip[data-id="${s.dataset.answer}"]`, root), s]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- dockerfile: fill in the blanks of python/Dockerfile and of the build ----------
+  function dockerfile(root) {
+    const BLANKS = {
+      from: {
+        w: 5, label: "the first instruction", accept: ["from"], show: "FROM",
+        why: "Which instruction names the base image that our image is built on?",
+        hints: { run: "<code>RUN</code> runs a command while the image is built. The first instruction names the base image." },
+      },
+      run: {
+        w: 5, label: "before apt-get", accept: ["run"], show: "RUN",
+        why: "Which instruction runs a command while Docker builds the image?",
+        hints: {
+          cmd: "<code>CMD</code> runs nothing while the image is built: it sets the command a container runs when it starts. The image would have no git and no cron.",
+          copy: "<code>COPY</code> copies files into the image. Here a command must run.",
+        },
+      },
+      copy: {
+        w: 5, label: "before requirements.txt", accept: ["copy", "add"], show: "COPY",
+        why: "Which instruction copies a file from the folder of the build into the image?",
+        hints: { run: "<code>RUN</code> runs a command in the image, where <code>requirements.txt</code> is not yet. First the file must be copied in." },
+      },
+      req: {
+        w: 3, label: "before /tmp/requirements.txt", accept: ["-r", "--requirements"], show: "-r",
+        why: "Which option makes <code>uv pip install</code> install the packages listed in a file?",
+      },
+      export: {
+        w: 7, label: "after uv", accept: ["export"], show: "export",
+        why: "Which uv command writes the packages of <code>uv.lock</code> into a file?",
+        hints: {
+          add: "<code>uv add</code> adds a new package to the project. Here the packages that the project has already are written into a file.",
+          sync: "<code>uv sync</code> installs the packages of <code>uv.lock</code> in <code>.venv</code> on the droplet. It writes no requirements file.",
+        },
+      },
+      tag: {
+        w: 6, label: "before python:1.1.0", accept: ["--tag", "-t"], show: "--tag",
+        why: "Which option gives the image its name and tag?",
+        hints: { "--name": "<code>--name</code> names a container in <code>docker run</code>. A build stops with <i>unknown flag: --name</i>." },
+      },
+      ctx: {
+        w: 3, label: "the end of the build command", accept: [".", "./", "/root/dvbi/python", "/root/dvbi/python/"], show: ".",
+        why: "The command ends with the folder of the build: the folder you are in, with the Dockerfile and <code>requirements.txt</code>.",
+        hints: {
+          dockerfile: "The end of the command is a folder, not the file. With <code>Dockerfile</code>, Docker stops with <i>unable to prepare context: path \"Dockerfile\" not found</i>: Docker finds the file named Dockerfile in the folder by itself.",
+          requirements: "The end of the command is the folder of the build. Docker sends its files, also <code>requirements.txt</code>, to the build.",
+        },
+      },
+    };
+    root.innerHTML = `
+      <div class="intro"><p>The python container runs our pipeline, so its image needs the packages of the uv project. Fill in the blanks of <code>python/Dockerfile</code> and of the commands that build the image <code>python:1.1.0</code>. Type in the boxes, and press Enter or <b>Check</b>.</p></div>
+      <div class="two">
+        <div class="blanks-a"><p class="label">python/Dockerfile</p>${codeHtml("dockerfile", [
+          "# Start from the image of the python container",
+          "[[from]] astral/uv:python3.14-trixie-slim",
+          "",
+          "# Install Linux programs",
+          "[[run]] apt-get update && apt-get install -y \\",
+          "    git \\",
+          "    cron",
+          "",
+          "# Install the Python packages of our uv project",
+          "[[copy]] requirements.txt /tmp/requirements.txt",
+          "RUN uv pip install --system [[req]] /tmp/requirements.txt",
+        ], BLANKS)}</div>
+        <div class="side">
+          <div class="blanks-b"><p class="label">Terminal</p>${codeHtml("bash", [
+            "cd /root/dvbi",
+            "uv [[export]] --no-hashes -o python/requirements.txt",
+            "cd /root/dvbi/python",
+            "docker image build [[tag]] python:1.1.0 [[ctx]]",
+          ], BLANKS)}</div>
+          <div class="area-side"></div>
+        </div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = typedBlanks(root, ui, BLANKS, `
+      <p><code>uv export</code> writes the packages of <code>uv.lock</code>, at their versions, into <code>python/requirements.txt</code>: <code>--no-hashes</code> leaves out the checksums of the package files, and <code>-o</code> gives the file to write (o for output). <code>COPY</code> puts the file into the image, and <code>RUN uv pip install -r</code> installs what it lists: the container gets the packages of the droplet's <code>.venv</code>.</p>
+      <p>The <code>.</code> at the end is the folder of the build, where Docker finds the Dockerfile and <code>requirements.txt</code>.</p>`,
+      "All 7 right: the commands build python:1.1.0");
+  }
+
+  // ---------- cache: which steps run again after a change? ----------
+  function cache(root) {
+    const STEPS = [
+      ["apt", "[2/4] <code>RUN apt-get …</code>"],
+      ["copy", "[3/4] <code>COPY requirements.txt …</code>"],
+      ["uv", "[4/4] <code>RUN uv pip install …</code>"],
+    ];
+    const ANSWER = { A: { apt: "CACHED", copy: "runs again", uv: "runs again" }, B: { apt: "runs again", copy: "runs again", uv: "runs again" } };
+    const NOTES = {
+      "A-apt": { other: "A, [2/4]: the apt-get line did not change, and nothing above it did, so the step is CACHED." },
+      "A-copy": { other: "A, [3/4]: COPY copies the new <code>requirements.txt</code>. A changed file makes the step run again." },
+      "A-uv": { other: "A, [4/4]: it comes after a step that runs again (COPY), so it runs again too." },
+      "B-apt": { other: "B, [2/4]: the line itself changed, so it runs again." },
+      "B-copy": { other: "B, [3/4]: <code>requirements.txt</code> did not change, but the step comes after one that runs again." },
+      "B-uv": { other: "B, [4/4]: it comes after steps that run again." },
+    };
+    const OPTIONS = ["CACHED", "runs again"];
+    root.classList.add("l-cache");
+    root.innerHTML = `
+      <div class="intro"><p><code>python:1.1.0</code> was built from the Dockerfile below. Then one of two changes is made, and the image is built again:</p>
+        <ul>
+          <li><b>A:</b> <code>uv add plotly</code>, and then <code>uv export</code> writes a new <code>requirements.txt</code></li>
+          <li><b>B:</b> <code>curl</code> is added to the <code>apt-get</code> line (<code>requirements.txt</code> stays as it was)</li>
+        </ul>
+        <p>For each change, choose which steps Docker takes from its cache (<b>CACHED</b>) and which it <b>runs again</b>.</p></div>
+      <div class="two">
+        <div><p class="label">python/Dockerfile</p>${codeHtml("dockerfile", [
+          "# Start from the image of the python container",
+          "FROM astral/uv:python3.14-trixie-slim",
+          "",
+          "# Install Linux programs",
+          "RUN apt-get update && apt-get install -y \\",
+          "    git \\",
+          "    cron",
+          "",
+          "# Install the Python packages of our uv project",
+          "COPY requirements.txt /tmp/requirements.txt",
+          "RUN uv pip install --system -r /tmp/requirements.txt",
+        ])}<p class="note">Step [1/4] is <code>FROM</code>: the base image is already on the droplet.</p></div>
+        <div class="side">
+          <table class="qt">
+            <thead><tr><th>Step of the build</th><th>After change A</th><th>After change B</th></tr></thead>
+            <tbody>${STEPS.map(([k, label]) => `<tr><td>${label}</td>${["A", "B"].map(c =>
+              `<td>${selectHtml(`${c}-${k}`, ANSWER[c][k], OPTIONS, `Change ${c}, step ${label.replace(/<[^>]+>/g, "")}`)}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+          <div class="area-side"></div>
+        </div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = dropdowns(root, ui, NOTES, `
+      <p>A step runs again when its line, or a file it copies, has changed, and so does every step after it:</p>
+      ${termHtml([
+        "[+] Building 8.1s (9/9) FINISHED",
+        " => CACHED [2/4] RUN apt-get update && apt-get install -y     git     cro  0.0s",
+        " => [3/4] COPY requirements.txt /tmp/requirements.txt                      0.9s",
+        " => [4/4] RUN uv pip install --system -r /tmp/requirements.txt             1.5s",
+      ])}${termHtml([
+        "[+] Building 35.3s (9/9) FINISHED",
+        " => [2/4] RUN apt-get update && apt-get install -y     git     cron       28.0s",
+        " => [3/4] COPY requirements.txt /tmp/requirements.txt                      0.1s",
+        " => [4/4] RUN uv pip install --system -r /tmp/requirements.txt             1.1s",
+      ])}<p>So <code>requirements.txt</code> is copied after the <code>apt-get</code> step: a new Python package does not install git and cron again.</p>`,
+      "All 6 right");
+  }
+
+  // ---------- compose: a second Dash service, dash_test ----------
+  function compose(root) {
+    const BLANKS = {
+      img: {
+        w: 12, label: "the image", accept: ["dash:1.1.0"], show: "dash:1.1.0",
+        why: "Which image has Dash and the packages for the database? The dash container is created from it.",
+        hints: {
+          "dash:1.0.0": "<code>dash:1.0.0</code> is no longer on the droplet, and Docker Hub has no such image: Compose stops with <i>pull access denied for dash, repository does not exist</i>.",
+          dash: "Without a tag, Docker looks for <code>dash:latest</code>, which is not on the droplet, and Docker Hub has no such image: <i>pull access denied for dash</i>.",
+          "python:1.1.0": "The python image has no Dash: the container stops at once with a <i>ModuleNotFoundError</i>.",
+        },
+      },
+      hp: {
+        w: 5, label: "the port on the droplet", accept: ["8051"], show: "8051",
+        why: "The port on the droplet comes first: the browser opens droplet_IP:8051.",
+        hints: { 8050: "Port 8050 on the droplet is taken by the dash container: Compose stops with <i>Bind for 0.0.0.0:8050 failed: port is already allocated</i>." },
+      },
+      cp: {
+        w: 5, label: "the port in the container", accept: ["8050"], show: "8050",
+        why: "The port in the container comes second: the port that Dash listens on.",
+        hints: { 8051: "Dash listens on port 8050 in the container (its default port), so nothing answers on 8051 there: a request gets <i>Connection reset by peer</i>." },
+      },
+      envf: {
+        w: 9, label: "before ./postgres/.env", accept: ["env_file"], show: "env_file",
+        why: "Which key gives the container the variables of a <code>.env</code> file, here the login of the database?",
+        hints: { environment: "<code>environment</code> is used for HOST already, and a key may only come once: Compose stops with <i>mapping key \"environment\" already defined</i>." },
+      },
+      mnt: {
+        w: 12, label: "the folder mounted at /app", accept: ["./dash_test", "./dash_test/", "/root/dvbi/dash_test", "/root/dvbi/dash_test/"], show: "./dash_test",
+        why: "Which folder holds the test app? It is next to <code>compose.yaml</code>.",
+        hints: {
+          dash_test: "Without <code>./</code>, dash_test is the name of a volume, not a folder: Compose stops with <i>service \"dash_test\" refers to undefined volume dash_test</i>.",
+          "./dash": "<code>./dash</code> holds the app that runs now. The new version is in another folder.",
+        },
+      },
+      net: {
+        w: 13, label: "the network", accept: ["dvbi_network"], show: "dvbi_network",
+        why: "On which network does the container reach <code>postgres</code> by its name?",
+        hints: { bridge: "Compose only knows the networks listed at the bottom of the file: it stops with <i>service \"dash_test\" refers to undefined network bridge</i>." },
+      },
+    };
+    root.innerHTML = `
+      <div class="intro"><p>You want to try a new version of the Dash app while the old one keeps running. You copy the folder <code>dash</code> to <code>dash_test</code>, and change <code>app.py</code> there. Fill in the blanks of a new service in <code>compose.yaml</code>: the test app runs in its own container, from the same image as dash (<code>dash:1.1.0</code>), at port 8051 of the droplet, and reads the prices from the database.</p></div>
+      <div class="l-tree">
+        <p class="label">A new service in compose.yaml, under <code>services:</code></p>${codeHtml("yaml", [
+          "  dash_test:",
+          "    image: [[img]]",
+          "    container_name: dash_test",
+          "    ports:",
+          "      - \"[[hp]]:[[cp]]\"",
+          "    environment:",
+          "      HOST: 0.0.0.0",
+          "    [[envf]]: ./postgres/.env",
+          "    volumes:",
+          "      - [[mnt]]:/app",
+          "    networks:",
+          "      - [[net]]",
+          "    command: python /app/app.py",
+        ], BLANKS)}
+        <div class="folder-tree"><div class="ft-card">
+          <p><span class="ft-dir">/root/dvbi</span> <span class="ft-tag">project folder</span></p>
+          <ul>
+            <li><span class="ft-dir">dash/</span>
+              <ul>
+                <li><span class="ft-file">Dockerfile</span> <span class="ft-note">builds our dash image</span></li>
+                <li><span class="ft-file">app.py</span> <span class="ft-note">the app that runs now</span></li>
+              </ul></li>
+            <li><span class="ft-dir">dash_test/</span> <span class="ft-note">a copy of dash/</span>
+              <ul>
+                <li><span class="ft-file">Dockerfile</span></li>
+                <li><span class="ft-file">app.py</span> <span class="ft-note">the new version</span></li>
+              </ul></li>
+            <li><span class="ft-dir">postgres/</span>
+              <ul>
+                <li><span class="ft-file">.env</span> <span class="ft-note">the database login</span></li>
+              </ul></li>
+            <li><span class="ft-file ft-hl">compose.yaml</span></li>
+          </ul>
+        </div></div>
+        <div class="rule">
+          <p><span class="rule-title">Volume or bind mount?</span> Under <code>volumes:</code>, what comes before the colon decides:</p>
+          <ul>
+            <li>a path, e.g. <code>./dash</code>: a <b>bind mount</b>, a folder that we choose on the droplet</li>
+            <li>a name, e.g. <code>app_data</code>: a <b>volume</b>, which Docker keeps in <code>/var/lib/docker/volumes</code></li>
+          </ul>
+          <p>Compose only knows the volumes listed under <code>volumes:</code> at the bottom of the file. We have not created a volume for the test app: its code is in a folder on the droplet.</p>
+        </div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = typedBlanks(root, ui, BLANKS, `
+      <p>Both containers are created from <code>dash:1.1.0</code>. <code>"8051:8050"</code>: port 8051 on the droplet leads to port 8050 in the container, where Dash listens. So the test app is at droplet_IP:8051, and the old app stays at port 8050.</p>
+      <p><code>docker compose up -d</code> then creates only dash_test: python, dash and postgres keep running.</p>`,
+      "All 6 right: the test app runs at droplet_IP:8051");
+  }
+
+  // ---------- mistakes: four wrong lines in compose.yaml ----------
+  function mistakes(root) {
+    // compose.yaml as at the end of the data integration lectures, with four mistakes. FILE: [line, the remark when the
+    // line is marked although it is right]; WRONG: the wrong lines (indexes into FILE) and what is wrong with them
+    const RIGHT = "";
+    const SAME = "The volume exists already, so Compose uses it as it is.";
+    const FILE = [
+      ["services:", "It starts the containers of the file."],
+      ["  python:", RIGHT],
+      ["    image: python:1.1.0", "Our python image, with the packages of the uv project."],
+      ["    container_name: python", RIGHT],
+      ["    stdin_open: true", "It keeps bash waiting for input, so the python container keeps running."],
+      ["    env_file:", RIGHT],
+      ["      - ./.env", "etl.py in the python container needs the API key."],
+      ["      - ./postgres/.env", "etl.py needs the login of the database."],
+      ["    volumes:", RIGHT],
+      ["      - data:/data", "The volume data, listed at the bottom of the file."],
+      ["      - ./python/app:/app", "The scripts of the python container, seen as <code>/app</code> in it."],
+      ["    networks:", RIGHT],
+      ["      - dvbi_network", RIGHT],
+      ["    command: bash", RIGHT],
+      ["", null],
+      ["  dash:", RIGHT],
+      ["    image: dash:1.1.0", "Our dash image, with Dash and the packages for the database."],
+      ["    container_name: dash", RIGHT],
+      ["    ports:", RIGHT],
+      ["      - \"8050:8050\"", "Port 8050 of the droplet leads to port 8050 in the container, where Dash listens."],
+      ["    environment:", RIGHT],
+      ["      HOST: localhost", null],
+      ["    env_file: ./.env", null],
+      ["    volumes:", RIGHT],
+      ["      - ./dash:/app", "The folder of the app, seen as <code>/app</code> in the container."],
+      ["      - app_data:/app_data", RIGHT],
+      ["    networks:", RIGHT],
+      ["      - dvbi_network", RIGHT],
+      ["    command: python /app/app.py", "It starts the app: <code>/app/app.py</code> is <code>app.py</code> of the folder dash (the bind mount <code>./dash:/app</code>)."],
+      ["", null],
+      ["  postgres:", RIGHT],
+      ["    image: postgres", "The official image from Docker Hub, in its newest version."],
+      ["    container_name: postgres", RIGHT],
+      ["    ports:", RIGHT],
+      ["      - \"5432:5433\"", null],
+      ["    env_file: ./postgres/.env", "The user and the password of the database."],
+      ["    volumes:", RIGHT],
+      ["      - postgres_data:/var/lib/postgresql", "The database files, in the volume postgres_data."],
+      ["    networks:", RIGHT],
+      ["      - dvbi_network", RIGHT],
+      ["", null],
+      ["shared_volumes:", null],
+      ["  data:", RIGHT],
+      ["    external: true", SAME],
+      ["  app_data:", RIGHT],
+      ["    external: true", SAME],
+      ["  postgres_data:", RIGHT],
+      ["    external: true", SAME],
+      ["", null],
+      ["networks:", "It lists the networks that the services use."],
+      ["  dvbi_network:", RIGHT],
+      ["    external: true", "The network exists already, so Compose uses it as it is."],
+    ];
+    const WRONG = {
+      21: "<code>HOST: localhost</code> in dash: in a container, localhost is the container itself, so Dash only listens there. The container runs, but the browser cannot reach the app at droplet_IP:8050, and the python container gets <i>Connection refused</i> at dash:8050. <code>HOST: 0.0.0.0</code> makes Dash listen on all the interfaces of the container.",
+      22: "<code>env_file: ./.env</code> in dash: to connect to postgres, the Dash app needs the login of the database as environment variables (<code>POSTGRES_USER</code> and <code>POSTGRES_PASSWORD</code>), and they are in <code>./postgres/.env</code>. The right line is <code>env_file: ./postgres/.env</code>, as in the postgres service.",
+      34: "<code>- \"5432:5433\"</code>: PostgreSQL listens on port 5432 in its container, so the second number must be 5432.",
+      41: "<code>shared_volumes:</code> is not a key that Compose knows: the volumes are listed under <code>volumes:</code>, which is the right line. Compose stops at once with <i>additional properties 'shared_volumes' not allowed</i>.",
+    };
+    const lineHtml = k => (FILE[k][0]
+      ? `<span class="line pick" data-k="${k}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(FILE[k][0].trim())}">${HL.yaml(FILE[k][0])}</span>`
+      : `<span class="line"></span>`);
+    const col = (from, to) => `<pre class="code"><code>${FILE.slice(from, to).map((x, i) => lineHtml(from + i)).join("")}</code></pre>`;
+    root.innerHTML = `
+      <p class="intro">This <code>compose.yaml</code> for our three containers has four mistakes, one line each. Click the four lines that are wrong, and then <b>Check</b>. A second click takes a mark away.</p>
+      <div class="l-mist">
+        <div>${col(0, 29)}</div>
+        <div>${col(30, FILE.length)}</div>
+        <div class="folder-tree"><div class="ft-card">
+          <p><span class="ft-dir">/root/dvbi</span> <span class="ft-tag">project folder</span></p>
+          <ul>
+            <li><span class="ft-dir">dash/</span>
+              <ul>
+                <li><span class="ft-file">Dockerfile</span></li>
+                <li><span class="ft-file">app.py</span></li>
+              </ul></li>
+            <li><span class="ft-dir">postgres/</span>
+              <ul>
+                <li><span class="ft-file">.env</span> <span class="ft-note">the database login</span></li>
+              </ul></li>
+            <li><span class="ft-dir">python/app/</span>
+              <ul>
+                <li><span class="ft-file">etl.py</span></li>
+                <li><span class="ft-file">api_to_db.py</span></li>
+              </ul></li>
+            <li><span class="ft-file">.env</span> <span class="ft-note">your API key</span></li>
+            <li><span class="ft-file ft-hl">compose.yaml</span></li>
+          </ul>
+        </div></div>
+        <div class="area-side"></div>
+      </div>`;
+    const picks = $$(".pick", root);
+    const unmark = () => { picks.forEach(p => p.classList.remove("ok", "bad")); ui.hide(); };
+    const setOn = (p, on) => { p.classList.toggle("on", on); p.setAttribute("aria-pressed", String(on)); };
+    const toggle = p => { setOn(p, !p.classList.contains("on")); unmark(); };
+    root.addEventListener("click", e => { const p = e.target.closest(".pick"); if (p) toggle(p); });
+    root.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches(".pick")) { e.preventDefault(); toggle(e.target); }
+    });
+    function grade(showing) {
+      const on = picks.filter(p => p.classList.contains("on")).map(p => Number(p.dataset.k));
+      const found = on.filter(k => k in WRONG), fine = on.filter(k => !(k in WRONG));
+      const missed = Object.keys(WRONG).filter(k => !on.includes(Number(k))).length;
+      picks.forEach(p => {
+        p.classList.remove("ok", "bad");
+        if (p.classList.contains("on")) p.classList.add(Number(p.dataset.k) in WRONG ? "ok" : "bad");
+      });
+      const all = !fine.length && !missed;
+      const items = [
+        ...found.map(k => `<li class="found">${WRONG[k]}</li>`),
+        ...firstNotes(fine.map(k => `<code>${esc(FILE[k][0].trim())}</code> is right.${FILE[k][1] ? ` ${FILE[k][1]}` : ""}`), 3)
+          .map(n => `<li class="fine">${n}</li>`),
+      ];
+      const verdict = all ? (showing ? "The answer: the four wrong lines" : "Right: you found all four mistakes")
+        : `${found.length} of 4 mistakes found` +
+          (fine.length ? `, and ${fine.length === 1 ? "a line you marked is" : `${fine.length} lines you marked are`} right` : "") +
+          (missed ? `. ${missed === 1 ? "One more line is" : `${missed} more lines are`} wrong: which?` : ".");
+      ui.show(all, verdict, items);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (!picks.some(p => p.classList.contains("on"))) return ui.status("Click at least one line first.");
+        grade(false);
+      },
+      answer() { picks.forEach(p => setOn(p, Number(p.dataset.k) in WRONG)); grade(true); },
+      reset() { picks.forEach(p => setOn(p, false)); unmark(); },
+    }));
+  }
+
+  // ---------- hosts: which host and port? ----------
+  function hosts(root) {
+    const HOSTS = ["localhost", "postgres", "dash_test", "python"];
+    const PORTS = ["5432", "8050", "8051"];
+    const ON = [ // [id, from, to, host, port]
+      ["a1", "Python in Positron's console", "the database", "localhost", "5432"],
+      ["a2", "<code>etl.py</code> in the python container", "the database", "postgres", "5432"],
+      ["a3", "a script in the python container", "the test app", "dash_test", "8050"],
+    ];
+    const FROM = [ // [id, from, to, port]
+      ["b1", "DBeaver", "the database", "5432"],
+      ["b2", "a browser", "the test app", "8051"],
+    ];
+    const NOTES = {
+      "a1-host": {
+        label: "Positron's console, host",
+        postgres: "the console runs on the droplet, which does not know the names of the containers: <i>failed to resolve host 'postgres'</i>.",
+        other: "the console runs on the droplet, which does not know the names of the containers. On the droplet, port 5432 leads to the postgres container.",
+      },
+      "a1-port": { label: "Positron's console, port", other: "the database listens on port 5432 (<code>\"5432:5432\"</code>)." },
+      "a2-host": {
+        label: "etl.py, host",
+        localhost: "in the python container, localhost is the container itself, where no database runs: <i>Connection refused</i>.",
+        python: "<code>python</code> is the container that etl.py runs in. The database runs in the container postgres.",
+        other: "dash_test runs the test app, not the database.",
+      },
+      "a2-port": { label: "etl.py, port", other: "the database listens on port 5432 in its container." },
+      "a3-host": {
+        label: "The script, host",
+        localhost: "in the python container, localhost is the container itself: <i>Connection refused</i>.",
+        other: "the test app runs in the container dash_test.",
+      },
+      "a3-port": {
+        label: "The script, port",
+        8051: "8051 is the port on the droplet. On dvbi_network, the python container reaches dash_test directly, where Dash listens on 8050: 8051 gives <i>Connection refused</i>.",
+        other: "Dash listens on port 8050 in its container.",
+      },
+      "b1-port": { label: "DBeaver, port", other: "port 5432 of the droplet leads to the database (<code>\"5432:5432\"</code>)." },
+      "b2-port": {
+        label: "The browser, port",
+        8050: "port 8050 of the droplet leads to the old app in the dash container. The test app has 8051 (<code>\"8051:8050\"</code>).",
+        other: "the test app has port 8051 on the droplet (<code>\"8051:8050\"</code>).",
+      },
+    };
+    root.innerHTML = `
+      <div class="intro"><p>With dash_test from exercise 4, <code>compose.yaml</code> publishes these ports: postgres <code>"5432:5432"</code>, dash <code>"8050:8050"</code> and dash_test <code>"8051:8050"</code>. All the containers are on dvbi_network. Choose the host and the port that each program uses.</p></div>
+      <div class="two" style="grid-template-columns: max-content minmax(0, 1fr);">
+        <div>
+          <p class="qt-title">On the droplet</p>
+          <table class="qt">
+            <thead><tr><th>From</th><th>To</th><th>Host</th><th>Port</th></tr></thead>
+            <tbody>${ON.map(([id, from, to, host, port]) => `<tr><td>${from}</td><td>${to}</td>` +
+              `<td>${selectHtml(`${id}-host`, host, HOSTS, `Host from ${from.replace(/<[^>]+>/g, "")} to ${to}`)}</td>` +
+              `<td>${selectHtml(`${id}-port`, port, PORTS, `Port from ${from.replace(/<[^>]+>/g, "")} to ${to}`)}</td></tr>`).join("")}</tbody>
+          </table>
+          <p class="qt-title" style="margin-top: 16px;">From your laptop: the host is the droplet's IP address</p>
+          <table class="qt">
+            <thead><tr><th>From</th><th>To</th><th>Port</th></tr></thead>
+            <tbody>${FROM.map(([id, from, to, port]) => `<tr><td>${from}</td><td>${to}</td>` +
+              `<td>${selectHtml(`${id}-port`, port, PORTS, `Port from ${from} to ${to}`)}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+        <div class="side"><div class="area-side"></div></div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = dropdowns(root, ui, NOTES, `
+      <p>Between containers on dvbi_network, the name of a container is the host, and the port is the one in the container. On the droplet, <code>localhost</code> and the published port lead into a container. From your laptop, the droplet's IP address and the published port.</p>`,
+      "All 8 right");
+  }
+
+  // ---------- env: a new key in .env ----------
+  function env(root) {
+    const OPTIONS = [
+      { ok: false, lines: ["docker restart python"],
+        why: "No: a restart keeps the container, and with it the values it got when it was created. etl.py gets the old key." },
+      { ok: true, lines: ["cd /root/dvbi", "docker compose up -d"],
+        why: "Yes: Compose sees that <code>.env</code> has changed, and creates the python container again, with the new key. dash and postgres keep running: they do not use <code>.env</code>." },
+      { ok: false, lines: ["cd /root/dvbi", "docker compose restart python"],
+        why: "No: as <code>docker restart</code>, it keeps the container with the old key." },
+      { ok: false, lines: ["cd /root", "docker compose up -d"],
+        why: "No: in <code>/root</code>, Compose finds no <code>compose.yaml</code> and stops with <i>no configuration file provided: not found</i>." },
+      { ok: true, lines: ["cd /root/dvbi", "docker compose down", "docker compose up -d"],
+        why: "Yes: <code>down</code> removes the three containers, and <code>up -d</code> creates them again, with the new key. The volumes and dvbi_network are external, so the data stays." },
+      { ok: false, lines: ["docker exec python python /app/etl.py"],
+        why: "No: a new run starts in the same container, which still has the old key." },
+    ];
+    const LETTERS = "ABCDEF";
+    root.innerHTML = `
+      <div class="two" style="margin-bottom: 12px;">
+        <div class="intro" style="max-width: 980px; margin: 0;"><p>Your API key has expired, and you paste a new key into <code>/root/dvbi/.env</code>. <code>etl.py</code> runs in the python container and reads the key with <code>os.environ["RAPIDAPI_KEY"]</code>.</p>
+          <p>After which commands does etl.py get the new key? Tick every one that works: more than one can be right.</p>
+          <div class="area-side" style="margin-top: 10px;"></div></div>
+        <div style="grid-column: 2; grid-row: 1;"><p class="label">The python service in compose.yaml (start)</p>${codeHtml("yaml", [
+          "  python:",
+          "    image: python:1.1.0",
+          "    container_name: python",
+          "    stdin_open: true",
+          "    env_file:",
+          "      - ./.env",
+          "      - ./postgres/.env",
+        ]).replace('class="code"', 'class="code" style="--cs: 15px;"')}</div>
+      </div>
+      <div class="choices">${OPTIONS.map((o, k) => `
+        <label class="choice">
+          <span class="choice-head"><input type="checkbox"> Commands ${LETTERS[k]}</span>
+          ${codeHtml("bash", o.lines)}
+          <span class="why" hidden>${o.why}</span>
+        </label>`).join("")}
+      </div>`;
+    // the intro sits in the first column and the file in the second
+    $(".two", root).style.gridTemplateColumns = "minmax(0, 1fr) max-content";
+    const cards = $$(".choice", root);
+    const boxOf = k => $("input", cards[k]);
+    const clear = () => cards.forEach(c => { c.classList.remove("ok", "bad", "no"); $(".why", c).hidden = true; });
+    function grade(showing) {
+      clear();
+      const picked = OPTIONS.map((o, k) => boxOf(k).checked);
+      const wrong = OPTIONS.filter((o, k) => picked[k] && !o.ok).length;
+      const missed = OPTIONS.filter((o, k) => !picked[k] && o.ok).length;
+      const all = !wrong && !missed;
+      OPTIONS.forEach((o, k) => {
+        if (picked[k]) cards[k].classList.add(o.ok ? "ok" : "bad");
+        else if (all) cards[k].classList.add("no");
+        $(".why", cards[k]).hidden = !(all || (picked[k] && !o.ok));
+      });
+      if (all) {
+        ui.show(true, showing ? "The answer: B and E" : "Right: B and E give etl.py the new key", [],
+          "<p>A container gets the values of its <code>env_file</code> when it is created, so it must be created again. B is enough: Compose creates only the containers whose setup has changed.</p>");
+        return;
+      }
+      const notes = [];
+      if (wrong) notes.push(`${wrong === 1 ? "A box you ticked does" : `${wrong} boxes you ticked do`} not work: see the red text.`);
+      if (missed) notes.push(`${missed === 1 ? "One more box works" : `${missed} more boxes work`}: which?`);
+      ui.show(false, "Not yet", notes);
+    }
+    root.addEventListener("change", e => { if (e.target.matches(".choice input")) { clear(); ui.hide(); } });
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (!OPTIONS.some((o, k) => boxOf(k).checked)) return ui.status("Tick at least one box first.");
+        grade(false);
+      },
+      answer() { OPTIONS.forEach((o, k) => { boxOf(k).checked = o.ok; }); grade(true); },
+      reset() { OPTIONS.forEach((o, k) => { boxOf(k).checked = false; }); clear(); ui.hide(); },
+    }));
+  }
+
+  // ---------- errors: drag the cause onto each message ----------
+  function errors(root) {
+    const CAUSES = { // in the order of the bank
+      localhost: "In a container, localhost is the container itself",
+      name: "A container with this name exists already",
+      port: "Another container uses this port on the droplet",
+      env: "The container was created without the variables of .env",
+      dns: "The droplet does not know the names of the containers",
+      path: "The path to the script in the container is missing",
+      inuse: "A container uses the image (also a stopped one)",
+    };
+    const MESSAGES = [ // [what was run, the error, its cause, the remark after Check]
+      ["<code>docker run -dit --name python --network dvbi_network -v data:/data python:1.1.0 bash</code>",
+        ["docker: Error response from daemon: Conflict. The container name \"/python\" is already in use by container \"1e8090f32c6b…\". You have to remove (or rename) that container to be able to reuse that name."],
+        "name", "In our setup, Compose creates the python container (<code>docker compose up -d</code>). With <code>docker run</code>, first remove the old one: <code>docker rm -f python</code>."],
+      ["<code>docker rmi python:1.1.0</code>",
+        ["Error response from daemon: conflict: unable to delete python:1.1.0 (must be forced) - container 1e8090f32c6b is using its referenced image 9ac12144cacf"],
+        "inuse", "The python container was created from python:1.1.0. Only an image that no container uses can be removed."],
+      ["<code>docker exec python python api_to_db.py</code>",
+        ["python: can't open file '//api_to_db.py': [Errno 2] No such file or directory"],
+        "path", "docker exec starts in <code>/</code> of the container: write <code>/app/api_to_db.py</code>, or add <code>-w /app</code>."],
+      ["<code>docker exec python python /app/etl.py</code>",
+        ["Traceback (most recent call last):", "…", "KeyError: 'RAPIDAPI_KEY'"],
+        "env", "The python service needs <code>./.env</code> under <code>env_file</code>, and the container must be created again."],
+      ["<code>docker exec python python /app/etl.py</code>",
+        ["…", "sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused", "\tIs the server running on that host and accepting TCP/IP connections?", "…"],
+        "localhost", "etl.py connects with <code>host=\"localhost\"</code>. In the python container, the host is <code>postgres</code>."],
+      ["A script on the droplet, run with the Python of the uv project",
+        ["…", "sqlalchemy.exc.OperationalError: (psycopg.OperationalError) failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution", "…"],
+        "dns", "The script connects with <code>host=\"postgres\"</code>. On the droplet, the host is <code>localhost</code>."],
+    ];
+    root.classList.add("l-errors");
+    root.innerHTML = `
+      <div class="err-top">
+        <p class="intro">Six error messages from our setup. Drag each cause onto its message. One cause is left over.</p>
+        <div class="area-side"></div>
+      </div>
+      <div class="bank">${Object.entries(CAUSES).map(([id, t]) => `<span class="chip cause" data-id="${id}">${esc(t)}</span>`).join("")}</div>
+      <div class="err-grid">${MESSAGES.map(([cmd, lines, answer, why], k) => `
+        <div class="err" data-answer="${answer}">
+          <p class="err-cmd">${cmd}</p>
+          ${termHtml(lines)}
+          <div class="slot" aria-label="Cause of message ${k + 1}"></div>
+          <p class="why" hidden>${why}</p>
+        </div>`).join("")}
+      </div>`;
+    const cards = $$(".err", root);
+    const slots = cards.map(c => $(".slot", c));
+    const unmark = () => { cards.forEach(c => { c.classList.remove("ok", "bad"); $(".why", c).hidden = true; }); slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      let right = 0;
+      cards.forEach((c, k) => {
+        const ok = drag.chipIn(slots[k])?.dataset.id === c.dataset.answer;
+        c.classList.add(ok ? "ok" : "bad");
+        slots[k].classList.add(ok ? "ok" : "bad");
+        $(".why", c).hidden = false;
+        if (ok) right++;
+      });
+      const all = right === cards.length;
+      ui.show(all, all ? (showing ? "The answer, with the fix under each message" : "All 6 right: the fix is under each message")
+        : `${right} of 6 right. The red ones have the wrong cause: the fix under each gives a clue.`, [],
+        "<p>Left over: <i>Another container uses this port on the droplet</i>. Its message ends <i>port is already allocated</i>.</p>");
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const empty = slots.filter(s => !drag.chipIn(s)).length;
+        if (empty) return ui.status(`Drag a cause onto every message first (${empty} left).`);
+        grade(false);
+      },
+      answer() {
+        drag.putAll(cards.map((c, k) => [$(`.chip[data-id="${c.dataset.answer}"]`, root), slots[k]]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- gitignore: commit to Git, or ignore ----------
+  function gitignore(root) {
+    const FILES = [ // [name, ignored?, the line of .gitignore or why it goes into Git]
+      ["compose.yaml", false, "holds no secrets: it only points to the <code>.env</code> files"],
+      [".env", true, "holds your API key (the line <code>.env</code>)"],
+      ["python/Dockerfile", false, "builds the image, so anybody with the repository can build it"],
+      ["uv.lock", false, "with <code>pyproject.toml</code>, <code>uv sync</code> makes the same <code>.venv</code> from it"],
+      ["postgres/.env", true, "holds the database password (the line <code>.env</code> covers every file named .env)"],
+      [".venv", true, "is large and made for the droplet: <code>uv sync</code> makes it again (the line <code>.venv</code>)"],
+      ["python/app/etl.py", false, "is the code of our pipeline"],
+      ["postgres/.env.example", false, "has the names of the variables with made-up values, so others can make their own <code>.env</code>. The line <code>.env</code> does not cover it"],
+      ["dash/__pycache__", true, "is made by Python when it runs the code (the line <code>__pycache__/</code>)"],
+      ["crontab.txt", false, "holds the jobs of the project, without secrets"],
+      ["16-integration/api_to_db.log", true, "is the output of a cron job, which grows with every run (the line <code>*.log</code>)"],
+      [".gitignore", false, "goes into Git, so that every copy of the repository keeps the same files out"],
+    ];
+    root.innerHTML = `
+      <div class="intro"><p>The files and folders of the project <code>/root/dvbi</code>. Drag each one into <b>Commit to Git</b> (it goes to GitHub) or <b>Ignore</b> (a line in <code>.gitignore</code> keeps it on the droplet). You can also click a file, and then its place.</p></div>
+      <div class="bank">${FILES.map(([f], k) => `<span class="chip term" data-id="${k}">${esc(f)}</span>`).join("")}</div>
+      <div class="l-sort" style="margin-top: 12px;">
+        <div><p class="bin-head">Commit to Git <small>(and push to GitHub)</small></p><div class="slot bin" data-ignored="false" aria-label="Commit to Git"></div></div>
+        <div><p class="bin-head">Ignore <small>(a line in .gitignore)</small></p><div class="slot bin" data-ignored="true" aria-label="Ignore"></div></div>
+        <div class="area-side"></div>
+      </div>`;
+    const bins = $$(".bin", root);
+    const chips = $$(".chip", root);
+    const unmark = () => { chips.forEach(c => c.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      chips.forEach(c => {
+        const [name, ignored, why] = FILES[Number(c.dataset.id)];
+        const ok = c.closest(".bin").dataset.ignored === String(ignored);
+        c.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`<code>${esc(name)}</code> ${ignored ? "is ignored: it" : "goes into Git: it"} ${why}.`);
+      });
+      const all = right === chips.length;
+      ui.show(all, all ? (showing ? "The answer" : `All ${chips.length} right`) :
+        `${right} of ${chips.length} right. Move the red ones and check again, or show the answer.`, firstNotes(notes, 3), `
+        <p>Our <code>.gitignore</code>:</p>${termHtml([
+          "# Secrets, such as passwords, stay on the droplet",
+          ".env",
+          "# Files that Python creates when it runs the code",
+          "__pycache__/",
+          "# Virtual environments",
+          ".venv",
+          "# Logs of the cron jobs",
+          "*.log",
+        ])}<p><code>postgres/.env.example</code> goes into Git: the line <code>.env</code> only covers files named exactly <code>.env</code>.</p>`);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const left = $$(".chip", $(".bank", root)).length;
+        if (left) return ui.status(`Drag every file into one of the two boxes first (${left} left).`);
+        grade(false);
+      },
+      answer() {
+        drag.putAll(chips.map(c => [c, bins[FILES[Number(c.dataset.id)][1] ? 1 : 0]]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- conflict: the order of the steps after a refused push ----------
+  function conflict(root) {
+    const CARDS = { // [the step, the remark when it is in a wrong place]
+      add: [codeHtml("bash", ["git add python/app/etl.py"]),
+        "<code>git add</code> comes after the edit and stages the edited file. Right after the pull, it would mark the conflict as resolved with the markers still in the file: they would go to GitHub, and Python would stop with a SyntaxError."],
+      push: [codeHtml("bash", ["git push"]),
+        "<code>git push</code> comes last: before the merge commit, it is refused again."],
+      clone: [codeHtml("bash", ["git clone git@github.com:your-username/dvbi.git"]),
+        "<code>git clone</code> is not needed: it makes a new copy of the repository from GitHub, in a new folder, without your commit."],
+      pull: [codeHtml("bash", ["git pull"]),
+        "<code>git pull</code> comes first: it brings the teammate's commit, and with it the conflict."],
+      commit: [codeHtml("bash", ["git commit -m \"Merge the symbol from GitHub\""]),
+        "<code>git commit</code> comes after <code>git add</code>: before it, Git stops with <i>Committing is not possible because you have unmerged files</i>."],
+      edit: ["<span class=\"card-text\">Edit <code>etl.py</code>: keep one <code>\"symbol\"</code> line, and delete the lines with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code></span>",
+        "The edit comes right after the pull: before the pull, etl.py has no conflict to resolve."],
+    };
+    const ORDER = ["pull", "edit", "add", "commit", "push"];
+    root.innerHTML = `
+      <div class="intro" style="margin-bottom: 8px;"><p>On the droplet, you changed <code>"symbol": "MSFT"</code> to <code>"NVDA"</code> in <code>python/app/etl.py</code> and committed it. Your teammate changed the same line to <code>"TSLA"</code> and pushed first. Now your push is refused.</p>
+        <p>Drag five steps into an order that gets both commits onto GitHub. One step is not needed.</p></div>
+      <div class="two" style="grid-template-columns: minmax(0, 1fr) 640px; margin-bottom: 8px;">
+        <div class="rule">
+          <p><span class="rule-title">The Git commands</span> <span class="pos">with their buttons in Positron’s Source Control</span></p>
+          <dl class="git-cmds">
+            <dt><code>git add</code></dt><dd>moves the changes of a file to the staging area, ready for the next commit <span class="pos">(+)</span></dd>
+            <dt><code>git clone</code></dt><dd>copies a repository from GitHub into a new folder</dd>
+            <dt><code>git commit</code></dt><dd>saves the staged changes as a commit in the local repository <span class="pos">(✓ Commit)</span></dd>
+            <dt><code>git pull</code></dt><dd>brings the new commits from GitHub and merges them with yours <span class="pos">(⋯ → Pull)</span></dd>
+            <dt><code>git push</code></dt><dd>sends your new commits to GitHub <span class="pos">(⋯ → Push)</span></dd>
+          </dl>
+        </div>
+        ${termHtml([
+          `${PROMPT} git push`,
+          "To github.com:your-username/dvbi.git",
+          " ! [rejected]        main -> main (fetch first)",
+          "error: failed to push some refs to 'github.com:your-username/dvbi.git'",
+          "hint: Updates were rejected because the remote contains work that you do not",
+          "hint: have locally. This is usually caused by another repository pushing to",
+          "hint: the same ref. If you want to integrate the remote changes, use",
+          "hint: 'git pull' before pushing again.",
+        ])}
+      </div>
+      <div class="l-order">
+        <div><p class="label">Steps</p><div class="bank cards">${Object.entries(CARDS).map(([id, [html]]) =>
+          `<div class="chip card" data-id="${id}" aria-label="${esc(html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'))}">${html}</div>`).join("")}</div></div>
+        <div>
+          <p class="label">In this order</p>
+          <ol class="steps">${ORDER.map((id, k) => `<li class="step"><span class="step-n">${k + 1}</span><div class="slot card-slot" aria-label="Step ${k + 1}"></div></li>`).join("")}</ol>
+        </div>
+        <div class="area-side"></div>
+      </div>`;
+    const slots = $$(".card-slot", root);
+    const unmark = () => { slots.forEach(s => s.classList.remove("ok", "bad")); ui.hide(); };
+    const drag = placer(root, unmark);
+    function grade(showing) {
+      const notes = [];
+      let right = 0;
+      slots.forEach((s, k) => {
+        const id = drag.chipIn(s)?.dataset.id;
+        const ok = id === ORDER[k];
+        s.classList.add(ok ? "ok" : "bad");
+        if (ok) right++;
+        else notes.push(`Step ${k + 1}: ${CARDS[id][1]}`);
+      });
+      const all = right === ORDER.length;
+      ui.show(all, all ? (showing ? "The answer" : "Right: both commits reach GitHub") :
+        `${right} of 5 steps right`, firstNotes(notes, 3), `
+        <p>After <code>git pull</code>, etl.py has both lines between the markers:</p>${termHtml([
+          "<<<<<<< HEAD",
+          "    \"symbol\": \"NVDA\",",
+          "=======",
+          "    \"symbol\": \"TSLA\",",
+          ">>>>>>> 3acada1c4b93eca0a009f8633ac008915158102b",
+        ])}<p>The commit after <code>git add</code> is a merge commit: it joins your commit and the teammate's, and <code>git push</code> sends both to GitHub.</p>`);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        if (slots.some(s => !drag.chipIn(s))) return ui.status("Drag a step into every place first.");
+        grade(false);
+      },
+      answer() {
+        drag.putAll(ORDER.map((id, k) => [$(`.chip[data-id="${id}"]`, root), slots[k]]));
+        unmark();
+        grade(true);
+      },
+      reset() { drag.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- The insurance claims of the exercises star and casewhen ----------
+  const CL = {
+    STEPS: [ // [the column of the first table, the key in the fact table, the word in the remarks]
+      ["Reported", "reported_date_key", "reported"],
+      ["Inspected", "inspected_date_key", "inspected"],
+      ["Approved", "approved_date_key", "approved"],
+      ["Paid", "paid_date_key", "paid"],
+    ],
+    CLAIMS: [ // [claim number, claim type, insurance, amount in DKK, the date of each step (null: not yet)]
+      [501, "Water damage", "Home", 18500, ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"]],
+      [502, "Burglary", "Home", 7200, ["2026-11-23", "2026-11-24", "2026-11-26", null]],
+      [503, "Collision", "Car", 12900, ["2026-11-24", "2026-11-25", null, null]],
+      [504, "Water damage", "Home", 4300, ["2026-11-26", null, null, null]],
+    ],
+    INSURANCE: { "Water damage": "Home", Burglary: "Home", Collision: "Car" },
+    FIRST: ["Water damage", "Burglary", "Collision"], // the answer of star: the keys in the order the types first come
+    DAYS: [["2026-11-23", "Monday"], ["2026-11-24", "Tuesday"], ["2026-11-25", "Wednesday"], ["2026-11-26", "Thursday"]],
+    dateKey: d => (d === null ? "-1" : d.replaceAll("-", "")),
+  };
+
+  // ---------- star: from one table to a star schema ----------
+  function star(root) {
+    const { STEPS, CLAIMS, INSURANCE, FIRST, DAYS, dateKey } = CL;
+    const keyDate = k => `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6)}`;
+    const TYPE_KEYS = ["1", "2", "3"];
+    const DATE_KEYS = ["-1", ...DAYS.map(([d]) => dateKey(d))];
+    const TOTAL = TYPE_KEYS.length * 2 + 2 + CLAIMS.length * 5;
+    const src = k => `<span class="key src" data-key="${k}" aria-label="Key ${k}">${k}</span>`;
+    const pick = (id, options, label) => `<select data-id="${id}" aria-label="${esc(label)}"><option value="">Choose…</option>` +
+      options.map(o => (Array.isArray(o) ? o : [o, o])).map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("") + "</select>";
+    const slot = (i, col, name, narrow) =>
+      `<span class="kslot${narrow ? " narrow" : ""}" data-row="${i}" data-col="${col}" data-label="${name} of claim ${CLAIMS[i][0]}"></span>`;
+    root.innerHTML = `
+      <div class="star-top">
+        <div class="intro">
+          <p>An insurance company follows how its claims move from the report to the inspection, the approval and the payment. The table shows four claims at the end of 26 November 2026: an empty cell means that the step has not happened yet.</p>
+          <p>One way to structure the table is the star schema below. The keys of the dimensions are given. Drag them into the fact table, and choose the missing values in the dimensions. You can also click a key, and then the cells it goes into.</p>
+        </div>
+        <div>
+          <p class="qt-title">Four claims at the end of 26 November 2026</p>
+          <table class="qt flat">
+            <thead><tr><th>Claim</th><th>Claim type</th><th>Insurance</th><th>Amount (DKK)</th>${STEPS.map(([h]) => `<th>${h}</th>`).join("")}</tr></thead>
+            <tbody>${CLAIMS.map(([n, type, ins, amount, dates]) => `<tr><td>${n}</td><td>${type}</td><td>${ins}</td><td>${amount}</td>${dates.map(d => `<td>${d ?? ""}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="l-star">
+        <div class="dims">
+          <div>${gridHtml({
+            title: "claims_star.dim_claim_type",
+            cols: [["claim_type_key", "pk"], ["claim_type", "str"], ["insurance", "str"]],
+            rows: TYPE_KEYS.map(k => [k, "", ""]),
+            cell: (v, i, k) => (k === 0 ? src(v) : k === 1
+              ? pick(`type-${TYPE_KEYS[i]}`, ["Burglary", "Collision", "Water damage"], `claim_type of the key ${TYPE_KEYS[i]}`)
+              : pick(`ins-${TYPE_KEYS[i]}`, ["Car", "Home"], `insurance of the key ${TYPE_KEYS[i]}`)),
+          })}</div>
+          <div>${gridHtml({
+            title: "claims_star.dim_date",
+            cols: [["date_key", "pk"], ["full_date", "date"], ["day_name", "str"]],
+            rows: [["-1", null, null], ...DAYS.map(([d, name]) => [dateKey(d), d, name])],
+            cell: (v, i, k) => (k === 0 ? src(v) : i > 0 ? esc(v) : k === 1
+              ? pick("full", [["NULL", "[NULL]"], ...DAYS.map(([d]) => d)], "full_date of the key -1")
+              : pick("day", ["Not yet", ...DAYS.map(([, name]) => name)], "day_name of the key -1")),
+          })}</div>
+        </div>
+        <div class="fact">${gridHtml({
+          title: "claims_star.fact_claim",
+          cols: [["claim_number", "pk"], ["claim_type_key", "num"], ...STEPS.map(([, key]) => [key, "num"]), ["amount_dkk", "num"]],
+          rows: CLAIMS.map(([n, , , amount]) => [n, "", "", "", "", "", amount.toFixed(2)]),
+          cell: (v, i, k) => (k === 1 ? slot(i, "type", "claim_type_key", true)
+            : k >= 2 && k <= 5 ? slot(i, k - 2, STEPS[k - 2][1], false) : esc(v)),
+        })}</div>
+        <div class="area-side"></div>
+        <svg class="links" aria-hidden="true"></svg>
+      </div>`;
+    const box = $(".l-star", root);
+    const sels = $$("select", box);
+    const selOf = id => $(`select[data-id="${id}"]`, box);
+    const slots = $$(".kslot", box);
+    const slotOf = (i, col) => $(`.kslot[data-row="${i}"][data-col="${col}"]`, box);
+    const unmark = () => { [...sels, ...slots].forEach(el => el.classList.remove("ok", "bad", "missing")); ui.hide(); };
+    const keys = keyPlacer(box, unmark);
+    box.addEventListener("change", e => { if (e.target.matches("select")) unmark(); });
+
+    // The lines of the star schema: from the key of each dimension to its foreign keys in the fact table. The date
+    // keys share one line from dim_date, which splits into four.
+    function drawLinks() {
+      const at = box.getBoundingClientRect();
+      const r = el => { const b = el.getBoundingClientRect(); return { x: (b.left + b.right) / 2 - at.left, top: b.top - at.top, bottom: b.bottom - at.top }; };
+      const [typeGrid, dateGrid] = $$(".dims table", box);
+      const fact = $$(".fact thead th", box); // [row number, claim_number, claim_type_key, 4 date keys, amount_dkk]
+      const typeKey = r($$("thead th", typeGrid)[1]), dateKeyCol = r($$("thead th", dateGrid)[1]);
+      const typeEnd = r(fact[2]), dateEnds = fact.slice(3, 7).map(r);
+      const typeBottom = r(typeGrid).bottom, dateBottom = r(dateGrid).bottom, top = typeEnd.top;
+      const bus = dateBottom + Math.min(14, (top - dateBottom) / 3);
+      const xs = [dateKeyCol.x, ...dateEnds.map(e => e.x)];
+      const paths = [
+        `M${typeKey.x},${typeBottom} V${bus} H${typeEnd.x} V${top}`,
+        `M${dateKeyCol.x},${dateBottom} V${bus} M${Math.min(...xs)},${bus} H${Math.max(...xs)}`,
+        ...dateEnds.map(e => `M${e.x},${bus} V${top}`),
+      ];
+      $("svg.links", box).innerHTML = paths.map(d => `<path d="${d}"/>`).join("") +
+        [typeEnd, ...dateEnds].map(e => `<circle cx="${e.x}" cy="${top - 3}" r="3.5"/>`).join("");
+    }
+    const resized = new ResizeObserver(drawLinks);
+    [box, ...$$("table", box)].forEach(el => resized.observe(el));
+    document.fonts?.ready.then(drawLinks);
+
+    function grade(showing) {
+      const notes = [], keyNotes = [];
+      let right = 0;
+      const mark = (el, ok) => { el.classList.remove("missing"); el.classList.add(ok ? "ok" : "bad"); if (ok) right++; };
+      // dim_claim_type: one row for each claim type, with the insurance of its claims; the keys can be in any order
+      const typeOf = {}, rows = {};
+      TYPE_KEYS.forEach(k => { const t = selOf(`type-${k}`).value; typeOf[k] = t; rows[t] = (rows[t] ?? 0) + 1; });
+      const twice = Object.keys(rows).filter(t => rows[t] > 1), none = Object.keys(INSURANCE).filter(t => !rows[t]);
+      const wrongIns = new Set();
+      TYPE_KEYS.forEach(k => {
+        const t = typeOf[k], ins = selOf(`ins-${k}`);
+        mark(selOf(`type-${k}`), rows[t] === 1);
+        mark(ins, ins.value === INSURANCE[t]);
+        if (ins.value !== INSURANCE[t]) wrongIns.add(t);
+      });
+      if (twice.length) {
+        notes.push(`<b>dim_claim_type:</b> ${twice.map(t => `${t} is in ${rows[t] === 2 ? "two" : "three"} rows`).join(", ")}, and ${none.join(" and ")} ${none.length === 1 ? "is" : "are"} in none. A dimension holds each claim type once: the claims of a type share its key.`);
+      }
+      wrongIns.forEach(t => notes.push(`<b>dim_claim_type, ${t}:</b> the table gives ${t} claims the insurance ${INSURANCE[t]}.`));
+      // dim_date: the row -1
+      const full = selOf("full"), day = selOf("day");
+      mark(full, full.value === "NULL");
+      mark(day, day.value === "Not yet");
+      if (full.value !== "NULL") notes.push("<b>dim_date, the row -1:</b> it stands for a step that has not happened yet, so it has no date: [NULL].");
+      if (day.value !== "Not yet") notes.push("<b>dim_date, the row -1:</b> its day_name says what the row stands for: Not yet.");
+      // fact_claim: the keys
+      CLAIMS.forEach(([n, type, , , dates], i) => {
+        const s = slotOf(i, "type"), k = keys.value(s);
+        const why = DATE_KEYS.includes(k) ? `${k} is a key of dim_date. claim_type_key points to dim_claim_type.`
+          : typeOf[k] !== type ? `the key ${k} is ${typeOf[k]} in your dim_claim_type, but claim ${n} is ${type}.` : "";
+        mark(s, !why);
+        if (why) keyNotes.push(`<b>${n}, claim_type_key:</b> ${why}`);
+        STEPS.forEach(([, col, word], c) => {
+          const d = slotOf(i, c), got = keys.value(d), date = dates[c];
+          const why = got === dateKey(date) ? ""
+            : TYPE_KEYS.includes(got) ? `${got} is a key of dim_claim_type. The date keys point to dim_date.`
+              : date === null ? `claim ${n} is not ${word} yet. A step that has not happened gets -1, the row Not yet of dim_date.`
+                : got === "-1" ? `claim ${n} was ${word} on ${date}, so it gets the key of that date, not -1.`
+                  : `${got} is the date ${keyDate(got)}, but claim ${n} was ${word} on ${date}.`;
+          mark(d, !why);
+          if (why) keyNotes.push(`<b>${n}, ${col}:</b> ${why}`);
+        });
+      });
+      const all = right === TOTAL;
+      ui.show(all, all ? (showing ? "The answer" : `All ${TOTAL} right`) :
+        `${right} of ${TOTAL} right. Change the red ones and check again, or show the answer.`, firstNotes([...notes, ...keyNotes], 4), `
+        <ul>
+          <li>One row per claim, with a date key for each step. All four point to <code>dim_date</code>: the date dimension plays four roles.</li>
+          <li>A step that has not happened yet gets <code>-1</code>, the row <i>Not yet</i>, so no foreign key is NULL. When the step happens, the row is updated with the key of its date.</li>
+          <li>The claim type and the insurance are in <code>dim_claim_type</code>, once each: claims 501 and 504 share one key.</li>
+        </ul>`);
+    }
+    const ui = wireControls($(".area-side", root), () => ({
+      check() {
+        const empty = [...sels.filter(s => !s.value), ...slots.filter(s => keys.value(s) === null)];
+        if (empty.length) {
+          [...sels, ...slots].forEach(el => el.classList.toggle("missing", empty.includes(el)));
+          return ui.status(`Fill in every empty cell first (${empty.length} left).`);
+        }
+        grade(false);
+      },
+      answer() {
+        FIRST.forEach((t, j) => { selOf(`type-${TYPE_KEYS[j]}`).value = t; selOf(`ins-${TYPE_KEYS[j]}`).value = INSURANCE[t]; });
+        selOf("full").value = "NULL";
+        selOf("day").value = "Not yet";
+        CLAIMS.forEach(([, type, , , dates], i) => {
+          keys.set(slotOf(i, "type"), TYPE_KEYS[FIRST.indexOf(type)]);
+          dates.forEach((d, c) => keys.set(slotOf(i, c), dateKey(d)));
+        });
+        unmark();
+        grade(true);
+      },
+      reset() { sels.forEach(s => { s.value = ""; }); keys.reset(); unmark(); },
+    }));
+  }
+
+  // ---------- casewhen: an inner join and case when: fill in the blanks of the query from the tables and the result ----------
+  function casewhen(root) {
+    const { STEPS, CLAIMS, FIRST, DAYS, dateKey } = CL;
+    const BLANKS = {
+      col: {
+        w: 10, label: "the column of dim_date", accept: ["full_date"], show: "full_date",
+        why: "Which column of dim_date holds the date that the result shows?",
+        hints: {
+          date_key: "<code>d.date_key</code> gives the key, 20261126 and -1. The result shows the date itself.",
+          day_name: "<code>d.day_name</code> gives Thursday for 501, and Not yet for the others. The result shows the date.",
+          paid_date_key: "<code>paid_date_key</code> is a column of fact_claim (<code>f</code>), not of dim_date (<code>d</code>): PostgreSQL stops with <i>column d.paid_date_key does not exist</i>.",
+        },
+      },
+      cond: {
+        w: 17, label: "the key after when", accept: ["paid_date_key"], show: "paid_date_key",
+        why: "Which key of fact_claim is not -1 for the claim that is paid, and -1 for the others?",
+        hints: {
+          approved_date_key: "<code>approved_date_key</code> is not -1 for 501 and 502, so 502 would be paid too. In the result, only 501 is paid.",
+          inspected_date_key: "<code>inspected_date_key</code> is not -1 for 501, 502 and 503, so all three would be paid.",
+          reported_date_key: "Every claim is reported, so all four would be paid.",
+          full_date: "<code>full_date</code> is a column of dim_date, not of fact_claim (<code>f</code>): PostgreSQL stops with <i>column f.full_date does not exist</i>.",
+          date_key: "fact_claim has no column date_key (its date keys are named after the steps): PostgreSQL stops with <i>column f.date_key does not exist</i>.",
+        },
+      },
+      yes: {
+        w: 11, label: "after then", accept: ["paid"], show: "paid", cs: true,
+        why: "What does the column status say for the claim that is paid?",
+        hints: {
+          "in process": "<i>in process</i> is the status of the claims that are not paid: it goes after <code>else</code>.",
+          "'paid'": "The quotes are there already: type only the text between them.",
+          paid: "The text between the quotes goes into the result as it is, and the result has <i>paid</i> in small letters.",
+        },
+      },
+      no: {
+        w: 11, label: "after else", accept: ["in process"], show: "in process", cs: true,
+        why: "What does the column status say for the claims that are not paid?",
+        hints: {
+          paid: "<i>paid</i> goes after <code>then</code>. <code>else</code> gives the status of all the other claims.",
+          "'in process'": "The quotes are there already: type only the text between them.",
+          "in process": "The text between the quotes goes into the result as it is, and the result has <i>in process</i> in small letters.",
+        },
+      },
+      name: {
+        w: 8, label: "after end as", accept: ["status"], show: "status",
+        why: "<code>end as</code> gives the new column its name: see the result.",
+      },
+      fk: {
+        w: 17, label: "the key of fact_claim after on", accept: ["paid_date_key"], show: "paid_date_key",
+        why: "Which key of fact_claim gives 501 the date 2026-11-26, and the other claims the row -1?",
+        hints: {
+          approved_date_key: "Then the claims get their approval dates: 2026-11-25 for 501 and 2026-11-26 for 502. The result shows 2026-11-26 for 501 only.",
+          inspected_date_key: "Then 501, 502 and 503 get the dates of their inspections.",
+          reported_date_key: "Then every claim gets the date of its report, and no row has [NULL].",
+          claim_type_key: "<code>claim_type_key</code> points to dim_claim_type. Its keys 1, 2 and 3 are not in dim_date, so the inner join finds no rows at all.",
+          date_key: "fact_claim has no column date_key: PostgreSQL stops with <i>column f.date_key does not exist</i>.",
+        },
+      },
+      pk: {
+        w: 10, label: "the key of dim_date after on", accept: ["date_key"], show: "date_key",
+        why: "The foreign key is compared with the primary key of dim_date.",
+        hints: {
+          full_date: "The foreign key holds keys such as 20261126, not dates: PostgreSQL stops with <i>operator does not exist: integer = date</i>.",
+          paid_date_key: "dim_date has no column paid_date_key: PostgreSQL stops with <i>column d.paid_date_key does not exist</i>.",
+        },
+      },
+    };
+    root.innerHTML = `
+      <p class="intro">The company wants to see which claims are paid and which are still in process. The query joins the two tables of the star schema from exercise 11 and adds a status with <code>case when</code>. Fill in the blanks of the query, so that it gives the result next to it: type in the boxes, and press Enter or <b>Check</b>.</p>
+      <div class="join-tables">
+        <div>${gridHtml({
+          title: "claims_star.fact_claim",
+          cols: [["claim_number", "pk"], ["claim_type_key", "num"], ...STEPS.map(([, key]) => [key, "num"]), ["amount_dkk", "num"]],
+          rows: CLAIMS.map(([n, type, , amount, dates]) => [n, FIRST.indexOf(type) + 1, ...dates.map(dateKey), amount.toFixed(2)]),
+        })}</div>
+        <div>${gridHtml({
+          title: "claims_star.dim_date",
+          cols: [["date_key", "pk"], ["full_date", "date"], ["day_name", "str"]],
+          rows: [["-1", null, "Not yet"], ...DAYS.map(([d, name]) => [dateKey(d), d, name])],
+        })}</div>
+      </div>
+      <div class="l-join">
+        <div><p class="label">SQL query</p>${codeHtml("sql", [
+          "select f.claim_number,",
+          "       d.[[col]] as paid_date,",
+          "       case",
+          "           when f.[[cond]] <> -1 then '[[yes]]'",
+          "           else '[[no]]'",
+          "       end as [[name]]",
+          "from claims_star.fact_claim as f",
+          "inner join claims_star.dim_date as d",
+          "on f.[[fk]] = d.[[pk]]",
+          "order by f.claim_number;",
+        ], BLANKS)}</div>
+        <div><p class="label">The result</p>${gridHtml({
+          cols: [["claim_number", "num"], ["paid_date", "date"], ["status", "str"]],
+          rows: CLAIMS.map(([n, , , , dates]) => [n, dates[3], dates[3] === null ? "in process" : "paid"]),
+        })}</div>
+        <div class="area-side"></div>
+      </div>`;
+    let api;
+    const ui = wireControls($(".area-side", root), () => api);
+    api = typedBlanks(root, ui, BLANKS, `
+      <p>Every claim finds its row in dim_date: a claim that is not paid has the key -1, and the row -1 has no date (<code>[NULL]</code>). So the inner join keeps all four claims. With NULL instead of -1, it would keep only 501.</p>
+      <p><code>case when</code> gives <i>paid</i> when <code>paid_date_key</code> is not -1, and <i>in process</i> otherwise.</p>`,
+      "All 7 right: the query gives the result", 3);
+  }
+
+  // ---------- Which exercise ----------
+  const EXERCISES = { terms, dockerfile, cache, compose, mistakes, hosts, env, errors, gitignore, conflict, star, casewhen };
+  const embedded = window.parent !== window;
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const name = EXERCISES[window.name] ? window.name : EXERCISES[fromHash] ? fromHash : "terms";
+  const app = $("#app");
+  EXERCISES[name](app);
+
+  if (embedded) {
+    // In a reveal.js slide: pass the navigation keys on to the deck, so the arrow keys still move between slides
+    // after a click in here (but not while a dropdown or a blank has the focus, where they move the choice or the
+    // cursor)
+    const NEXT = ["ArrowRight", "ArrowDown", "PageDown"], PREV = ["ArrowLeft", "ArrowUp", "PageUp"];
+    window.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.target.closest?.("input, select, textarea")) return;
+      const method = NEXT.includes(e.key) ? "next" : PREV.includes(e.key) ? "prev" : null;
+      if (!method) return;
+      e.preventDefault();
+      window.parent.postMessage(JSON.stringify({ method, args: [] }), "*");
+    });
+  } else {
+    app.insertAdjacentHTML("beforeend", `<p class="pages">Exercises: ${Object.keys(EXERCISES).map(n => `<a href="#${n}">${n}</a>`).join("")}</p>`);
+    window.addEventListener("hashchange", () => location.reload());
+  }
+})();
+</script>
+</body>
+</html>
