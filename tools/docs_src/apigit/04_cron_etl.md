@@ -112,6 +112,7 @@ df.to_sql("results", engine, schema="etl", if_exists="append", index=False)
 print(pd.read_sql("select * from etl.results", engine))
 ```
 
+- `column "x" is of type timestamp without time zone but expression is of type character varying`: the column is still text (`read_csv` reads dates as text). Convert **and assign**: `df["x"] = pd.to_datetime(df["x"])`, or `pd.read_csv(..., parse_dates=["x"])`. A bare `pd.to_datetime(df.x)` changes nothing: pandas returns a new column. Check with `df.dtypes`.
 - `to_sql` matches columns **by name**; missing columns get their defaults (`serial`). `if_exists="append"` adds rows (default: error if the table exists); `index=False` leaves out the data frame's index.
 - Host rule: `localhost` where Postgres' port is published (the droplet, Positron); the **container name** (`postgres`) from another container on the same Docker network. `localhost` inside a container is the container itself → *Connection refused*. Container names don't resolve on the droplet → *failed to resolve host 'postgres'*.
 - Run the same ETL twice and the rows are there twice. Load only new rows: read what is in the table, then `df = df[~df["key"].isin(in_table["key"])]`.

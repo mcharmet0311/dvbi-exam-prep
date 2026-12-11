@@ -44,6 +44,8 @@ ssh -T git@github.com                              # "Hi <user>! You've successf
 | `git restore --staged file.py` | Unstage (keep the changes) | `−` |
 | `git rm --cached file` | Stop tracking a file but keep it on disk (after adding it to `.gitignore`) | |
 
+**Stuck in `git log` / `git diff`** (a `:` or `(END)` at the bottom, Ctrl+C does nothing)? That's the pager `less`: press **`q`** to quit. Space = next page, `b` = back, `/word` = search. Avoid it with `git --no-pager log --oneline --graph`, or limit it: `git log --oneline -n 10`.
+
 Clone links: **HTTPS** (`https://github.com/user/repo.git`) works for public repositories without a key; **SSH** (`git@github.com:user/repo.git`) uses your SSH key, needed to push to your own repositories.
 
 ## Branches
