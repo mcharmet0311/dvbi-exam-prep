@@ -1,6 +1,6 @@
 # 5 · Cleanup
 
-Everything happened in `ex_dash/` on your own computer: nothing on the droplet, no packages added. `ex_dash/` is in `.gitignore`, so it never ends up in the repository.
+Everything happened in `ex_dash/` on your own computer: nothing on the droplet, no packages added. If you committed `ex_dash/`, it is in the repository too: keeping it there as an exam reference is fine, and then no cleanup is needed at all.
 
 ## Keep first
 

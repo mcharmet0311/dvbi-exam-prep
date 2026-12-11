@@ -1,0 +1,8 @@
+center_id,center_name,city,region,format,opened_year
+C1,Aarhus Harbour,Aarhus,Central,Premium,2018
+C2,Aarhus North,Aarhus,Central,Basic,2021
+C3,Odense City,Odense,South,Premium,2019
+C4,Aalborg Centre,Aalborg,North,Basic,2020
+C5,Vejle Fjord,Vejle,South,Studio,2023
+C6,Esbjerg West,Esbjerg,South,Basic,2022
+C7,Randers Mill,Randers,Central,Studio,2024

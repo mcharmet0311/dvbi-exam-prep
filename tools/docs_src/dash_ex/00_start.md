@@ -32,7 +32,7 @@ cp "$src"/*.csv ex_dash/data/
 cp "$src/buggy_app.py" ex_dash/
 ```
 
-After the setup, `ex_dash/` holds only `data/` and `buggy_app.py`: **you create every other file yourself** (`prep.py` in exercise 1, `charts.py`, `first_app.py`, `app.py` later). `ex_dash/` is in `.gitignore`: it is never committed. Open the project folder in Positron and make the new files in `ex_dash/`. Run a script from that folder: `cd ex_dash`, then e.g. `uv run python prep.py` (uv finds the project's environment in the parent folder). Every script finds the data with `DATA = Path(__file__).resolve().parent / "data"`.
+After the setup, `ex_dash/` holds only `data/` and `buggy_app.py`: **you create every other file yourself** (`prep.py` in exercise 1, `charts.py`, `first_app.py`, `app.py` later). Commit and push `ex_dash/` with the project: your solutions then reach the Mac as a reference for the exam. Open the project folder in Positron and make the new files in `ex_dash/`. Run a script from that folder: `cd ex_dash`, then e.g. `uv run python prep.py` (uv finds the project's environment in the parent folder). Every script finds the data with `DATA = Path(__file__).resolve().parent / "data"`.
 
 ## The data
 
