@@ -47,6 +47,7 @@ fig.update_traces(marker_color="#1f77b4")               # one colour for all bar
 - `labels={column: "Axis title"}` renames axis/legend titles; `""` hides one.
 - `color_discrete_map` fixes a colour per category, the same in every chart (a reader shouldn't have to re-learn the key). `color_discrete_sequence=["#1f77b4"]` gives one colour.
 - Highlight one series: grey for the rest, one colour for the point (pre-attentive focus).
+- Title cut off at the top: the title sits in the top margin, and `margin={"t": 20}` is too small for it. Use `margin={"t": 50}`, or no `title=` and an `html.H5(...)` above the graph in the card (cleaner). Same for the empty "No data" figures.
 - Fixed height: `height=300` in `px.*(...)` or `update_layout`. In Dash, `dcc.Graph(style={"height": "300px"})` also works.
 - Hover: `hover_data=["center_name", "campaign"]`.
 

@@ -43,6 +43,22 @@ dbc.Container([
 
 12 columns per Row. `md=6` = half the width from medium screens up (stacked on a phone); `width=6` = always half. More than 12 in a Row wraps to a new line (usually a bug).
 
+## Tabs
+
+Put each section's content **inside** a `dbc.Tab` (tested, Dash 4.5):
+
+```python
+dbc.Tabs([
+    dbc.Tab(section1, label="Over time"),       # section1 = a dbc.Card(...) as usual
+    dbc.Tab(section2, label="Centres"),
+], className="mt-3")
+```
+
+- Replaces `dbc.Row([dbc.Col(section1, md=6), dbc.Col(section2, md=6)])`: one section visible at a time, a click switches.
+- **No callback changes**: the content of every tab is in the layout from the start (the inactive tab is only hidden), so all ids exist and the section callbacks work as before.
+- Optional `tab_id="time"` per Tab and `active_tab="time"` on Tabs to choose the start tab.
+- Alternative from the course (w38-2): empty Tabs + `html.Div(id="tab-content")` + a callback `Input("tabs", "active_tab")` → `Output("tab-content", "children")` that returns the layout of the chosen tab. More work: the components inside only exist after the callback has run, so Dash reports *ID not found in layout* unless you create the app with `Dash(__name__, suppress_callback_exceptions=True)`. Use the simple version.
+
 ## Components
 
 | Component | Gives the callback | Code |

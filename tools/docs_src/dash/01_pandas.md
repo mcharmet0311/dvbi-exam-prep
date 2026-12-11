@@ -95,6 +95,15 @@ by_week = (df.set_index("date").groupby("region")["visits"]
 daily.rolling(7).mean()                                     # 7-day moving average
 ```
 
+**Index-free (easiest, like SQL `group by date_trunc('month', date)`)**: gives ordinary columns `region | date | visits`, ready for `px.line` (tested: same result as `by_week` style above):
+
+```python
+monthly = df.groupby(["region", pd.Grouper(key="date", freq="MS")],
+                     as_index=False)["visits"].sum()        # freq="W" for weeks
+```
+
+The index = the row labels. `as_index=False` keeps group columns as columns; without it they become the index and you need `reset_index()` to get them back as columns for plotly.
+
 `resample` needs a datetime **index** (`set_index("date")`), or `df.resample("W", on="date")`. Old codes `"M"`/`"Y"` fail in pandas 3: use `"ME"`/`"MS"`, `"YE"`.
 
 ## Reshape
