@@ -138,6 +138,7 @@ def update_section1(stored):
     by_month = d.groupby(["month", GROUP], as_index=False)["avg_delay_min"].mean()    # TODO
     fig = px.line(by_month, x="month", y="avg_delay_min", color=GROUP
     ,labels={"month": "Month", "avg_delay_min": "Avg. Delay", "operator": "Operator"})
+    fig.update_xaxes(tickvals=list(range(1, 13)), ticktext=MONTHS)
     return fig.update_layout(height=HEIGHT, margin={"t": 20})
  
  
