@@ -1,0 +1,8 @@
+route_id,route_name,operator,vessel_class,distance_km
+R1,Aarhus - Odden,FjordFerry,Catamaran,27
+R2,Aarhus - Sjaelland Odde,FjordFerry,RoPax,61
+R3,Aarhus - Samsoe,Kattegat Lines,RoPax,54
+R4,Ebeltoft - Sjaelland,Kattegat Lines,Conventional,48
+R5,Aarhus - Ebeltoft,FjordFerry,Catamaran,38
+R6,Hov - Samsoe,Samsoe Sund,Conventional,24
+R8,Aarhus - Anholt,Kattegat Lines,RoPax,95
