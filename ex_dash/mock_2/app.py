@@ -27,10 +27,11 @@ HEIGHT = 300
  
 # --- 2. Helpers -----------------------------------------------------------------
 def add_margin(data: pd.DataFrame) -> pd.DataFrame:
-    """returns the copy of the df with the column margin_dkk"""
+    """Returns the copy of the df with the column margin_dkk"""
     if data.empty:
         return data
-    data["margin_dkk"]=data["discharged_mwh"] * data["discharge_price_dkk_mwh"] - data["charged_mwh"] * data["charge_price_dkk_mwh"]
+    out=data.copy()
+    out["margin_dkk"]=out["discharged_mwh"] * out["discharge_price_dkk_mwh"] - out["charged_mwh"] * out["charge_price_dkk_mwh"]
     return data     
  
  

@@ -1,0 +1,9 @@
+# Start from a small image with Python and uv
+FROM astral/uv:python3.14-trixie-slim
+
+# The folder for the scripts inside the image
+WORKDIR /work
+
+# Install Python packages
+RUN uv pip install \
+    numpy

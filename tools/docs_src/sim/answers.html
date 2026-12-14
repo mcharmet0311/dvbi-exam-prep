@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam simulation: model answers</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm;
+          @bottom-center { content: "Page " counter(page) " of " counter(pages);
+                           font: 9pt Calibri, Arial, sans-serif; color: #555; } }
+  body { font: 10.5pt/1.45 Calibri, Arial, sans-serif; color: #111; }
+  h1 { font-size: 20pt; margin: 0 0 4mm; }
+  h2 { font-size: 14pt; margin: 0 0 3mm; border-bottom: 1.5px solid #333; padding-bottom: 1mm; }
+  .q { break-before: page; } h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; }
+  .sub { margin: 0 0 3.5mm 0; display: grid; grid-template-columns: 9mm 1fr; break-inside: avoid; }
+  pre, table { break-inside: avoid; }
+  .sub b.n { font-weight: 700; }
+  table { border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid #888; padding: 1mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  caption { caption-side: top; text-align: left; font-style: italic; padding-bottom: 1mm; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 2mm 3mm; margin: 1.5mm 0 3mm; white-space: pre-wrap; }
+  .box { border: 1px solid #999; padding: 3mm 4mm; margin: 3mm 0; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm; padding-left: 6mm; }
+</style>
+
+</head>
+<body>
+<h1>EXAM SIMULATION · MODEL ANSWERS</h1>
+<p>Open this only <b>after</b> the simulation. Everything was tested on the droplet on 14 Dec 2026 (Docker,
+PostgreSQL, the course API) or locally (Python). Outputs with times will show your own times. Your solution may
+differ and still be right: compare the results, and check that every part of each sub-assignment is answered.</p>
+
+<!-- ============================ Q1 ============================ -->
+<div class="q">
+<h2>Question 1: Docker</h2>
+
+<h3>1.1</h3>
+<pre>docker network create sim_net</pre>
+
+<h3>1.2</h3>
+<pre>docker run -d --name sim_web --network sim_net -p 8082:80 httpd:2.4-alpine</pre>
+<p><code>-p 8082:80</code>: the droplet’s port first, the container’s port second. The browser at
+<code>http://droplet_ip:8082</code> shows <b>“It works!”</b> (tested with <code>curl localhost:8082</code>).
+Without <code>-d</code> the terminal stays attached to the server’s log.</p>
+
+<h3>1.3</h3>
+<pre>mkdir -p /root/sim/logs
+# copy dockerfile_sim and tally_sim.py into /root/sim
+cd /root/sim
+docker build -f dockerfile_sim -t python_sim:2.0.0 .</pre>
+<p>Corrected Dockerfile:</p>
+<pre># Start from a small image with Python and uv
+FROM astral/uv:python3.14-trixie-slim
+
+# The folder for the scripts inside the image
+WORKDIR /work
+
+# Install Python packages
+RUN uv pip install --system \
+    pandas</pre>
+<p>The two errors:</p>
+<ul>
+<li><b>Build error:</b> <code>uv pip install</code> without <code>--system</code>. The build stops with
+<i>error: No virtual environment found; run `uv venv` to create an environment, or pass `--system` to install
+into a non-virtual environment</i>. In an image there is no virtual environment, so packages go into the
+system Python: <code>--system</code>.</li>
+<li><b>Run error:</b> the script imports <b>pandas</b>, but the Dockerfile installed only numpy. The image
+builds, but the script stops with <i>ModuleNotFoundError: No module named 'pandas'</i>. Install pandas (numpy
+comes with it).</li>
+</ul>
+<p>Also correct: <code>-f dockerfile_sim</code> because the file isn’t called <code>Dockerfile</code>; the
+<code>.</code> at the end is the build context (the folder with the files). The script is not copied into the
+image: it comes in through the mount in 1.4.</p>
+
+<h3>1.4</h3>
+<pre>services:
+  sim_python:
+    image: python_sim:2.0.0
+    container_name: sim_python
+    command: sleep infinity          # keeps the container running
+    environment:
+      SIM_LABEL: "PedalPoint week 51"
+    volumes:
+      - /root/sim:/work              # droplet folder : folder in the container
+    networks:
+      - sim_net
+
+networks:
+  sim_net:
+    external: true                   # made with docker network create in 1.1</pre>
+<pre>cd /root/sim
+docker compose up -d
+docker exec -w /work sim_python python tally_sim.py
+docker exec -w /work sim_python python tally_sim.py
+cat /root/sim/logs/tally.csv</pre>
+<p>Output (tested):</p>
+<pre>[PedalPoint week 51] 2026-12-14 09:20:25: run 1 of this tally
+[PedalPoint week 51] 2026-12-14 09:20:26: run 2 of this tally</pre>
+<pre>label,run_time
+PedalPoint week 51,2026-12-14 09:20:25
+PedalPoint week 51,2026-12-14 09:20:26</pre>
+<p>Checks: the label shows that the environment variable arrived; “run 2” and the file on the droplet show that
+the mount works (the container writes into <code>/work/logs</code>, which is <code>/root/sim/logs</code>). Without
+<code>command: sleep infinity</code> (or <code>tty: true</code>) the container stops at once, because the image has
+nothing that keeps running, and <code>docker exec</code> fails. <code>-w /work</code> sets the working directory,
+so the relative path <code>logs/tally.csv</code> works.</p>
+
+<h3>1.5</h3>
+<p>“sim_net” already exists: it was created outside Compose with <code>docker network create</code>. Compose
+must be told to use that network and not create its own: <code>external: true</code> under the top-level
+<code>networks:</code>. Without it, Compose creates a new network named after the project folder, e.g.
+<code>sim_sim_net</code>, and attaches the container to that one, so “sim_python” is <b>not</b> on the same
+network as “sim_web” and they can’t reach each other by name.</p>
+</div>
+
+<!-- ============================ Q2 ============================ -->
+<div class="q">
+<h2>Question 2: SQL and dimensional modelling</h2>
+
+<h3>2.1 a: the four steps</h3>
+<ul>
+<li><b>Business process:</b> bike rentals (a rental line = one bike on a rental receipt).</li>
+<li><b>Grain:</b> one row per bike model per rental (one line of a receipt): the most detailed level the
+data has.</li>
+<li><b>Dimensions:</b> date (day, weekday, month, year), station (name, district: SCD type 2), bike (model,
+type). The rental number is a degenerate dimension in the fact table.</li>
+<li><b>Facts:</b> hours, price per hour, rental amount (hours × price): additive except the price.</li>
+</ul>
+
+<h3>2.1 b, 2.2, 2.3: the script (tested)</h3>
+<pre>drop schema if exists sim_star cascade;
+create schema sim_star;
+
+create table sim_star.dim_date (
+    date_key  int primary key,
+    full_date date not null unique,
+    weekday   text not null,
+    month     int  not null,
+    year      int  not null
+);
+
+create table sim_star.dim_bike (
+    bike_key  serial primary key,
+    bike_model text not null,
+    bike_type  text not null
+);
+
+create table sim_star.dim_station (              -- SCD type 2
+    station_key         serial primary key,
+    station_durable_key int not null,
+    station_name        text not null,
+    district            text not null,
+    effective_date      date not null,
+    ineffective_date    date not null default &#x27;9999-12-31&#x27;,
+    current_indicator   boolean not null default true
+);
+
+create table sim_star.fact_rentals (
+    rental_number  int not null,                 -- degenerate dimension
+    date_key       int not null references sim_star.dim_date(date_key),
+    station_key    int not null references sim_star.dim_station(station_key),
+    bike_key       int not null references sim_star.dim_bike(bike_key),
+    hours          int not null,
+    price_per_hour numeric(10,2) not null,
+    rental_amount  numeric(10,2) not null,
+    primary key (rental_number, bike_key)
+);
+
+insert into sim_star.dim_date
+select to_char(d, &#x27;YYYYMMDD&#x27;)::int, d, to_char(d, &#x27;FMDay&#x27;),
+       extract(month from d), extract(year from d)
+from generate_series(&#x27;2027-01-01&#x27;::date, &#x27;2027-03-31&#x27;::date, interval &#x27;1 day&#x27;) as d;
+
+insert into sim_star.dim_bike (bike_model, bike_type)
+values (&#x27;CityLite&#x27;, &#x27;City bike&#x27;),
+       (&#x27;Bolt E&#x27;, &#x27;E-bike&#x27;),
+       (&#x27;Haul 2&#x27;, &#x27;Cargo bike&#x27;);
+
+insert into sim_star.dim_station (station_durable_key, station_name, district, effective_date)
+values (1, &#x27;PedalPoint Harbour&#x27;, &#x27;Aarhus C&#x27;, &#x27;2026-01-01&#x27;),
+       (2, &#x27;PedalPoint Campus&#x27;,  &#x27;Aarhus N&#x27;, &#x27;2026-01-01&#x27;),
+       (3, &#x27;PedalPoint Station&#x27;, &#x27;Odense C&#x27;, &#x27;2026-01-01&#x27;);
+
+insert into sim_star.fact_rentals (rental_number, date_key, station_key, bike_key,
+                                   hours, price_per_hour, rental_amount)
+select v.rental, v.date_key, s.station_key, b.bike_key, v.hours, v.price, v.hours * v.price
+from (values
+    (5001, 20270111, &#x27;PedalPoint Harbour&#x27;, &#x27;CityLite&#x27;, 2, 25.00),
+    (5001, 20270111, &#x27;PedalPoint Harbour&#x27;, &#x27;Bolt E&#x27;,   1, 60.00),
+    (5002, 20270111, &#x27;PedalPoint Campus&#x27;,  &#x27;CityLite&#x27;, 3, 25.00),
+    (5003, 20270112, &#x27;PedalPoint Station&#x27;, &#x27;Haul 2&#x27;,   2, 80.00),
+    (5004, 20270112, &#x27;PedalPoint Harbour&#x27;, &#x27;Bolt E&#x27;,   1, 60.00)
+) as v(rental, date_key, station_name, bike_model, hours, price)
+join sim_star.dim_date d    on d.date_key = v.date_key
+join sim_star.dim_bike b    on b.bike_model = v.bike_model
+join sim_star.dim_station s on s.station_name = v.station_name
+                           and d.full_date &gt;= s.effective_date
+                           and d.full_date &lt;  s.ineffective_date;
+select * from sim_star.fact_rentals order by rental_number;   -- screenshot: 5 rows
+
+-- 2.2 move
+update sim_star.dim_station
+set ineffective_date = &#x27;2027-02-01&#x27;, current_indicator = false
+where station_durable_key = 1 and current_indicator;
+insert into sim_star.dim_station (station_durable_key, station_name, district, effective_date)
+values (1, &#x27;PedalPoint Harbour&#x27;, &#x27;Aarhus Ø&#x27;, &#x27;2027-02-01&#x27;);
+select * from sim_star.dim_station order by station_key;
+
+-- 2.3 new rental + as was
+insert into sim_star.fact_rentals (rental_number, date_key, station_key, bike_key,
+                                   hours, price_per_hour, rental_amount)
+select v.rental, v.date_key, s.station_key, b.bike_key, v.hours, v.price, v.hours * v.price
+from (values
+    (5005, 20270203, &#x27;PedalPoint Harbour&#x27;, &#x27;Bolt E&#x27;, 3, 60.00)
+) as v(rental, date_key, station_name, bike_model, hours, price)
+join sim_star.dim_date d    on d.date_key = v.date_key
+join sim_star.dim_bike b    on b.bike_model = v.bike_model
+join sim_star.dim_station s on s.station_name = v.station_name
+                           and d.full_date &gt;= s.effective_date
+                           and d.full_date &lt;  s.ineffective_date;
+
+select s.district, count(distinct f.rental_number) as rentals, sum(f.rental_amount) as revenue
+from sim_star.fact_rentals f
+join sim_star.dim_station s on f.station_key = s.station_key
+group by s.district
+order by s.district;
+
+-- as is (= what SCD1 would give)
+select cur.district, sum(f.rental_amount) as revenue
+from sim_star.fact_rentals f
+join sim_star.dim_station v   on f.station_key = v.station_key
+join sim_star.dim_station cur on cur.station_durable_key = v.station_durable_key
+                             and cur.current_indicator
+group by cur.district
+order by cur.district;
+</pre>
+
+<p><b>Fact table after 2.1:</b> 5 rows. <b>Station dimension after 2.2:</b></p>
+<table>
+<tr><th>station_key</th><th>durable_key</th><th>station_name</th><th>district</th><th>effective_date</th><th>ineffective_date</th><th>current</th></tr>
+<tr><td>1</td><td>1</td><td>PedalPoint Harbour</td><td>Aarhus C</td><td>2026-01-01</td><td>2027-02-01</td><td>false</td></tr>
+<tr><td>2</td><td>2</td><td>PedalPoint Campus</td><td>Aarhus N</td><td>2026-01-01</td><td>9999-12-31</td><td>true</td></tr>
+<tr><td>3</td><td>3</td><td>PedalPoint Station</td><td>Odense C</td><td>2026-01-01</td><td>9999-12-31</td><td>true</td></tr>
+<tr><td>4</td><td>1</td><td>PedalPoint Harbour</td><td>Aarhus Ø</td><td>2027-02-01</td><td>9999-12-31</td><td>true</td></tr>
+</table>
+<p><b>Result of 2.3</b> (as was):</p>
+<table>
+<tr><th>district</th><th>rentals</th><th>revenue</th></tr>
+<tr><td>Aarhus C</td><td>2</td><td>170.00</td></tr>
+<tr><td>Aarhus N</td><td>1</td><td>75.00</td></tr>
+<tr><td>Aarhus Ø</td><td>1</td><td>180.00</td></tr>
+<tr><td>Odense C</td><td>1</td><td>160.00</td></tr>
+</table>
+<p>Count rentals with <code>count(distinct rental_number)</code>: rental 5001 has two lines but is one rental.
+<code>count(*)</code> would give Aarhus C 3.</p>
+
+<h3>2.4</h3>
+<p>With SCD type 1 the move <b>overwrites</b> the district in the one row for PedalPoint Harbour: there is no
+history. All Harbour rentals would then count for Aarhus Ø, also the ones from January: Aarhus Ø 350.00 (3
+rentals), and Aarhus C disappears from the result (Aarhus N 75.00 and Odense C 160.00 stay). Type 1 answers “as
+is” questions, e.g. “how much revenue do the stations that are in Aarhus Ø <i>today</i> make?”, or is right when
+the old value was simply wrong (a typo in a district name).</p>
+</div>
+
+<!-- ============================ Q3 ============================ -->
+<div class="q">
+<h2>Question 3: API and Git</h2>
+
+<h3>3.1</h3>
+<pre>import requests
+
+url = "http://165.22.92.178:8080/lm"
+headers = {"authorization": "DM_DV_123#!"}
+payload = {"y": [42, 55, 61, 70, 88],
+           "x1": [8, 11, 13, 15, 19],
+           "x2": [4, 2, 3, 1, 0]}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.status_code)
+print(response.json())</pre>
+<pre>200
+{'(Intercept)': 15.2571, 'x1': 3.7857, 'x2': -1.0143}</pre>
+<p>x1: for each extra degree, the model expects about <b>3.8 more rentals</b> a day, with the rain held the
+same (x2: about 1 rental fewer per mm of rain). <code>json=</code> sends the body as JSON and sets the content
+type. Wrong key → 500, missing/wrong body → an error status: check <code>status_code</code>.</p>
+
+<h3>3.2</h3>
+<pre># on your own computer (or drag the file into Positron's Explorer):
+scp pedal_points.bundle dvbi:/root/
+
+# on the droplet:
+cd /root
+git clone pedal_points.bundle pedal_points
+cd pedal_points
+uv init --app --no-package --python 3.14
+uv add pandas requests python-dotenv
+cp .env.example .env            # then write the key in .env (3.4)</pre>
+<p>Then in Positron: <i>File → Open Folder… → /root/pedal_points</i>, and select the project’s
+<code>.venv</code> as interpreter.</p>
+<p><b>Clone:</b> copy a whole repository, including its full history (all commits and branches), into a new
+folder, and remember where it came from as the remote <code>origin</code> (here the bundle file; normally a URL
+on GitHub). You can then commit locally, and pull/push to the remote. In contrast to downloading the files, a
+clone is itself a repository.</p>
+<p>Note (tested with uv 0.13): a plain <code>uv init</code> now makes a <i>package</i> (a <code>src/</code>
+folder and a build system). The course’s <code>--app --no-package</code> gives the plain-script project with
+<code>main.py</code>. <code>uv init</code> in a clone leaves the existing <code>.git</code> and
+<code>.gitignore</code> alone.</p>
+
+<h3>3.3</h3>
+<p>The file contains <b>merge-conflict markers</b>: a merge of the branch <code>points-settings</code> into
+<code>main</code> changed the same lines on both sides, and Git couldn’t choose. Between
+<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code> is main’s version (first Monday, min_rentals 4),
+between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; points-settings</code> the branch’s version
+(last Friday, 3). The colleague committed the file with the markers still in it, so the code can’t even run
+(SyntaxError). The agreement takes one line from <b>each</b> side:</p>
+<pre># Settings of the loyalty programme
+# Agreed at the team meeting on 7 December 2026:
+# - points are paid out on the first Monday of each month
+# - a member needs at least 3 rentals in a month to earn points
+# - a member can hold at most 5000 points
+
+payout_day = "first Monday"
+min_rentals = 3
+points_cap = 5000</pre>
+<pre>git add example_conflict.py
+git commit -m "Resolve the settings conflict as agreed on 7 December"
+git log --oneline</pre>
+<pre>911b763 Resolve the settings conflict
+ac7ced7 Settings of the loyalty programme (merge conflict not resolved yet)
+588fff8 Raise the minimum rentals
+6cf763e Change payout day and minimum rentals
+066b6cb Settings of the loyalty programme
+d827c95 Build the points table and save it in a CSV file
+3989bfe Request the points of a level from the course API
+3faa156 Start the loyalty points project</pre>
+<p>(Your newest hash differs.) Don’t <code>git add .</code> here: it would also commit <code>main.py</code>,
+<code>pyproject.toml</code> etc. Commit those separately if you want, never <code>.env</code> (the
+<code>.gitignore</code> keeps it out).</p>
+
+<h3>3.4</h3>
+<p><code>.env</code>:</p>
+<pre>POINTS_API_KEY="DM_DV_123#!"</pre>
+<p><code>api_functions.py</code> (the two changed lines are marked):</p>
+<pre>def get_points(level):
+    """Gets the points of one membership level from the endpoint /fib. The level is n."""
+    url = BASE_URL + "/fib"
+    params = {"n": level}                               # changed
+    headers = {"authorization": os.environ["POINTS_API_KEY"]}
+    response = requests.get(url, params=params, headers=headers)
+    points = int(response.text)                         # changed: "144" -&gt; 144
+    return points</pre>
+<p><code>make_points.py</code> (changed parts):</p>
+<pre>levels = range(5, 11)          # range stops BEFORE the end: 5..10 needs 11
+...
+df = pd.DataFrame(rows)
+df["value_dkk"] = df["points"] * 0.25</pre>
+<p>Run: <code>uv run make_points.py</code>. <code>points_test.csv</code> (tested):</p>
+<pre>level,points,fetch_time,value_dkk
+5,5,2026-12-14 09:22:32,1.25
+6,8,2026-12-14 09:22:32,2.0
+7,13,2026-12-14 09:22:32,3.25
+8,21,2026-12-14 09:22:33,5.25
+9,34,2026-12-14 09:22:33,8.5
+10,55,2026-12-14 09:22:33,13.75</pre>
+<p>The three traps: <code>range(5, 10)</code> gives only 5 rows (5–9); without <code>int()</code> the points
+are text and <code>df["points"] * 0.25</code> fails with <i>TypeError: can't multiply sequence by non-int of
+type 'float'</i>; without the <code>n</code> parameter the API answers 400 and <code>int()</code> fails on the
+error text. Unchanged, the script stops at <i>NameError: name 'df' is not defined</i>.</p>
+</div>
+
+<!-- ============================ Q4 ============================ -->
+<div class="q">
+<h2>Question 4: Dash dashboard</h2>
+
+<h3>Part A: check numbers</h3>
+<p>The course’s solution is <code>week39-1_study_cafe/guided_solution.py</code>. Your Section 1 KPIs with all
+three farms (tested on <code>windfarm.csv</code>, 1,095 rows):</p>
+<table>
+<tr><th>Time window</th><th>Rows</th><th>Total power</th><th>Avg turbines online</th><th>Top farm</th><th>Capacity factor (A+1)</th></tr>
+<tr><td>Full year</td><td>1,095</td><td>69,761 MWh</td><td>33.8</td><td>North Sea Alpha</td><td>84.6 %</td></tr>
+<tr><td>Last 90 days</td><td>270</td><td>28,422 MWh</td><td>33.8</td><td>North Sea Alpha</td><td>84.6 %</td></tr>
+<tr><td>Last 30 days</td><td>90</td><td>10,893 MWh</td><td>33.9</td><td>North Sea Alpha</td><td>84.8 %</td></tr>
+</table>
+<p>“Last 30 days” here = <code>df["date"] &gt; df["date"].max() - pd.Timedelta(days=30)</code> (30 days × 3
+farms). With <code>&gt;=</code> you get 31 days: also fine if you say so. Full-year power per farm: North Sea Alpha
+27,630 · Kattegat Charlie 22,977 · Baltic Bravo 19,155. Section 2, Baltic Bravo, downtime_hours, full year:
+mean 2.09, median 1.3, std 2.37.</p>
+<pre>def capacity_factor(data: pd.DataFrame) -&gt; float:
+    """Return the mean share of turbines online in percent, for farms of 40 turbines.
+
+    Returns 0.0 for an empty selection.
+    """
+    if data.empty:
+        return 0.0
+    return data["turbines_online"].mean() / 40 * 100</pre>
+<p>Typical points lost: a section that reads the raw data instead of the Store; the Section 2 farm dropdown
+still offering an unticked farm; no guard when every farm is cleared (<code>idxmax()</code> on an empty frame
+fails); charts without a fixed height; captions that only say <i>what</i>, not <i>how to read</i>.</p>
+
+<h3>B1 (a)</h3>
+<p>One callback with <b>Input</b> <code>("farm-check", "value")</code> (the ticked farms) and two
+<b>Outputs</b>: <code>("farm-dd", "options")</code> and <code>("farm-dd", "value")</code>. It returns the ticked
+farms as the options and, as the value, the current choice if it is still ticked, otherwise the first ticked
+farm (or <code>None</code> if nothing is ticked). Setting only the options would leave the old value: the
+dropdown would still hold a farm that was just unticked, and Section 2 would show a farm that the shared filter
+excludes (and the filtered Store has no rows for it, so the histogram is empty).</p>
+<pre>@callback(Output("farm-dd", "options"), Output("farm-dd", "value"),
+          Input("farm-check", "value"), State("farm-dd", "value"))
+def farm_choices(farms, current):
+    farms = farms or []
+    value = current if current in farms else (farms[0] if farms else None)
+    return farms, value</pre>
+
+<h3>B1 (b)</h3>
+<p>On page load Dash calls every callback once with the components’ start values: the filter callback writes
+the full selection (all farms, default window) to the Store, and then every section and KPI callback runs with
+that data, so the page is filled without any click. That is also why the guards must work from the very first
+run. <code>prevent_initial_call=True</code> skips that first run, e.g. for a callback triggered by a button
+(“Apply”, “Download”), which should do nothing until it is clicked. If the <i>filter</i> callback had it, the
+Store would stay empty (<code>None</code>) at start, so every reader must check <code>if not stored:</code> before
+<code>read_json</code>, or it crashes.</p>
+
+<h3>B1 (c)</h3>
+<p>Bootstrap divides a row into <b>12 columns</b>; <code>md=4</code> = 4 of 12 = one third of the width, from
+<b>medium</b> screens (≥ 768 px) up. Below that (a phone) the columns are <b>stacked</b>, each full width, one
+section under the other. If the widths in a row add up to more than 12, the extra column <b>wraps</b> to a new
+line: usually a layout mistake.</p>
+
+<h3>B2 (a)</h3>
+<p>The KPI callback (Outputs <code>kpi-power</code>, <code>kpi-turbines</code>, <code>kpi-top</code>) declares
+<b>three</b> Outputs but returns only <b>two</b> values (power and top farm; the average turbines is missing).
+Fix: return three values in the same order as the Outputs, e.g.
+<code>return f"{power:,.0f} MWh", f"{turbines:.1f}", top</code>. Meanwhile the three KPI cards are not updated:
+on page load they stay empty, and after a filter change they keep their <b>old</b> values. The other callbacks
+(charts) keep working.</p>
+
+<h3>B2 (b)</h3>
+<pre>320.0 250
+2 2
+2 99</pre>
+<ul>
+<li>Line 1: <code>a.capacity()</code> uses the default 8.0: 40 × 8.0 = <b>320.0</b> (a float, because 8.0 is a
+float); <code>b.capacity(10)</code>: 25 × 10 = <b>250</b> (an int).</li>
+<li>Line 2: <code>count</code> is a <b>class attribute</b>, shared by all objects; each <code>__init__</code>
+added 1, so <code>Farm.count</code> is 2, and <code>a.count</code> finds the class attribute: 2.</li>
+<li>Line 3: <code>b.count = 99</code> creates an <b>instance attribute</b> on b only, which hides the class
+attribute for b. The class still says 2; b says 99.</li>
+</ul>
+
+<h3>B2 (c)</h3>
+<p>It prints <b>3030</b>. Type hints are not checked when the code runs: they are notes for the reader, the
+editor and tools like mypy. <code>"30" * 2</code> is legal Python (repeating a string), so there is no error,
+just a wrong result, which is worse than a crash because nobody notices. (It also adds 1 to
+<code>Farm.count</code>.)</p>
+
+<h3>B2 (d)</h3>
+<p>Colour <b>hue</b>: a pre-attentive attribute, seen at a glance before reading, and good for a few categories
+(Gestalt similarity: same colour = same group). A fixed <code>color_discrete_map</code> gives each status the
+same colour in every chart and after every filter change. Plotly’s default colours follow the order in which
+the categories appear in the data, so filtering can make “Critical” change colour, and the reader has to
+re-learn the legend. Meaningful colours help too: grey for Normal (restraint), orange for Warning, red for
+Critical, so the eye goes straight to the problems (Knaflic: focus attention).</p>
+</div>
+
+</body>
+</html>

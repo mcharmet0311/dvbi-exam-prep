@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam simulation</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm;
+          @bottom-center { content: "Page " counter(page) " of " counter(pages);
+                           font: 9pt Calibri, Arial, sans-serif; color: #555; } }
+  body { font: 10.5pt/1.45 Calibri, Arial, sans-serif; color: #111; }
+  h1 { font-size: 20pt; margin: 0 0 4mm; }
+  h2 { font-size: 14pt; margin: 0 0 3mm; border-bottom: 1.5px solid #333; padding-bottom: 1mm; }
+  .q { break-before: page; }
+  .sub { margin: 0 0 3.5mm 0; display: grid; grid-template-columns: 9mm 1fr; break-inside: avoid; }
+  pre, table { break-inside: avoid; }
+  .sub b.n { font-weight: 700; }
+  table { border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; }
+  th, td { border: 1px solid #888; padding: 1mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  caption { caption-side: top; text-align: left; font-style: italic; padding-bottom: 1mm; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 2mm 3mm; margin: 1.5mm 0 3mm; white-space: pre-wrap; }
+  .box { border: 1px solid #999; padding: 3mm 4mm; margin: 3mm 0; }
+  .small { font-size: 9pt; color: #444; }
+  ul { margin: 1mm 0 2mm; padding-left: 6mm; }
+</style>
+</head>
+<body>
+
+<h1>EXAM SIMULATION</h1>
+<p><b>Data and Visualization in Business Intelligence</b> · practice paper, December 2026</p>
+
+<div class="box">
+<p><b>Time:</b> 4 hours, in one sitting. Suggested budget: Q1 55 min · Q2 55 min · Q3 45 min · Q4 70 min · 15 min to check and hand in.</p>
+<p><b>Aids:</b> all aids are allowed (cheatsheets, course material, your own code, documentation), <b>except generative AI</b>.</p>
+<p><b>Hand-in:</b> one document with your answers: commands, code, screenshots and explanations, per sub-assignment.</p>
+<p><b>Environment:</b> your DigitalOcean droplet (Docker, PostgreSQL in the container <code>postgres</code>, uv), DBeaver, Positron.</p>
+</div>
+
+<table>
+<tr><th>Question</th><th>Topic</th><th>Weight</th></tr>
+<tr><td>1</td><td>Docker</td><td>25%</td></tr>
+<tr><td>2</td><td>SQL and dimensional modelling</td><td>25%</td></tr>
+<tr><td>3</td><td>API and Git</td><td>20%</td></tr>
+<tr><td>4</td><td>Dash dashboard</td><td>30%</td></tr>
+</table>
+
+<p><b>Files for this paper</b> are in the folder <code>cheatsheets_and_exam_prep/Exam simulation/files/</code>:
+<code>dockerfile_sim</code> and <code>tally_sim.py</code> (Question 1) and <code>pedal_points.bundle</code> (Question 3).
+Copy a file to the droplet by dragging it into Positron's Explorer while Positron is connected to the droplet,
+or with <code>scp &lt;file&gt; dvbi:&lt;folder on the droplet&gt;/</code> in a terminal on your own computer.</p>
+
+<p class="small">The case in Questions 2 and 3: PedalPoint rents out bikes from stations in Aarhus and Odense.
+This paper uses new names and data. It is not the course's mock exam.</p>
+
+<!-- ============================ Q1 ============================ -->
+<div class="q">
+<h2>Question 1: Docker (25%)</h2>
+
+<div class="sub"><b class="n">1.1</b><div>On your droplet, create a Docker network called <b>“sim_net”</b>. Provide the command.</div></div>
+
+<div class="sub"><b class="n">1.2</b><div>Run a container named <b>“sim_web”</b> from the image <b>“httpd:2.4-alpine”</b> (the Apache web
+server, which listens on port 80 inside the container), attached to the network “sim_net”. Create it so that
+you can open the web server’s start page in a browser at <b>“droplet_ip:8082”</b>. Provide the run command and a
+screenshot of the browser that shows the page and the URL in the address bar.</div></div>
+
+<div class="sub"><b class="n">1.3</b><div>Create the folder <b>“/root/sim”</b> on your droplet, with the subfolder <b>“logs”</b>, and save the
+files “dockerfile_sim” and “tally_sim.py” in “/root/sim”.
+A colleague wrote “dockerfile_sim” for an image that can run the Python script “tally_sim.py”, but the
+Dockerfile has errors: the image cannot be built, and once it can, the script does not run in it. Correct the
+Dockerfile, and build an image called <b>“python_sim”</b> with the tag <b>“2.0.0”</b>. Provide the corrected
+Dockerfile, the build command, and a short explanation of each error you corrected.</div></div>
+
+<div class="sub"><b class="n">1.4</b><div>In “/root/sim”, write a <b>“compose.yaml”</b> that creates a container named <b>“sim_python”</b> from the
+image “python_sim:2.0.0”. The container must:
+<ul>
+<li>keep running,</li>
+<li>be attached to the network “sim_net” from 1.1,</li>
+<li>see the droplet’s folder “/root/sim” at the path <b>“/work”</b> inside the container,</li>
+<li>have the environment variable <b>SIM_LABEL</b> set to <b>“PedalPoint week 51”</b>.</li>
+</ul>
+Start the container with Docker Compose. Then, from the terminal of your droplet, run “tally_sim.py” in the
+container <b>twice</b>, with “/work” as the working directory. Provide your “compose.yaml”, the commands you
+used, the output of both runs, and the content of the file the script writes on the droplet.</div></div>
+
+<div class="sub"><b class="n">1.5</b><div>Briefly explain why the network “sim_net” has to be declared in a particular way in your
+“compose.yaml”, and what Docker Compose would do if you left that out.</div></div>
+</div>
+
+<!-- ============================ Q2 ============================ -->
+<div class="q">
+<h2>Question 2: SQL and dimensional modelling (25%)</h2>
+
+<div class="sub"><b class="n">2.1</b><div>PedalPoint has three rental stations. The management wants to analyse the rentals: how many
+hours each bike model is rented per station and day, and the revenue. Table 2.1 shows five lines from the
+rental receipts: each line is one bike on a rental.
+<p style="margin:2mm 0 1mm">a. Describe the four steps of the dimensional design process for PedalPoint’s rentals.</p>
+<p style="margin:0 0 1mm">b. In a database of your own, create a schema called <b>“sim_star”</b> with a star schema for the
+rentals, including primary keys and foreign keys and a date dimension. The dimension of the stations must be a
+slowly changing dimension of <b>type 2</b>, so it can keep the history of which district a station is in (see
+2.2). Insert the five lines from Table 2.1 and the rows they need in the dimensions.</p>
+As your answer, provide your answer to a., your SQL script, a screenshot of the rows in your fact table, and a
+screenshot of the ER diagram (from DBeaver).
+
+<table>
+<caption>Table 2.1: Five rental lines</caption>
+<tr><th>Rental</th><th>Date</th><th>Station</th><th>District</th><th>Bike model</th><th>Bike type</th><th>Hours</th><th>Price per hour (DKK)</th></tr>
+<tr><td>5001</td><td>2027-01-11</td><td>PedalPoint Harbour</td><td>Aarhus C</td><td>CityLite</td><td>City bike</td><td>2</td><td>25</td></tr>
+<tr><td>5001</td><td>2027-01-11</td><td>PedalPoint Harbour</td><td>Aarhus C</td><td>Bolt E</td><td>E-bike</td><td>1</td><td>60</td></tr>
+<tr><td>5002</td><td>2027-01-11</td><td>PedalPoint Campus</td><td>Aarhus N</td><td>CityLite</td><td>City bike</td><td>3</td><td>25</td></tr>
+<tr><td>5003</td><td>2027-01-12</td><td>PedalPoint Station</td><td>Odense C</td><td>Haul 2</td><td>Cargo bike</td><td>2</td><td>80</td></tr>
+<tr><td>5004</td><td>2027-01-12</td><td>PedalPoint Harbour</td><td>Aarhus C</td><td>Bolt E</td><td>E-bike</td><td>1</td><td>60</td></tr>
+</table>
+</div></div>
+
+<div class="sub"><b class="n">2.2</b><div>On <b>1 February 2027</b>, the station “PedalPoint Harbour” moves from Aarhus C to the district
+<b>Aarhus Ø</b>. Record the move in your dimension of the stations. Provide your SQL code and a screenshot of the
+rows in the dimension.</div></div>
+
+<div class="sub"><b class="n">2.3</b><div>Insert this rental: rental <b>5005</b> on <b>2027-02-03</b> at PedalPoint Harbour, a Bolt E for
+<b>3 hours</b> at 60 DKK per hour. Then write a query that gives, per district, the <b>number of rentals</b> and
+the <b>revenue</b>, where each rental counts for the district the station was in on the day of the rental.
+Provide your SQL code and a screenshot of the result.</div></div>
+
+<div class="sub"><b class="n">2.4</b><div>Briefly explain how the result of 2.3 would change if the move in 2.2 had been recorded as a
+slowly changing dimension of <b>type 1</b>, and give one business question for which type 1 would be the better
+choice.</div></div>
+</div>
+
+<!-- ============================ Q3 ============================ -->
+<div class="q">
+<h2>Question 3: API and Git (20%)</h2>
+
+<p>PedalPoint’s BI team uses the course API at <b>“http://165.22.92.178:8080”</b>, which you know from the
+lectures. Table 3.1 describes the two endpoints this question uses.</p>
+
+<table>
+<caption>Table 3.1: Two endpoints of the course API</caption>
+<tr><th></th><th>/lm</th><th>/fib</th></tr>
+<tr><td>Method</td><td>POST</td><td>GET</td></tr>
+<tr><td>Header</td><td>authorization: DM_DV_123#!</td><td>authorization: DM_DV_123#!</td></tr>
+<tr><td>Query parameter</td><td>(none)</td><td>n: a whole number</td></tr>
+<tr><td>Body</td><td>JSON with the key y (a list of numbers) and one or more keys x1, x2, … (lists of the same length)</td><td>(none)</td></tr>
+<tr><td>Response</td><td>JSON: the coefficients of a linear regression of y on x1, x2, …, including the intercept</td><td>Text: the n-th Fibonacci number</td></tr>
+</table>
+
+<div class="sub"><b class="n">3.1</b><div>PedalPoint wants to know how the weather affects the number of rentals. Send a request to
+“/lm” with the daily rentals <b>y = [42, 55, 61, 70, 88]</b>, the temperature <b>x1 = [8, 11, 13, 15, 19]</b>
+(°C) and the rain <b>x2 = [4, 2, 3, 1, 0]</b> (mm). Provide your Python code and the response, and say in one
+sentence what the coefficient of x1 means.</div></div>
+
+<p>A colleague has started a Python project for the loyalty club’s points, and you are taking it over.</p>
+
+<div class="sub"><b class="n">3.2</b><div>The repository is in the file <b>“pedal_points.bundle”</b> (a Git bundle: a whole repository in one
+file, which Git can clone like a remote). Copy it to “/root” on your droplet, clone it into the folder
+<b>“/root/pedal_points”</b>, and set up uv in the folder, so you can work with the project in Positron. Show the
+terminal commands you used, and explain what it means to clone a Git repository.</div></div>
+
+<div class="sub"><b class="n">3.3</b><div>The repository holds the file “example_conflict.py”. Explain what you see in the file. Then
+correct the file so it follows the team’s agreement at the top of the file, and commit it to your local
+repository. Provide the corrected file and the output of <code>git log --oneline</code>.</div></div>
+
+<p>The goal is a pandas data frame for the membership levels <b>5 to 10</b>, with <b>6 rows</b> and the columns
+“level”, “points”, “fetch_time” and “value_dkk”, saved in the file <b>“points_test.csv”</b>. The points of a
+level come from “/fib” with the level as <code>n</code>; each point is worth 0.25 DKK.</p>
+
+<table>
+<caption>Table 3.2: The structure of “points_test.csv”</caption>
+<tr><th>level</th><th>points</th><th>fetch_time</th><th>value_dkk</th></tr>
+<tr><td>5</td><td>????</td><td>2027-01-15 10:15:03</td><td>????</td></tr>
+<tr><td>6</td><td>????</td><td>2027-01-15 10:15:03</td><td>????</td></tr>
+<tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>10</td><td>????</td><td>2027-01-15 10:15:04</td><td>????</td></tr>
+</table>
+
+<div class="sub"><b class="n">3.4</b><div>Your colleague left comments in capital letters where the code must be updated before it can
+produce the test data. Update the code according to the comments, put the API key in a file “.env” (not in
+the code), and run it from Positron. Provide:
+<p style="margin:1mm 0">a. screenshots of your modified Python code, and the code as an appendix,</p>
+<p style="margin:0">b. a screenshot of the content of “points_test.csv” (6 rows, 4 columns).</p></div></div>
+</div>
+
+<!-- ============================ Q4 ============================ -->
+<div class="q">
+<h2>Question 4: Dash dashboard (30%)</h2>
+
+<h3 style="font-size:11.5pt;margin:2mm 0">Part A: Build a Dash app</h3>
+<p>Build the dashboard described in the course’s study-café brief
+<b>“course_material/part_1_visualization/week39-1_study_cafe/assignment_vindkraft_nord.pdf”</b> (Vindkraft Nord
+Operations Monitor): shared controls (farm checklist, time-window dropdown) and one filter callback writing to a
+<code>dcc.Store</code>, and Sections 1–3 side by side. The data is
+<code>course_material/part_1_visualization/datasets/windfarm.csv</code>: <b>copy</b> it into a <code>data</code>
+folder next to your <code>app.py</code>. Run the app with <code>uv run python app.py</code>.</p>
+<p>In addition to the brief:</p>
+<div class="sub"><b class="n">A+1</b><div>Write a helper function <code>capacity_factor(data: pd.DataFrame) -&gt; float</code> with a docstring:
+the average share of turbines online, in percent, assuming every farm has <b>40 turbines</b>
+(mean of turbines_online ÷ 40 × 100). Show it as a fourth KPI in Section 1.</div></div>
+<div class="sub"><b class="n">A+2</b><div>Under each of the three charts, a 1–2 sentence caption: what it shows and how to read it.</div></div>
+<div class="sub"><b class="n">A+3</b><div>Clearing every farm in the checklist must not crash any part of the app.</div></div>
+<p>Provide the code of <code>app.py</code> as an appendix, and screenshots of the whole page and of each section.</p>
+
+<h3 style="font-size:11.5pt;margin:4mm 0 2mm">Part B: Questions (answer in your own words)</h3>
+
+<div class="sub"><b class="n">B1</b><div><b>Dash concepts.</b>
+<p style="margin:1mm 0">(a) In Section 2, the farm dropdown must only offer the farms that are ticked in the shared checklist.
+Which component properties does the callback for this use as Input and Output(s), and why should it also set
+the dropdown’s <code>value</code>, not only its <code>options</code>?</p>
+<p style="margin:0 0 1mm">(b) Dash runs every callback once when the page loads. What does that mean for your filter callback
+and your sections? When would you use <code>prevent_initial_call=True</code>, and what would you then have to
+check in the callbacks that read the Store?</p>
+<p style="margin:0">(c) Your three sections sit in one <code>dbc.Row</code> with <code>dbc.Col(..., md=4)</code> each. What does
+<code>md=4</code> mean, what happens to the sections on a phone, and what happens if the widths in one row add up
+to more than 12?</p></div></div>
+
+<div class="sub"><b class="n">B2</b><div><b>Code reading and errors.</b>
+<p style="margin:1mm 0">(a) The Errors list in the browser shows the text below. Which callback failed, what is the cause, how do
+you fix it, and what do the KPI cards show in the meantime?</p>
+<pre>Callback error updating ..kpi-power.children...kpi-turbines.children...kpi-top.children..
+dash._grouping.SchemaLengthValidationError: Schema: [&lt;Output `kpi-power.children`&gt;,
+&lt;Output `kpi-turbines.children`&gt;, &lt;Output `kpi-top.children`&gt;]
+Path: ()
+Expected length: 3
+Received value of length 2:
+    ['69,761 MWh', 'North Sea Alpha']</pre>
+<p style="margin:1mm 0">(b) What exactly do the three <code>print</code> calls print? Explain each line.</p>
+<pre>class Farm:
+    count = 0
+
+    def __init__(self, name: str, turbines: int):
+        self.name = name
+        self.turbines = turbines
+        Farm.count += 1
+
+    def capacity(self, mw_per_turbine: float = 8.0) -&gt; float:
+        return self.turbines * mw_per_turbine
+
+
+a = Farm("Alpha", 40)
+b = Farm("Bravo", 25)
+print(a.capacity(), b.capacity(10))
+print(Farm.count, a.count)
+b.count = 99
+print(Farm.count, b.count)</pre>
+<p style="margin:1mm 0">(c) What does <code>print(Farm("Charlie", "30").capacity(2))</code> print, and why does Python not
+stop it, although <code>turbines</code> has the type hint <code>int</code>?</p>
+<p style="margin:0">(d) The Section 3 scatter plot colours the points by status (Normal, Warning, Critical). Name the
+pre-attentive attribute this uses, and explain why you would fix the colours with a
+<code>color_discrete_map</code> (e.g. grey, orange, red) instead of plotly’s default colours.</p></div></div>
+</div>
+
+</body>
+</html>
