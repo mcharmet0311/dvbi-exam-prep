@@ -150,6 +150,59 @@ def update_kpis(stored):
 - `io.StringIO(...)` around the string: pandas 3 no longer accepts a JSON string directly in `read_json`.
 - Each section callback: Inputs = the Store **plus** its own section control.
 
+## Time window: "last 30 days", "last 90 days", "full year"
+
+Measured back from the **last date in the data** (not from today). The dropdown's values are numbers of days, and `"all"` for the full year (an option value can't be `None`).
+
+```python
+MAX_DATE = df["date"].max()
+
+dcc.Dropdown(id="window-dd", value="all", clearable=False,
+             options=[{"label": "Last 30 days", "value": 30},
+                      {"label": "Last 90 days", "value": 90},
+                      {"label": "Full year",    "value": "all"}])
+
+@callback(Output("filtered", "data"),
+          Input("window-dd", "value"), Input("farm-check", "value"))
+def filter_data(days, farms):
+    mask = df["farm"].isin(farms or [])
+    if days != "all":
+        mask = mask & (df["date"] > MAX_DATE - pd.Timedelta(days=days))
+    return to_store(df[mask])
+```
+
+- `MAX_DATE - 30` fails (*TypeError … Addition/subtraction of integers and integer-arrays with Timestamp is no longer supported*): a date minus a number needs `pd.Timedelta(days=30)`.
+- `>` gives exactly 30 days (with 3 farms: 90 rows); `>=` gives 31. Either is fine: say which in a caption.
+- Months instead of days: `MAX_DATE - pd.DateOffset(months=3)`.
+- A fixed period (e.g. Q3): `df["date"].between("2025-07-01", "2025-09-30")`.
+
+## A dropdown whose options follow another control
+
+E.g. "a dropdown to select one farm (from the currently checked farms)". One callback sets **both** `options` and `value`: setting only the options leaves an old value that is no longer offered.
+
+```python
+dcc.Dropdown(id="farm-dd")                  # no options in the layout: the callback fills them
+
+@callback(Output("farm-dd", "options"), Output("farm-dd", "value"),
+          Input("farm-check", "value"), State("farm-dd", "value"))
+def farm_choices(farms, current):
+    farms = farms or []
+    value = current if current in farms else (farms[0] if farms else None)
+    return farms, value                     # a list of strings is valid options
+
+@callback(Output("s2-graph", "figure"),
+          Input("filtered", "data"), Input("farm-dd", "value"))
+def update_section2(stored, farm):
+    d = from_store(stored)
+    d = d[d["farm"] == farm]
+    if d.empty:                             # also covers farm = None
+        return empty_fig()
+    return px.histogram(d, x="downtime_hours").update_layout(height=300)
+```
+
+- Input = the checklist's `value`; State = the dropdown's own `value`: it is only read (to keep the current choice if that farm is still ticked), and picking a farm doesn't need to rerun this callback.
+- The section callback gets `None` while nothing is ticked: guard it.
+
 ## Empty selection
 
 ```python
