@@ -1,0 +1,14 @@
+# Start from a small image with Python and uv
+FROM astral/uv:python3.14-trixie-slim
+
+# The folder for the script inside the image
+WORKDIR /app
+
+# Copy the script into the image
+COPY ticket_log.py /app/
+
+# Install Python packages
+RUN uv pip install pandas
+
+# Run the script when the container starts
+CMD ["python tickets_trial.py"]
