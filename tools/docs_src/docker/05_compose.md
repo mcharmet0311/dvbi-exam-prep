@@ -87,7 +87,7 @@ Then: `cd /root/mock_exam && docker compose up -d` and `docker exec -w /root/moc
 | `build: ./python` | `docker build ./python` | Build from that folder's Dockerfile (add `image:` to name it). `docker compose up -d --build` rebuilds |
 | `container_name:` | `--name` | Without it: `<folder>-<service>-1` |
 | `ports: - "8081:80"` | `-p 8081:80` | Quote it |
-| `volumes: - x:/y` | `-v x:/y` | Volume name or `./`/`/` path |
+| `volumes: - x:/y` | `-v x:/y` | Volume name or `./`/`/` path; `x:/y:ro` = read-only. One mount per container path |
 | `environment: KEY: value` | `-e KEY=value` | A key may appear only once |
 | `env_file: ./postgres/.env` | `--env-file` | One file or a list |
 | `networks: - net` | `--network net` | |

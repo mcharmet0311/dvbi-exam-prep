@@ -33,6 +33,7 @@ docker run -dit --name box -v /root/mock_exam:/root/mock_exam -w /root/mock_exam
 - You choose the folder. A change on the droplet shows in the container at once, and the other way round.
 - "See the folder X at the same path in the container" = `-v X:X`.
 - In Compose a relative path starts with `./`: `./dash:/app` (the folder `dash` next to `compose.yaml`). Without `./` Compose thinks it's a volume name ("undefined volume").
+- **Read-only:** add `:ro` at the end, `-v /root/ex/site:/usr/share/nginx/html:ro` (Compose: `- ./site:/usr/share/nginx/html:ro`). The container can read but not write: writing gives `Read-only file system`. The droplet can still edit the folder. Not in the lectures; tested 15 Dec.
 - Edit the script on the droplet, then just run it again (or `docker restart` for a long-running app): no rebuild needed.
 
 ## How to tell them apart in `-v A:B`
