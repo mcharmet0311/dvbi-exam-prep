@@ -164,6 +164,22 @@ order by cur.city;
 - More attributes in the exam (e.g. a product size, the shop's region)? Add them as columns in the dimension and in its insert.
 - In DBeaver, run the whole script with *Execute SQL Script* (Alt+X; on the Mac ⌥X). Ctrl+Enter only runs the statement under the cursor.
 
+## Variation: a "not happened yet" date (-1) and a status with case when
+
+Lecture 18 (ex. 11–12) practises this for a 2.3-style task. The fact's FK must not be NULL (an inner join would drop the row), so the date dimension gets a special row:
+
+```
+insert into leaf.dim_date (date_key, full_date, weekday, month, year)
+values (-1, '9999-12-31', 'Not yet', 12, 9999);   -- full_date is unique and not null: use a placeholder
+
+select f.order_id, p.full_date as paid_on,
+       case when f.paid_date_key = -1 then 'Not paid yet' else 'Paid' end as status
+from leaf.fact_order f
+join leaf.dim_date p on p.date_key = f.paid_date_key;   -- the -1 rows stay
+```
+
+Tested 16 Dec: order 1 → 2027-01-10 Paid, order 2 → 9999-12-31 Not paid yet.
+
 ## Template: "Why does SCD1 give a different result?"
 
 > With SCD type 1 the move would overwrite the city in the shop's single row. All facts of the shop point to that row, so all its sales, also those from before the move, would be reported under the new city, and the old city would disappear from the result. With SCD type 2 the move creates a new row with a new surrogate key: sales before the move keep the old key (old city) and sales after it get the new key (new city), so each sale counts for the city valid on the day of the sale.

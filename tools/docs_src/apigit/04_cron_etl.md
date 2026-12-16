@@ -60,6 +60,8 @@ Near misses: `*/20` (every 20 min) vs `20` (at minute 20) · `8,16` (two runs) v
 | `crontab -r` | Removes all active jobs, without asking |
 | `#` in front of a line, then install again | Pauses that job |
 | `systemctl is-active cron` | `active` = cron runs |
+| `cat script.log` | Shows the job's log: what it printed, errors included |
+| `tail -f script.log` | Keeps showing new lines as they come; Ctrl+C stops |
 | `date` | The droplet's time (UTC) |
 
 | Log says | Fix |

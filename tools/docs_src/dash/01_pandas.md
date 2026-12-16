@@ -28,6 +28,7 @@ df = visits.merge(centers, on="center_id", how="left")   # every fact row stays
 df["region"] = df["region"].fillna("Unregistered")
 df["center_name"] = df["center_name"].fillna(df["center_id"])  # key as name
 print(len(visits), len(df))                               # must be equal
+print(df["region"].value_counts())                       # rows per label: "Unregistered" must appear
 ```
 
 | `how=` | Keeps |
@@ -78,6 +79,15 @@ summary.sort_values("total_visits", ascending=False).head(3)   # top 3
 summary.nlargest(3, "total_visits")                            # same
 df.groupby("region")["visits"].sum().idxmax()                  # label of the max
 df["share"] = df["visits"] / df.groupby("region")["visits"].transform("sum")
+```
+
+Summary statistics as a table (for a DataTable or a caption), from the w39-3 review:
+
+```python
+stats = (df["power_mwh"].agg(["mean", "median", "std"]).round(2)
+         .rename("value").reset_index().rename(columns={"index": "statistic"}))
+# columns: statistic | value  (rows mean, median, std)
+df = df.rename(columns={"alarms": "Total alarms"})     # rename some columns
 ```
 
 Named aggregation: `new_name=("column", "function")`; functions `sum`, `mean`, `median`, `count`, `min`, `max`, `std`, `nunique`.

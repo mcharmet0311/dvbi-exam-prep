@@ -48,6 +48,9 @@ Variations:
 | A JSON list of dicts → data frame | `pd.DataFrame(data)` |
 | A JSON dict of lists → data frame | `pd.DataFrame(data)` (keys become columns) |
 | Dict of dicts (keys = rows) | `pd.DataFrame.from_dict(data, orient="index")` |
+| Prices arrive as text | `pd.DataFrame.from_dict(data, orient="index", dtype=float)` |
+| Rename all columns · index → column | `df.columns = ["open", "high", "low", "close", "volume"]` · `df.index.name = "timestamp"; df = df.reset_index()` |
+| Rename some columns · a constant column | `df = df.rename(columns={"old": "new"})` · `df["symbol_fk"] = 1` |
 
 `pd.DataFrame(rows)` needs **all** dictionaries collected first: build `rows` in the loop, make the data frame after the loop.
 

@@ -41,6 +41,16 @@ Start: city "Aarhus", comment "fine". Page load → `Aarhus: fine` (every callba
 
 **Functions.** `return` hands a value back; `print` only shows it. A function without `return` gives `None`. Prefer parameters over globals: the result then depends only on what goes in.
 
+**More type hints (w39-2).** `dict[str, int]` (keys str, values int), `tuple[float, float]`, `list[dict[str, float]]`; `-> str | None` = returns a str **or None** (e.g. `managers.get(region)` when the key is missing: handle it); `-> None` = returns nothing, as on `def __init__(self, region: str, revenue: list[float]) -> None:`.
+
+**Scope (w37-1).** A name assigned inside a `def` is local: after the call, `print(margin)` gives `NameError: name 'margin' is not defined`. A function can *read* a global, but if the global changes the result changes too; callbacks should never depend on a global that changes. Pass it as a parameter.
+
+**Mutable vs immutable (w36-2).** `b = a` on a list or dict = two names for **one** object: `a.append(3)` also changes `b` (`[1, 2, 3]`). Copy with `b = a.copy()` (a data frame: `df.copy()`, so a helper doesn't change its input). str, int, float and tuple are immutable: `s.upper()` returns a new string; `t[0] = 0` → `TypeError: 'tuple' object does not support item assignment`.
+
+**List comprehension.** `[v for v in values if v > 0.5]` keeps the matching items (`[0.2, 0.7, 0.9]` → `[0.7, 0.9]`): the same as a for loop with `if` and `append`. Dropdown options: `[{"label": r, "value": r} for r in regions]`.
+
+**Modules (w37-1).** Every `.py` file is a module named after the file. `import greeting` → `greeting.greet()`; `from greeting import greet` → `greet()`; a class the same way (`from region_report import RegionReport`). The file must sit next to `app.py`.
+
 ## Data visualisation (w36-1, Knaflic ch. 3–4)
 
 | Idea | Meaning | In a dashboard |
@@ -49,6 +59,7 @@ Start: city "Aarhus", comment "fine". Page load → `Aarhus: fine` (every callba
 | Pre-attentive attributes | Colour (hue), size, position, orientation, shape… are seen in ~200 ms, before conscious reading; one distinct feature pops out, combinations don't | One highlight colour, the rest grey |
 | Channel precedence | position > length > angle > area > colour | Bars and lines over pies |
 | Gestalt principles | The eye groups marks: proximity, similarity, enclosure, connection, continuity, closure | Cards (enclosure) group a KPI; same colour = same category in every chart |
+| Top-down perception | Context, goals and expectations change what we see (Ebbinghaus: the same dot looks bigger among small dots) | Show a KPI next to a target or last period; keep scales consistent |
 | Declutter (Knaflic ch. 3) | Every mark that carries no information is noise: remove borders, heavy gridlines, rainbow colours, redundant legends | `plot_bgcolor="white"`, faint gridlines, direct labels |
 | Focus attention (Knaflic ch. 4) | Use colour/size deliberately to say "look here" | Highlight the top centre; grey is restraint |
 | Ugly / bad / wrong (Wilke) | Ugly: unpleasant but correct; bad: hard to read; wrong: misleading (e.g. truncated bar axis, 3-D pie) | Bars start at 0 |

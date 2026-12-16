@@ -96,6 +96,8 @@ A file that holds conflict markers is no longer valid Python: running it gives `
 
 Explaining a conflict, in words: *"The file contains a merge conflict: two branches changed the same lines, so Git could not merge them automatically. Between `<<<<<<< HEAD` and `=======` is the version of the current branch; between `=======` and `>>>>>>> <branch>` is the incoming version. Git leaves both and the markers in the file until someone chooses."*
 
+**Conflict in a pull request on GitHub** ("Can't automatically merge"): *Resolve conflicts* → edit the file and remove the markers → *Mark as resolved* → *Commit merge* → *Merge pull request* → *Delete branch*.
+
 ## A refused push
 
 ```text
